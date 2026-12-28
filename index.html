@@ -590,6 +590,13 @@ header .wrap.nav{position:relative;display:flex;flex-wrap:nowrap;align-items:cen
 .nav .logo{font-size:19px;letter-spacing:-.02em;white-space:nowrap;gap:9px}
 .nav .logo svg{width:32px;height:32px;flex:0 0 auto}
 .vdLogoRing{transform-origin:32px 32px;animation:ringSpin 18s linear infinite}
+/* USDC coin orbiting the navbar lock, like the hero vault; scroll spins it fast */
+.logoMark{position:relative;width:32px;height:32px;flex:0 0 auto;display:block}
+.logoOrbitScroll{position:absolute;inset:-3px;transform:rotate(var(--logo-scroll,0deg));will-change:transform;pointer-events:none}
+.logoOrbit{position:absolute;inset:0;animation:ringSpin 7s linear infinite;will-change:transform}
+.logoOrbit img{position:absolute;top:-3px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;display:block;filter:drop-shadow(0 0 6px rgba(39,117,202,.95));animation:usdcCoinFlip 2.6s ease-in-out infinite}
+@media(max-width:640px){.logoMark{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.logoOrbit,.logoOrbit img{animation:none!important}.logoOrbitScroll{transform:none!important}}
 .nav .badge{white-space:nowrap;font-size:10.5px;letter-spacing:.07em;padding:5px 9px;line-height:1}
 .navMenu{display:contents}
 .navlinks{display:flex;flex-wrap:nowrap;align-items:center;gap:2px}
@@ -626,7 +633,7 @@ header .wrap.nav{position:relative;display:flex;flex-wrap:nowrap;align-items:cen
  .nav .themeBtn,.burgerBtn,#paletteBtn{width:40px;height:40px}
  #navToggleBtn{padding:0 13px}#connectBtn{padding:0 12px}
 }
-@media(max-width:430px){#connectBtn{max-width:118px;overflow:hidden;text-overflow:ellipsis}.nav .logo span{display:none}}
+@media(max-width:430px){#connectBtn{max-width:118px;overflow:hidden;text-overflow:ellipsis}.nav .logo>span:last-child{display:none}}
 
 /* Floating official USDC coins in the page background */
 .usdcBg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
@@ -758,7 +765,7 @@ html[data-theme="light"] .nftSeller .who{color:#17325c}
 <div class="row"><button class="btn" id="qrCopy">Copy link</button><button class="btn2" onclick="closeQR()">Close</button></div></div></div>
 <div id="toasts" class="toasts" aria-live="polite" aria-label="Notifications"></div>
 <header><div class="wrap nav">
-<a class="logo" href="./" onclick="showLanding();return false" aria-label="VaultDeal home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<a class="logo" href="./" onclick="showLanding();return false" aria-label="VaultDeal home"><span class="logoMark"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <defs>
 <linearGradient id="vdLogoBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10264d"/><stop offset="1" stop-color="#040a18"/></linearGradient>
 <linearGradient id="vdLogoLock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2ecf8"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
@@ -772,7 +779,7 @@ html[data-theme="light"] .nftSeller .who{color:#17325c}
 <rect x="21" y="30" width="22" height="17" rx="4.5" fill="url(#vdLogoLock)"/>
 <circle cx="32" cy="37.5" r="3" fill="#04101f"/>
 <rect x="30.8" y="37.5" width="2.4" height="5" rx="1.2" fill="#04101f"/>
-</svg><span>VaultDeal</span></a>
+</svg><span class="logoOrbitScroll" aria-hidden="true"><span class="logoOrbit"><img src="usdc.png" alt=""></span></span></span><span>VaultDeal</span></a>
 <span class="badge">ARC TESTNET</span><div class="sp"></div>
 <div class="navMenu" id="navMenu">
 <nav class="navlinks" aria-label="Main"><a href="#how" onclick="closeMobileNav();showLanding('how');return false">How it works</a><a href="#disputes" onclick="closeMobileNav();showLanding('disputes');return false">Disputes</a><a href="#security" onclick="closeMobileNav();showLanding('security');return false">Security</a><a href="#faq" onclick="closeMobileNav();showLanding('faq');return false">FAQ</a></nav>
@@ -2787,6 +2794,7 @@ document.querySelectorAll('.usdcBgCoin').forEach(function(el,i){var img=el.query
 addEventListener('scroll',function(){var now=performance.now(),dy=Math.abs(scrollY-lastY),dt=Math.max(16,now-lastT);lastY=scrollY;lastT=now;
 boost=Math.min(9,1+dy/dt*2.6); /* fast flick => up to 9x light speed */
 var ang=scrollY*.85; /* coins rotate with scroll position: ~1 turn per 424px */
+document.documentElement.style.setProperty('--logo-scroll',(scrollY*1.35)+'deg'); /* navbar USDC orbit spins fast with scroll */
 for(var i=0;i<coinSpins.length;i++){var cs=coinSpins[i];cs.el.style.transform='perspective(600px) rotateY('+(cs.dir*ang+cs.ph)+'deg) rotate('+(cs.dir*ang*.28)+'deg)'}},{passive:true});
 function size(){var d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(d,0,0,d,0,0);
 var n=Math.max(34,Math.min(90,Math.round(w*h/19000)));
