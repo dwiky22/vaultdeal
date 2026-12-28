@@ -1,13 +1,13 @@
 {
-  "contract": "0xf04129325690550fbd64505074f066591cc2EE07",
+  "contract": "0xc1865AAC091dC718063b9739c15B59e036335474",
   "dealId": "2",
-  "disputeTx": "0x57aa0de38198438d69eb2b968d9fb2cd2c8d34a6d1f9a416129e9f8c0521e673",
-  "disputedAt": "1798464859",
-  "arbiterDeadline": "1799242459",
+  "disputeTx": "0x799252c2b3ac460968334cfdb8e3e6a832154c54a0c48c46072d6096e93319f9",
+  "disputedAt": "1798465136",
+  "arbiterDeadline": "1799242736",
   "deadlineMatches48hPlus7d": true,
   "buyerArgued": true,
   "sellerArgued": false,
   "triggerBeforeDeadlineReverts": true,
   "contractBalanceAfterCleanup": "0.0",
-  "note": "Post-deadline outcomes (refund 100% / release -1% / split 50/50) proven by Hardhat time-travel tests 16/16; testnet clock cannot fast-forward 9 days."
+  "note": "Post-deadline outcomes (refund 100% / release -1% incl. both-sides-evidenced (burden of proof on buyer)) proven by Hardhat time-travel tests 16/16; testnet clock cannot fast-forward 9 days."
 }

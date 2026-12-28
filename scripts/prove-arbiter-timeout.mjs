@@ -57,7 +57,7 @@ const proof = {
   deadlineMatches48hPlus7d: deadline === expected,
   buyerArgued, sellerArgued, triggerBeforeDeadlineReverts: reverted,
   contractBalanceAfterCleanup: ethers.formatEther(bal),
-  note: "Post-deadline outcomes (refund 100% / release -1% / split 50/50) proven by Hardhat time-travel tests 16/16; testnet clock cannot fast-forward 9 days.",
+  note: "Post-deadline outcomes (refund 100% / release -1% incl. both-sides-evidenced (burden of proof on buyer)) proven by Hardhat time-travel tests 16/16; testnet clock cannot fast-forward 9 days.",
 };
 writeFileSync(new URL("../proof-arbiter-timeout.json", import.meta.url), JSON.stringify(proof, null, 2));
 console.log(JSON.stringify(proof, null, 2));

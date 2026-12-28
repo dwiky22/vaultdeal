@@ -254,7 +254,7 @@ describe("ArcEscrow", function () {
     assert.equal((await c.reputationOf(buyer.address)).disputesLostAsBuyer, 1n);
   });
 
-  it("arbiter timeout fallback: both sides argued with evidence -> split 50/50, no fee", async function () {
+  it("arbiter timeout fallback: both sides argued with evidence -> seller paid minus 1% fee (burden of proof on buyer)", async function () {
     const id = await createAndFund();
     await c.connect(seller).deliver(id, CIPHER);
     const h = ethers.keccak256(ethers.toUtf8Bytes("ev"));
@@ -271,10 +271,12 @@ describe("ArcEscrow", function () {
     const b1 = await ethers.provider.getBalance(buyer.address);
     const s1 = await ethers.provider.getBalance(seller.address);
     const f1 = await ethers.provider.getBalance(feeTo.address);
-    assert.equal(b1 - b0, PRICE / 2n);
-    assert.equal(s1 - s0, PRICE / 2n);
-    assert.equal(f1 - f0, 0n); // tanpa fee
+    assert.equal(b1 - b0, 0n); // pembeli tidak dapat apa-apa, bukan 50/50
+    assert.equal(s1 - s0, ethers.parseEther("9.9")); // cair penjual -1%
+    assert.equal(f1 - f0, ethers.parseEther("0.1")); // fee 1%
     assert.equal(await ethers.provider.getBalance(await c.getAddress()), 0n);
-    assert.equal(Number((await c.getDeal(id)).status), 7); // Split
+    assert.equal(Number((await c.getDeal(id)).status), 4); // Completed
+    assert.equal((await c.reputationOf(buyer.address)).disputesLostAsBuyer, 1n);
+    assert.ok((await c.getDeal(id)).verdictReason.includes("both sides presented evidence"));
   });
 });

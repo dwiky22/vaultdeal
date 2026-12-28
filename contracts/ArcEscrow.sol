@@ -11,7 +11,7 @@ pragma solidity ^0.8.28;
 ///         hanya bisa memilih: cair ke penjual ATAU refund ke pembeli, dan
 ///         hanya pada transaksi yang sedang disengketakan pembeli.
 contract ArcEscrow {
-    enum Status { Open, Funded, Delivered, Disputed, Completed, Refunded, Cancelled, Split }
+    enum Status { Open, Funded, Delivered, Disputed, Completed, Refunded, Cancelled }
 
     struct Deal {
         address seller;
@@ -89,7 +89,7 @@ contract ArcEscrow {
     event DealCancelled(uint256 indexed id);
     event DealDisputed(uint256 indexed id, bytes32 evidenceHash);
     event DisputeResolved(uint256 indexed id, bool releasedToSeller, string reason);
-    /// outcome: 0 = refund pembeli 100%, 1 = cair penjual -1%, 2 = bagi 50/50 tanpa fee
+    /// outcome: 0 = refund pembeli 100%, 1 = cair penjual -1%
     event ArbiterTimeoutFallback(uint256 indexed id, uint8 outcome, string reason);
     event DisputeMessagePosted(uint256 indexed id, address indexed sender, bytes32 attachmentHash);
     event EncPubRegistered(address indexed who);
@@ -265,7 +265,9 @@ contract ArcEscrow {
     /// arbiter diam/kunci hilang:
     /// - penjual diam tanpa bukti  -> pembeli refund 100%
     /// - pembeli diam tanpa bukti  -> cair ke penjual minus fee 1%
-    /// - kedua pihak berbukti      -> bagi 50/50 tanpa fee
+    /// - kedua pihak berbukti      -> cair ke penjual minus fee 1%
+    ///   (beban bukti di pembeli yang membuka sengketa; tanpa putusan
+    ///   arbiter yang menyatakan penjual salah, penjual tidak dirugikan)
     function triggerArbiterTimeout(uint256 id) external nonReentrant {
         Deal storage d = _deal(id);
         require(d.status == Status.Disputed, "not disputed");
@@ -281,26 +283,18 @@ contract ArcEscrow {
             emit ArbiterTimeoutFallback(id, 0, reason);
             _reputation[d.seller].disputesLost += 1;
             _refund(id, d, "arbiter timeout: seller silent");
-        } else if (sellerArgued && !buyerArgued) {
-            string memory reason = "Arbiter timeout fallback: buyer presented no evidence, released to seller minus 1% fee.";
+        } else {
+            // Penjual berbukti (pembeli diam, atau kedua pihak berbukti):
+            // beban bukti ada di pembeli yang membuka sengketa, jadi tanpa
+            // putusan arbiter yang menyatakan penjual salah, dana cair ke
+            // penjual minus fee 1% dan sengketa pembeli tercatat kalah.
+            string memory reason = buyerArgued
+                ? "Arbiter timeout fallback: both sides presented evidence and no verdict found the seller at fault, released to seller minus 1% fee."
+                : "Arbiter timeout fallback: buyer presented no evidence, released to seller minus 1% fee.";
             d.verdictReason = reason;
             emit ArbiterTimeoutFallback(id, 1, reason);
             _reputation[d.buyer].disputesLostAsBuyer += 1;
             _complete(id, d);
-        } else {
-            // Kedua pihak berbukti (atau, defensif, tidak ada yang berbukti):
-            // tidak ada yang bisa dinyatakan kalah tanpa arbiter -> 50/50.
-            string memory reason = "Arbiter timeout fallback: both sides presented evidence, split 50/50 with no fee.";
-            d.verdictReason = reason;
-            emit ArbiterTimeoutFallback(id, 2, reason);
-            uint256 price = d.price;
-            uint256 buyerShare = price / 2;
-            uint256 sellerShare = price - buyerShare;
-            address buyer = d.buyer;
-            address seller = d.seller;
-            d.status = Status.Split; // effects sebelum interactions
-            _pay(buyer, buyerShare);
-            _pay(seller, sellerShare);
         }
     }
 

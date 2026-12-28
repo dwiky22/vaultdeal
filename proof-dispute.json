@@ -1,11 +1,11 @@
 {
-  "contract": "0xf04129325690550fbd64505074f066591cc2EE07",
+  "contract": "0xc1865AAC091dC718063b9739c15B59e036335474",
   "dealA": {
     "id": "0",
-    "resolveTx": "0x4eaeec5404e9fb8b1e72fd16805f3f02421a380e58260f8b3a8106b5913e8a68"
+    "resolveTx": "0x9ccee1f45c6276203ac22ed07e626870631884c50837f6c92a6d5bf7627696ab"
   },
   "dealB": {
     "id": "1",
-    "resolveTx": "0x27ea9a820fb327dbc4f6ae351a8e509feb30ce1fe6a79c9e395b1124679b83d7"
+    "resolveTx": "0xe5a797449d5e9bf33c4162d224a11e4472af2b6a5d2e4f97594d5e5892d987a7"
   }
 }
