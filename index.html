@@ -509,6 +509,12 @@ html[data-theme="light"] footer b{color:#0b1b33!important}
 .qrCard img{width:240px;height:240px;max-width:80vw;background:#fff;border-radius:18px;padding:10px}
 html[data-theme="light"] .palette,html[data-theme="light"] .qrCard{background:linear-gradient(160deg,#fff,#eef4fc);color:#0b1b33}
 html[data-theme="light"] .liveStat,html[data-theme="light"] .feedItem{background:rgba(255,255,255,.88);border-color:rgba(37,99,235,.18)}
+/* Wallet dropdown must sit above app tabs/menus: header stacking context above content */
+header{z-index:90}
+.nav{overflow:visible}
+.walletWrap{position:relative;z-index:95}
+.walletMenu{z-index:1000;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:640px){.walletMenu{right:-4px}}
 </style>
 </head>
 <body>
