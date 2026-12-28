@@ -186,6 +186,20 @@ details[open] summary::after{content:"–"}
 .listingPrice{font-size:26px;font-weight:900;color:#7dd3fc;display:flex;align-items:center;gap:9px}
 .listingMeta{color:#9fb0c9;font-size:13px;line-height:1.55}
 .listing .btn{margin-top:auto;width:100%}
+.dealActions{align-items:flex-start}
+.dealActions>button{min-height:52px}
+.confirmSummary{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:16px 0 0;padding:13px 16px;border:1px solid #1d3a5f;border-radius:14px;background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(14,165,233,.07));color:#dbeafe;font-size:14px;line-height:1.5}
+.confirmSummary .csItem{font-weight:800;white-space:nowrap}
+.confirmSummary .csItem.yes{color:#86efac}.confirmSummary .csItem.no{color:#fcd34d}
+details.accordion{flex:1 1 100%;width:100%;margin:10px 0 0;padding:0;overflow:hidden;border-color:#2b3d5f;background:linear-gradient(180deg,#0a1220,#060b15)}
+details.accordion>summary{padding:15px 18px;font-size:15px;color:#eef3fb;min-height:52px}
+details.accordion>summary:hover{background:rgba(56,189,248,.07)}
+details.accordion>summary:focus-visible{outline:2px solid #38bdf8;outline-offset:-2px}
+details.accordion>summary::after{content:"▾";font-size:18px;line-height:1;color:#7dd3fc;transition:transform .2s ease}
+details.accordion[open]>summary::after{content:"▾";transform:rotate(180deg)}
+details.accordion .accBody{padding:2px 18px 16px;border-top:1px solid #1c2a44}
+details.accordion .accBody p{margin:12px 0 0}
+details.accordion .accBody p:first-child{margin-top:12px}
 </style>
 </head>
 <body>
@@ -371,8 +385,7 @@ details[open] summary::after{content:"–"}
 <div class="card"><div class="ic">⭐</div><h3>Reputation you can't fake</h3><p>Completed deals, volume, and lost disputes are recorded onchain per seller wallet. Check any seller before you pay.</p></div>
 <div class="card"><div class="ic">💸</div><h3>1% fee, fully transparent</h3><p>One flat percent, taken only on successful deals, visible in the contract code. Refunds are always 100% — no fee on refunds.</p></div>
 </div>
-<div class="card" style="margin-top:14px"><h3 style="margin-top:0">Honest limits</h3>
-<p class="sub" style="margin:0">Escrow is for digital delivery only — it can't verify quality for you, and it can't stop a dishonest account seller from trying recovery after the sale — that's why buyers check delivery carefully before confirming (for accounts: change the password, email, and recovery options immediately), and why seller reputation matters. Dispute resolution needs a human arbiter (named in the contract) — that's a trust point, limited to choosing between buyer and seller, and if the arbiter never rules within 7 days after the argument deadline, the automatic timeout fallback settles the deal instead of locking funds forever. Your buyer decryption key lives in your browser: back it up when you fund a deal, or you can't open the delivery details. VaultDeal is currently on <b>Arc Testnet</b> — test USDC has no real value. Mainnet launches only after further review.</p></div>
+<details class="accordion" style="margin-top:14px"><summary>⚠️ Honest limits — read before you trade</summary><div class="accBody"><p>Escrow is for digital delivery only — it can't verify quality for you, and it can't stop a dishonest account seller from trying recovery after the sale — that's why buyers check delivery carefully before confirming (for accounts: change the password, email, and recovery options immediately), and why seller reputation matters. Dispute resolution needs a human arbiter (named in the contract) — that's a trust point, limited to choosing between buyer and seller, and if the arbiter never rules within 7 days after the argument deadline, the automatic timeout fallback settles the deal instead of locking funds forever. Your buyer decryption key lives in your browser: back it up when you fund a deal, or you can't open the delivery details. VaultDeal is currently on <b>Arc Testnet</b> — test USDC has no real value. Mainnet launches only after further review.</p></div></details>
 </section>
 
 <section id="faq">
@@ -904,6 +917,7 @@ async function showDeal(id){
   const stepIdx = [0,1,2,2,3,3,0][st];
   const steps = ["Created","Payment locked","Delivered","Done"];
   let actions = "";
+  let notes = "";
   if(st === 0 && !isSeller) actions += `<button class="btn" id="aFund">Lock ${fmt(d.price)} USDC in escrow</button>`;
   if(st === 0 && isSeller) actions += `<button class="btnDanger" id="aCancelOpen">Cancel listing</button>`;
   if(st === 1 && isSeller) actions += `
@@ -917,7 +931,12 @@ async function showDeal(id){
     <button class="btnDanger" id="aDispute">Open dispute</button>`;
   if(st === 2 && isSeller && !d.sellerConfirmed) actions += `<button class="btn" id="aSellerConfirm">✓ Confirm deal (seller)</button>`;
   if(st === 2 && isSeller) actions += `<button class="btnDanger" id="aDispute">Appeal / open dispute</button>`;
-  if(st === 2) actions += `<p class="sub">🔒 <b>Two-confirmation rule:</b> funds release only when <b>both</b> buyer and seller press Confirm deal. Buyer confirmed: ${d.buyerConfirmed ? "✓ yes" : "✗ not yet"} · Seller confirmed: ${d.sellerConfirmed ? "✓ yes" : "✗ not yet"}. If either side won't confirm, funds stay locked and the dispute debate below settles it — the arbiter mediates and only directs the locked funds to the honest side — they cannot take the funds. ⚠️ Buyer: changing the password/email after delivery is proof the login worked; claiming it didn't after securing the account is a fake dispute and loses.</p>`;
+  if(st === 2) notes += `<div class="confirmSummary" role="status"><span>🔒 <b>Two-confirmation:</b> funds release only when <b>both</b> sides confirm.</span><span class="csItem ${d.buyerConfirmed ? "yes" : "no"}">🛒 Buyer: ${d.buyerConfirmed ? "✓ confirmed" : "✗ not yet"}</span><span class="csItem ${d.sellerConfirmed ? "yes" : "no"}">🏷️ Seller: ${d.sellerConfirmed ? "✓ confirmed" : "✗ not yet"}</span></div>
+  <details class="accordion"><summary>🔒 Two-confirmation rule — how funds release</summary><div class="accBody">
+  <p>Funds release only when <b>both</b> buyer and seller press <b>Confirm deal</b>. Until both have confirmed, the USDC stays locked in the contract and nobody can move it alone.</p>
+  <p>If either side won't confirm, funds stay locked and the dispute debate below settles it — the arbiter mediates and only directs the locked funds to the honest side; they cannot take the funds.</p>
+  <p>⚠️ <b>Buyer warning:</b> changing the password/email after delivery is proof the login worked; claiming it didn't after securing the account is a fake dispute and loses.</p>
+  </div></details>`;
   if((st === 1 || st === 2 || st === 3) && isSeller) actions += `<button class="btnDanger" id="aSellerRefund">Refund buyer voluntarily</button>`;
   if(st === 3){
     const arbDeadline = Number(d.disputedAt) + 48*3600 + 7*24*3600;
@@ -925,15 +944,18 @@ async function showDeal(id){
     const fallbackOutcome = evState[0] && !evState[1] ? "seller presented no evidence → buyer refunded 100%"
       : evState[1] && !evState[0] ? "buyer presented no evidence → seller paid minus 1% fee"
       : "both sides presented evidence → seller paid minus 1% fee (burden of proof is on the buyer who opened the dispute)";
-    actions += `<p class="sub">⚖️ <b>Disputed — funds frozen.</b> Buyer and seller: present your argument and evidence in the dispute chat below. The VaultDeal arbiter reads the chat and both sides' evidence and judges who is right — screen-recording video is the main evidence, so record your login attempt on video to avoid a wrong verdict. Seller at fault → buyer refunded 100%; fake dispute → seller paid minus 1% fee, always with a written verdict reason. The loser's reputation records the loss.</p>
-    <p class="sub">⏰ <b>Arbiter deadline:</b> the arbiter must decide within 7 days after the 48-hour argument deadline (${timeLeft(arbDeadline)}). If they don't, <b>anyone</b> can trigger the automatic fallback — funds are never locked forever. Based on evidence presented so far, the fallback would settle as: <b>${fallbackOutcome}</b>.</p>`;
+    notes += `<div class="confirmSummary" role="status"><span>⚖️ <b>Disputed — funds frozen.</b> Present your argument + evidence in the dispute chat below.</span><span class="csItem no">⏰ Arbiter decides by: ${timeLeft(arbDeadline)}</span></div>
+    <details class="accordion"><summary>⚖️ How this dispute is judged &amp; the arbiter deadline</summary><div class="accBody">
+    <p>The VaultDeal arbiter reads the chat and both sides' evidence and judges who is right — <b>screen-recording video is the main evidence</b>, so record your login attempt on video to avoid a wrong verdict. Seller at fault → buyer refunded 100%; fake dispute → seller paid minus 1% fee, always with a written verdict reason. The loser's reputation records the loss.</p>
+    <p>⏰ <b>Arbiter deadline:</b> the arbiter must decide within 7 days after the 48-hour argument deadline (${timeLeft(arbDeadline)}). If they don't, <b>anyone</b> can trigger the automatic fallback — funds are never locked forever. Based on evidence presented so far, the fallback would settle as: <b>${fallbackOutcome}</b>.</p>
+    </div></details>`;
     if(Math.floor(Date.now()/1000) > arbDeadline) actions += `<button class="btn" id="aArbiterTimeout">⏰ Trigger arbiter-timeout fallback (${fallbackOutcome})</button>`;
   }
   if(st === 3 && isArbiter) actions += `<div style="flex:1 1 100%"><label for="verdictReason">Verdict reason (required, shown to both sides &amp; recorded onchain)</label>
     <textarea id="verdictReason" rows="2" placeholder="e.g. Buyer screenshot proves login failed; seller proof did not match."></textarea></div>
     <button class="btn" id="aResolveRelease">⚖️ Rule: release to seller (−1% fee)</button>
     <button class="btnDanger" id="aResolveRefund">⚖️ Rule: refund buyer 100%</button>`;
-  if(!account) actions += `<p class="sub">Connect your wallet to act on this deal.</p>`;
+  if(!account) notes += `<p class="sub" style="margin:14px 0 0">Connect your wallet to act on this deal.</p>`;
 
   box.innerHTML = `<div class="card" style="margin:26px 0">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
@@ -954,7 +976,8 @@ async function showDeal(id){
     <div style="margin-top:14px"><p class="sub" style="margin:0 0 6px"><b>Seller proof (account/item active, hashed onchain):</b></p>
     <img src="data:image/jpeg;base64,${btoa(Array.from(ethers.getBytes(d.sellerProof),b=>String.fromCharCode(b)).join(''))}" alt="Seller proof screenshot" style="max-width:100%;border-radius:12px;border:1px solid #2b3d5f">
     <div class="hashOk">✓ Proof hash onchain: <span class="mono">${d.sellerProofHash.slice(0,18)}…</span></div></div>
-    <div class="row" style="margin-top:18px">${actions}</div>
+    <div class="row dealActions" style="margin-top:18px">${actions}</div>
+    ${notes}
     <div id="disputeForm"></div>
     <div id="disputeChat"></div>
     <div class="msg" id="dealMsg"></div>
@@ -990,7 +1013,8 @@ async function showDeal(id){
   on("aSellerRefund", async () => { await send((await needSigner()).sellerRefund(id), "dealMsg", "Buyer refunded in full."); showDeal(id); });
   on("aDispute", async () => {
     $("disputeForm").innerHTML = `<div class="chatBox"><h3 style="margin:0 0 8px">⚖️ Open a dispute</h3>
-      <p class="sub">Funds freeze immediately. Explain the problem and attach evidence (screenshot). This becomes the first message in the dispute chat — the seller can reply with their argument and evidence, and the arbiter decides from both sides. Never include plaintext passwords.</p>
+      <p class="sub" style="margin-bottom:4px">Funds freeze immediately. Explain the problem and attach evidence below.</p>
+      <details class="accordion"><summary>⚖️ How opening a dispute works</summary><div class="accBody"><p>This becomes the first message in the dispute chat — the seller can reply with their argument and evidence, and the arbiter decides from both sides. Screen-recording video is the main evidence. Never include plaintext passwords.</p></div></details>
       <p class="sub"><b>Evidence checklist (required):</b></p>
       <label style="display:block;font-weight:600"><input type="checkbox" id="chkShot" style="width:auto"> Screen-recording video of the login attempt attached below (strongest evidence — screenshots are easy to edit), or screenshot if video is impossible</label>
       <label style="display:block;font-weight:600"><input type="checkbox" id="chkTime" style="width:auto"> I state when I tried (date/time) in my argument</label>
