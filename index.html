@@ -736,6 +736,38 @@ html[data-theme="light"] .marketPager .pagerCount{color:#52698c}
 .nftActions .iconBtn{min-width:46px;min-height:46px;padding:0 12px;border-radius:12px;font-weight:800}
 html[data-theme="light"] .nftSeller{color:#52698c}
 html[data-theme="light"] .nftSeller .who{color:#17325c}
+
+/* ===== borderLightTravel: a glowing light segment travelling around the
+   border of key boxes/buttons (hero CTAs, Open App, stat cards, CTA band,
+   navbar pill, Connected panel, active app tab, app panels). Curated only,
+   so it stays premium instead of noisy. Buy now lights up on hover. ===== */
+@property --vdBeam{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes vdBeamSpin{to{--vdBeam:360deg}}
+.hero .btn,.hero .btn2,#navToggleBtn,.ctaBand,.ctaBand .btn,.stat,.nav,.walletStatus,.wsActions .btn,.appTabs button.active,.panel,.listing:hover .buyBtn{
+  position:relative;--beamDur:5s;--beamOp:.95;
+  animation:vdBeamSpin var(--beamDur) linear infinite}
+.hero .btn{--beamDur:4.2s}.hero .btn2{--beamDur:5.6s;--beamOp:.75}
+#navToggleBtn{--beamDur:3.8s}
+.nav{--beamDur:11s;--beamOp:.5}
+.stat{--beamDur:6.5s;--beamOp:.8}
+.stat:nth-child(2){animation-delay:-1.6s}.stat:nth-child(3){animation-delay:-3.2s}.stat:nth-child(4){animation-delay:-4.8s}
+.ctaBand{--beamDur:9s;--beamOp:.85}.ctaBand .btn{--beamDur:4.2s}
+.walletStatus{--beamDur:8s;--beamOp:.9}.wsActions .btn{--beamDur:4.6s}
+.appTabs button.active{--beamDur:4.6s}
+.panel{--beamDur:12s;--beamOp:.45}
+.listing:hover .buyBtn{--beamDur:3.6s}
+.hero .btn::before,.hero .btn2::before,#navToggleBtn::before,.ctaBand::before,.ctaBand .btn::before,.stat::before,.nav::before,.walletStatus::before,.wsActions .btn::before,.appTabs button.active::before,.panel::before,.listing:hover .buyBtn::before{
+  content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;z-index:2;opacity:var(--beamOp);
+  background:conic-gradient(from var(--vdBeam),transparent 0deg,transparent 272deg,rgba(56,189,248,0) 292deg,rgba(56,189,248,.55) 322deg,rgba(186,230,253,.95) 342deg,#ffffff 352deg,rgba(125,211,252,.9) 358deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+  filter:drop-shadow(0 0 6px rgba(56,189,248,.85))}
+html[data-theme="light"] .hero .btn::before,html[data-theme="light"] .hero .btn2::before,html[data-theme="light"] #navToggleBtn::before,html[data-theme="light"] .ctaBand::before,html[data-theme="light"] .ctaBand .btn::before,html[data-theme="light"] .stat::before,html[data-theme="light"] .nav::before,html[data-theme="light"] .walletStatus::before,html[data-theme="light"] .wsActions .btn::before,html[data-theme="light"] .appTabs button.active::before,html[data-theme="light"] .panel::before,html[data-theme="light"] .listing:hover .buyBtn::before{
+  background:conic-gradient(from var(--vdBeam),transparent 0deg,transparent 272deg,rgba(37,99,235,0) 292deg,rgba(37,99,235,.5) 322deg,rgba(14,165,233,.95) 342deg,#1d4ed8 352deg,rgba(56,189,248,.9) 358deg,transparent 360deg);
+  filter:drop-shadow(0 0 5px rgba(37,99,235,.55))}
+@media(prefers-reduced-motion:reduce){
+  .hero .btn,.hero .btn2,#navToggleBtn,.ctaBand,.ctaBand .btn,.stat,.nav,.walletStatus,.wsActions .btn,.appTabs button.active,.panel{animation:none!important}
+}
 </style>
 </head>
 <body>
