@@ -271,6 +271,12 @@ details[open] summary::after{content:"–"}
 <div class="msg" id="arbMsg" role="status" aria-live="polite"></div>
 </div>
 </div>
+<div class="card" style="margin-top:18px">
+<h2>🧾 Transaction history</h2>
+<p class="sub">Every buy/sell of your connected wallet, read live from the contract on Arc Testnet: amount paid by the buyer, amount received by the seller (minus 1% fee), fee, and refunds.</p>
+<button class="btn2" onclick="loadTxHistory()">↻ Refresh history</button>
+<div id="txHistory" style="margin-top:14px"><p class="sub">Connect your wallet to see your transaction history.</p></div>
+</div>
 </section>
 </div><!-- /appView -->
 
@@ -382,7 +388,11 @@ const ABI = [
  "function reputationOf(address) view returns (tuple(uint256 successes,uint256 volume,uint256 disputesLost,uint256 refunds,uint256 disputesLostAsBuyer))",
  "function arbiter() view returns (address)","function pendingWithdrawals(address) view returns (uint256)",
  "function withdraw()",
- "event DealCreated(uint256 indexed id,address indexed seller,uint256 price,string title)"
+ "event DealCreated(uint256 indexed id,address indexed seller,uint256 price,string title)",
+ "event DealFunded(uint256 indexed id,address indexed buyer,uint256 price)",
+ "event DealCompleted(uint256 indexed id,uint256 sellerAmount,uint256 fee)",
+ "event DealRefunded(uint256 indexed id,uint256 amount,string reason)",
+ "event DealDisputed(uint256 indexed id,bytes32 evidenceHash)"
 ];
 const STATUS = ["Open — waiting for buyer","Funded — payment locked","Delivered — check & confirm","Disputed — funds frozen","Completed ✓","Refunded","Cancelled"];
 let account = null, signer = null;
@@ -462,7 +472,7 @@ async function connect(){
   $("connectBtn").textContent = short(account);
   $("disconnectBtn").style.display = "";
   refreshBalance();
-  loadMyDeals();
+  loadMyDeals(); loadTxHistory();
   const id = new URLSearchParams(location.search).get("deal");
   if(id !== null) showDeal(BigInt(id));
   return signer;
@@ -977,6 +987,72 @@ $("arbBtn").onclick = async () => {
   }catch(e){ msg("arbMsg", friendlyError(e), "err"); }
 };
 
+
+async function loadTxHistory(){
+  const box=$("txHistory"); if(!box) return;
+  if(!account){ box.innerHTML='<p class="sub">Connect your wallet to see your transaction history.</p>'; return; }
+  box.innerHTML='<p class="sub" role="status"><span class="spinner"></span>Loading transaction history from Arc Testnet…</p>';
+  try{
+    const ids=(await read.dealsOf(account)).map(Number);
+    if(!ids.length){ box.innerHTML='<p class="sub">No transactions yet for this wallet.</p>'; return; }
+    const idSet=new Set(ids);
+    const deals={};
+    await Promise.all(ids.map(async id=>{ deals[id]=await read.getDeal(id).catch(()=>null); }));
+    // Onchain events for real amounts, dates and explorer links
+    const evMap={}; // id -> {funded,completed,refunded,disputed}
+    try{
+      // Arc RPC rejects wide eth_getLogs ranges: scan backwards in 5,000-block chunks.
+      const prov=read.runner;
+      const names=[["DealFunded","funded"],["DealCompleted","completed"],["DealRefunded","refunded"],["DealDisputed","disputed"]];
+      const topicToKey={};
+      for(const [name,key] of names) topicToKey[read.interface.getEvent(name).topicHash]=key;
+      const head=await prov.getBlockNumber();
+      for(let to=head, chunks=0; to>=0 && chunks<80; to-=5000, chunks++){
+        const from=Math.max(0,to-4999);
+        const logs=await prov.getLogs({address:CONTRACT,topics:[Object.keys(topicToKey)],fromBlock:from,toBlock:to}).catch(()=>[]);
+        for(const l of logs){
+          try{ const parsed=read.interface.parseLog(l); const id=Number(parsed.args.id);
+            if(idSet.has(id)){ const key=topicToKey[l.topics[0]]; (evMap[id]=evMap[id]||{})[key]={transactionHash:l.transactionHash,blockNumber:l.blockNumber}; }
+          }catch(e){}
+        }
+        if(ids.every(id=>evMap[id] && (evMap[id].completed||evMap[id].refunded||evMap[id].funded))) break;
+        if(from===0) break;
+      }
+    }catch(e){}
+    const blockTime={};
+    async function evDate(l){
+      if(!l) return null;
+      try{ if(!(l.blockNumber in blockTime)){ const b=await read.runner.getBlock(l.blockNumber); blockTime[l.blockNumber]=b?Number(b.timestamp):null; } return blockTime[l.blockNumber]; }catch(e){ return null; }
+    }
+    let totPaid=0n, totReceived=0n, totFee=0n, totRefund=0n;
+    const rows=[];
+    for(const id of [...ids].reverse()){
+      const d=deals[id]; if(!d) continue;
+      const st=Number(d.status), price=BigInt(d.price), fee=price/100n, sellerGets=price-fee;
+      const isSeller=d.seller.toLowerCase()===account.toLowerCase();
+      const ev=evMap[id]||{};
+      const paid = st>=1 && st!==6 ? price : 0n;              // buyer locked (funded onward, not cancelled-open)
+      const received = st===4 ? sellerGets : 0n;              // completed: seller paid
+      const refund = st===5 ? price : 0n;                     // refunded 100%
+      if(!isSeller) totPaid+=paid; else totReceived+=received;
+      if(st===4) totFee+=fee;
+      if(!isSeller) totRefund+=refund;
+      const whenTs = await evDate(ev.completed||ev.refunded||ev.disputed||ev.funded) || Number(d.fundedAt||d.createdAt||0) || null;
+      const when = whenTs ? new Date(whenTs*1000).toLocaleString() : "—";
+      const txLog = ev.completed||ev.refunded||ev.disputed||ev.funded;
+      const txLink = txLog ? ` · <a href="${EXPLORER}/tx/${txLog.transactionHash}" target="_blank" rel="noopener">tx ↗</a>` : "";
+      rows.push(`<a class="dealItem" href="?deal=${id}#app"><div><b>${esc(d.title)}</b><small>#${id} · You: ${isSeller?"🏷️ Seller":"🛒 Buyer"} · ${when}${txLink}<br>
+        Buyer paid: <b>${fmt(paid)} USDC</b> · Seller received: <b>${fmt(received)} USDC</b> · Fee 1%: ${fmt(st===4?fee:0n)} USDC${refund?` · Refund to buyer: <b>${fmt(refund)} USDC</b>`:""}</small></div>
+        <span class="pill st${st}">${STATUS[st]}</span></a>`);
+    }
+    box.innerHTML=`<div class="kv"><span>Total you paid (as buyer)</span><b>${fmt(totPaid)} USDC</b></div>
+      <div class="kv"><span>Total you received (as seller, after 1% fee)</span><b>${fmt(totReceived)} USDC</b></div>
+      <div class="kv"><span>Total refunds back to you</span><b>${fmt(totRefund)} USDC</b></div>
+      <div class="kv"><span>Total 1% fees on your completed deals</span><b>${fmt(totFee)} USDC</b></div>
+      <div style="margin-top:12px">${rows.join("")}</div>`;
+  }catch(e){ box.innerHTML='<p class="sub">Could not load transaction history. '+esc(friendlyError(e))+'</p>'; }
+}
+
 async function loadMyDeals(){
   if(!account) return;
   $("myDeals").innerHTML = '<p class="sub" role="status"><span class="spinner"></span>Loading your deals…</p>';
@@ -1009,7 +1085,7 @@ function showTab(name){
     $(tab).classList.toggle("active", key===name);
   }
   if(name==="market") loadMarketplace();
-  if(name==="mine" && account) loadMyDeals();
+  if(name==="mine" && account){ loadMyDeals(); loadTxHistory(); }
 }
 function proofImgSrc(bytes){
   try{ return "data:image/jpeg;base64," + btoa(Array.from(ethers.getBytes(bytes),b=>String.fromCharCode(b)).join("")); }catch{ return ""; }
