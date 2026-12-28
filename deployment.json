@@ -1,10 +1,10 @@
 {
   "network": "arc-testnet",
   "chainId": 5042002,
-  "contract": "0xdAc42ed41a2Ebf3ec0FB53431A68b6b66c2b5114",
-  "deployTx": "0xa0b72a4e72acc3047aba6b5a3a09c0a5dc3ab799b68d97a6a080c1136427f6a1",
+  "contract": "0xf04129325690550fbd64505074f066591cc2EE07",
+  "deployTx": "0x3b83703760660e15463a115176590aeabe5b9930b12da51b645cc86112bb465b",
   "feeRecipient": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
   "arbiter": "0x507Cb71FC9f2a5f2452FA34461587B8EAE10A408",
   "feeBps": 100,
-  "explorer": "https://explorer.testnet.arc.io/address/0xdAc42ed41a2Ebf3ec0FB53431A68b6b66c2b5114"
+  "explorer": "https://explorer.testnet.arc.io/address/0xf04129325690550fbd64505074f066591cc2EE07"
 }

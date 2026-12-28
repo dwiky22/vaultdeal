@@ -3,8 +3,8 @@
 **Onchain escrow for buying & selling accounts and digital goods delivered online — game and other accounts, in-game items, digital files, licenses and keys, domains, and digital services. No shipping, no COD — built on Arc.**
 
 Live app (Arc Testnet): see deployment link in repo description.
-Contract (Arc Testnet): `0xdAc42ed41a2Ebf3ec0FB53431A68b6b66c2b5114`
-Explorer: https://explorer.testnet.arc.io/address/0xdAc42ed41a2Ebf3ec0FB53431A68b6b66c2b5114
+Contract (Arc Testnet): `0xf04129325690550fbd64505074f066591cc2EE07`
+Explorer: https://explorer.testnet.arc.io/address/0xf04129325690550fbd64505074f066591cc2EE07
 
 > ⚠️ Currently on **Arc Testnet** — test USDC has no real value. Mainnet launches only after further review and explicit budget approval.
 
@@ -36,7 +36,7 @@ Protections:
 
 - Seller never delivers → buyer claims a **100% refund** after the delivery deadline.
 - Buyer can **cancel before delivery** for a full refund.
-- Something wrong → buyer opens a **dispute** (evidence attachment mandatory); funds freeze. Buyer and seller argue within a **48-hour argument deadline** (silence loses) following an evidence checklist, in the deal's **encrypted dispute chat** with evidence attachments (screenshots compressed + encrypted in the browser for buyer/seller/arbiter only; attachment hashes recorded onchain so evidence can't be swapped; each message signed by its wallet). The arbiter reads both sides and rules with a mandatory written verdict reason recorded onchain: seller at fault → buyer refunded **100%**; fake dispute → seller paid minus 1% fee. The arbiter can never take funds, and the seller can refund voluntarily at any time.
+- Something wrong → buyer opens a **dispute** (evidence attachment mandatory); funds freeze. Buyer and seller argue within a **48-hour argument deadline** (silence loses) following an evidence checklist, in the deal's **encrypted dispute chat** with evidence attachments (screenshots compressed + encrypted in the browser for buyer/seller/arbiter only; attachment hashes recorded onchain so evidence can't be swapped; each message signed by its wallet). The arbiter reads both sides and rules with a mandatory written verdict reason recorded onchain: seller at fault → buyer refunded **100%**; fake dispute → seller paid minus 1% fee. The arbiter can never take funds, and the seller can refund voluntarily at any time. **Arbiter-timeout fallback:** the arbiter must rule within **7 days** after the 48-hour argument deadline; after that **anyone** can call `triggerArbiterTimeout` and the contract settles from who presented evidence — seller silent → buyer refunded 100%, buyer silent → seller paid minus 1% fee, both sides evidenced → split 50/50 with no fee — so funds can never stay locked forever.
 - **Onchain reputation** for both sides: completed deals, volume, disputes lost as seller, and fake disputes lost as buyer — check any wallet before trading.
 
 ## Security model
@@ -59,7 +59,7 @@ Protections:
 
 ```bash
 npm install
-npm test              # 13 Hardhat tests: happy path, timeout, dispute chat/evidence, refunds, guards
+npm test              # 16 Hardhat tests: happy path, two-confirmation, dispute chat/evidence, arbiter-timeout fallback (3 cases), refunds, guards
 npm run deploy:testnet
 npm run prove:testnet # end-to-end proof with two fresh wallets + real encryption round-trip
 ```

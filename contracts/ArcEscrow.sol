@@ -11,7 +11,7 @@ pragma solidity ^0.8.28;
 ///         hanya bisa memilih: cair ke penjual ATAU refund ke pembeli, dan
 ///         hanya pada transaksi yang sedang disengketakan pembeli.
 contract ArcEscrow {
-    enum Status { Open, Funded, Delivered, Disputed, Completed, Refunded, Cancelled }
+    enum Status { Open, Funded, Delivered, Disputed, Completed, Refunded, Cancelled, Split }
 
     struct Deal {
         address seller;
@@ -59,6 +59,7 @@ contract ArcEscrow {
     uint256 public constant MAX_MSG_CIPHER = 32768; // chat+bukti terkompresi
     uint256 public constant MAX_PROOF = 24576;     // screenshot bukti penjual terkompresi
     uint64 public constant ARGUMENT_WINDOW = 48 hours; // deadline argumen sengketa
+    uint64 public constant ARBITER_WINDOW = 7 days;    // batas arbiter memutuskan setelah argumen tutup
     address public immutable feeRecipient;
     address public immutable arbiter;
 
@@ -67,6 +68,8 @@ contract ArcEscrow {
     mapping(address => Reputation) private _reputation;
     mapping(address => bytes) public encPubOf; // kunci publik enkripsi chat sengketa
     mapping(uint256 => DisputeMessage[]) private _disputeMessages;
+    mapping(uint256 => bool) private _buyerArgued;  // pembeli mengajukan bukti sengketa
+    mapping(uint256 => bool) private _sellerArgued; // penjual mengajukan bukti sengketa
     mapping(address => uint256) public pendingWithdrawals;
 
     uint256 private _lock = 1;
@@ -86,6 +89,8 @@ contract ArcEscrow {
     event DealCancelled(uint256 indexed id);
     event DealDisputed(uint256 indexed id, bytes32 evidenceHash);
     event DisputeResolved(uint256 indexed id, bool releasedToSeller, string reason);
+    /// outcome: 0 = refund pembeli 100%, 1 = cair penjual -1%, 2 = bagi 50/50 tanpa fee
+    event ArbiterTimeoutFallback(uint256 indexed id, uint8 outcome, string reason);
     event DisputeMessagePosted(uint256 indexed id, address indexed sender, bytes32 attachmentHash);
     event EncPubRegistered(address indexed who);
     event Withdrawn(address indexed who, uint256 amount);
@@ -230,6 +235,7 @@ contract ArcEscrow {
             require(msg.sender == d.buyer, "only buyer or seller appeal");
         }
         require(evidenceHash != bytes32(0), "evidence required");
+        if (msg.sender == d.seller) _sellerArgued[id] = true; else _buyerArgued[id] = true;
         d.disputeEvidenceHash = evidenceHash;
         d.disputedAt = uint64(block.timestamp);
         d.status = Status.Disputed;
@@ -253,6 +259,64 @@ contract ArcEscrow {
         }
     }
 
+    /// CADANGAN TIMEOUT PENENGAH: arbiter wajib memutuskan maks 7 hari
+    /// setelah deadline argumen 48 jam tutup. Lewat itu SIAPA PUN bisa
+    /// memicu cadangan ini, supaya dana tidak terkunci selamanya bila
+    /// arbiter diam/kunci hilang:
+    /// - penjual diam tanpa bukti  -> pembeli refund 100%
+    /// - pembeli diam tanpa bukti  -> cair ke penjual minus fee 1%
+    /// - kedua pihak berbukti      -> bagi 50/50 tanpa fee
+    function triggerArbiterTimeout(uint256 id) external nonReentrant {
+        Deal storage d = _deal(id);
+        require(d.status == Status.Disputed, "not disputed");
+        require(
+            block.timestamp > uint256(d.disputedAt) + ARGUMENT_WINDOW + ARBITER_WINDOW,
+            "arbiter window not over"
+        );
+        bool buyerArgued = _buyerArgued[id];
+        bool sellerArgued = _sellerArgued[id];
+        if (buyerArgued && !sellerArgued) {
+            string memory reason = "Arbiter timeout fallback: seller presented no evidence, buyer refunded 100%.";
+            d.verdictReason = reason;
+            emit ArbiterTimeoutFallback(id, 0, reason);
+            _reputation[d.seller].disputesLost += 1;
+            _refund(id, d, "arbiter timeout: seller silent");
+        } else if (sellerArgued && !buyerArgued) {
+            string memory reason = "Arbiter timeout fallback: buyer presented no evidence, released to seller minus 1% fee.";
+            d.verdictReason = reason;
+            emit ArbiterTimeoutFallback(id, 1, reason);
+            _reputation[d.buyer].disputesLostAsBuyer += 1;
+            _complete(id, d);
+        } else {
+            // Kedua pihak berbukti (atau, defensif, tidak ada yang berbukti):
+            // tidak ada yang bisa dinyatakan kalah tanpa arbiter -> 50/50.
+            string memory reason = "Arbiter timeout fallback: both sides presented evidence, split 50/50 with no fee.";
+            d.verdictReason = reason;
+            emit ArbiterTimeoutFallback(id, 2, reason);
+            uint256 price = d.price;
+            uint256 buyerShare = price / 2;
+            uint256 sellerShare = price - buyerShare;
+            address buyer = d.buyer;
+            address seller = d.seller;
+            d.status = Status.Split; // effects sebelum interactions
+            _pay(buyer, buyerShare);
+            _pay(seller, sellerShare);
+        }
+    }
+
+    /// Batas akhir arbiter memutuskan sengketa deal ini (unix detik).
+    function arbiterDeadlineOf(uint256 id) external view returns (uint256) {
+        Deal storage d = _deal(id);
+        if (d.disputedAt == 0) return 0;
+        return uint256(d.disputedAt) + ARGUMENT_WINDOW + ARBITER_WINDOW;
+    }
+
+    /// Siapa yang sudah mengajukan bukti sengketa (untuk UI cadangan timeout).
+    function disputeEvidenceState(uint256 id) external view returns (bool buyerArgued, bool sellerArgued) {
+        require(id < _deals.length, "no deal");
+        return (_buyerArgued[id], _sellerArgued[id]);
+    }
+
     /// Daftarkan kunci publik enkripsi (P-256 raw) untuk chat sengketa.
     /// Kunci privat tetap di browser pemiliknya; contract hanya menyimpan publik.
     function registerEncPub(bytes calldata pub) external {
@@ -274,6 +338,7 @@ contract ArcEscrow {
             // Bukti wajib tiap argumen pihak + deadline 48 jam; diam = kalah argumen
             require(attachmentHash != bytes32(0), "evidence attachment required");
             require(block.timestamp <= uint256(d.disputedAt) + ARGUMENT_WINDOW, "argument deadline passed");
+            if (msg.sender == d.seller) _sellerArgued[id] = true; else _buyerArgued[id] = true;
         }
         _disputeMessages[id].push(DisputeMessage(msg.sender, uint64(block.timestamp), cipher, attachmentHash));
         emit DisputeMessagePosted(id, msg.sender, attachmentHash);

@@ -213,4 +213,68 @@ describe("ArcEscrow", function () {
     assert.equal(d.verdictReason, "Seller proof did not match delivered login.");
     assert.equal(Number(d.status), 5);
   });
+
+  const FALLBACK_WAIT = 48 * 3600 + 7 * 24 * 3600 + 1;
+
+  it("arbiter timeout fallback: seller silent without evidence -> buyer refund 100%, anyone can trigger", async function () {
+    const id = await createAndFund();
+    await c.connect(seller).deliver(id, CIPHER);
+    await c.connect(buyer).dispute(id, ethers.keccak256(ethers.toUtf8Bytes("ev")));
+    await expectRevert(c.connect(stranger).triggerArbiterTimeout(id), "arbiter window not over");
+    await increaseTime(48 * 3600 + 7 * 24 * 3600 - 60);
+    await expectRevert(c.connect(stranger).triggerArbiterTimeout(id), "still inside 7 days");
+    await increaseTime(120);
+    const b0 = await ethers.provider.getBalance(buyer.address);
+    await c.connect(stranger).triggerArbiterTimeout(id); // siapa pun boleh memicu
+    const b1 = await ethers.provider.getBalance(buyer.address);
+    assert.equal(b1 - b0, PRICE); // refund 100%, tanpa fee
+    assert.equal(await ethers.provider.getBalance(await c.getAddress()), 0n);
+    const d = await c.getDeal(id);
+    assert.equal(Number(d.status), 5); // Refunded
+    assert.ok(d.verdictReason.includes("Arbiter timeout fallback"));
+    assert.equal((await c.reputationOf(seller.address)).disputesLost, 1n);
+    await expectRevert(c.connect(stranger).triggerArbiterTimeout(id), "already settled");
+  });
+
+  it("arbiter timeout fallback: buyer silent -> seller paid minus 1% fee", async function () {
+    const id = await createAndFund(600, 3600);
+    await c.connect(seller).deliver(id, CIPHER);
+    await increaseTime(601);
+    await c.connect(seller).dispute(id, ethers.keccak256(ethers.toUtf8Bytes("delivery-proof")));
+    await increaseTime(FALLBACK_WAIT);
+    const s0 = await ethers.provider.getBalance(seller.address);
+    const f0 = await ethers.provider.getBalance(feeTo.address);
+    await c.connect(stranger).triggerArbiterTimeout(id);
+    const s1 = await ethers.provider.getBalance(seller.address);
+    const f1 = await ethers.provider.getBalance(feeTo.address);
+    assert.equal(s1 - s0, ethers.parseEther("9.9"));
+    assert.equal(f1 - f0, ethers.parseEther("0.1"));
+    assert.equal(await ethers.provider.getBalance(await c.getAddress()), 0n);
+    assert.equal(Number((await c.getDeal(id)).status), 4); // Completed
+    assert.equal((await c.reputationOf(buyer.address)).disputesLostAsBuyer, 1n);
+  });
+
+  it("arbiter timeout fallback: both sides argued with evidence -> split 50/50, no fee", async function () {
+    const id = await createAndFund();
+    await c.connect(seller).deliver(id, CIPHER);
+    const h = ethers.keccak256(ethers.toUtf8Bytes("ev"));
+    await c.connect(buyer).dispute(id, h);
+    await c.connect(seller).postDisputeMessage(id, "0x1234", h);
+    const [buyerArgued, sellerArgued] = await c.disputeEvidenceState(id);
+    assert.ok(buyerArgued && sellerArgued);
+    assert.ok((await c.arbiterDeadlineOf(id)) > 0n);
+    await increaseTime(FALLBACK_WAIT);
+    const b0 = await ethers.provider.getBalance(buyer.address);
+    const s0 = await ethers.provider.getBalance(seller.address);
+    const f0 = await ethers.provider.getBalance(feeTo.address);
+    await c.connect(stranger).triggerArbiterTimeout(id);
+    const b1 = await ethers.provider.getBalance(buyer.address);
+    const s1 = await ethers.provider.getBalance(seller.address);
+    const f1 = await ethers.provider.getBalance(feeTo.address);
+    assert.equal(b1 - b0, PRICE / 2n);
+    assert.equal(s1 - s0, PRICE / 2n);
+    assert.equal(f1 - f0, 0n); // tanpa fee
+    assert.equal(await ethers.provider.getBalance(await c.getAddress()), 0n);
+    assert.equal(Number((await c.getDeal(id)).status), 7); // Split
+  });
 });

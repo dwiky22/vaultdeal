@@ -1,0 +1,13 @@
+{
+  "contract": "0xf04129325690550fbd64505074f066591cc2EE07",
+  "dealId": "2",
+  "disputeTx": "0x57aa0de38198438d69eb2b968d9fb2cd2c8d34a6d1f9a416129e9f8c0521e673",
+  "disputedAt": "1798464859",
+  "arbiterDeadline": "1799242459",
+  "deadlineMatches48hPlus7d": true,
+  "buyerArgued": true,
+  "sellerArgued": false,
+  "triggerBeforeDeadlineReverts": true,
+  "contractBalanceAfterCleanup": "0.0",
+  "note": "Post-deadline outcomes (refund 100% / release -1% / split 50/50) proven by Hardhat time-travel tests 16/16; testnet clock cannot fast-forward 9 days."
+}
