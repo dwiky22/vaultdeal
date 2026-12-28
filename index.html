@@ -8,6 +8,16 @@
 <meta property="og:title" content="VaultDeal — Safe escrow on Arc">
 <meta property="og:description" content="Buy and sell game accounts & digital goods without trusting a middleman. Funds locked in contract, credentials encrypted for the buyer only.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://vaultdeal-arc.vercel.app/">
+<meta property="og:image" content="https://vaultdeal-arc.vercel.app/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="VaultDeal — Safe escrow on Arc">
+<meta name="twitter:description" content="Buy and sell game accounts & digital goods without trusting a middleman. Funds locked in contract, credentials encrypted for the buyer only.">
+<meta name="twitter:image" content="https://vaultdeal-arc.vercel.app/og.png">
+<meta name="theme-color" content="#05070d">
+<link rel="canonical" href="https://vaultdeal-arc.vercel.app/">
+<link rel="apple-touch-icon" href="og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 12l16 6v12c0 11-7 18-16 22C23 48 16 41 16 30V18z' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M24 32l6 6 11-12' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
@@ -71,11 +81,53 @@ footer{border-top:1px solid #1b2338;padding:30px 0 44px;color:#77839f;font-size:
 .ctaBand h2{margin:0 0 8px;font-size:28px}.ctaBand p{color:#a7b2cc;margin:0 auto 20px;max-width:560px;line-height:1.6}
 .appHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:30px 0 4px}.appHead h2{margin:0;font-size:28px}
 .creds{background:#070b16;border:1px dashed #36507e;border-radius:14px;padding:16px;font-size:15px;line-height:1.8;word-break:break-all}
+
+::selection{background:#0ea5e9;color:#fff}
+html{scroll-behavior:smooth}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+:focus-visible{outline:2px solid #38bdf8;outline-offset:2px;border-radius:8px}
+button{transition:transform .15s ease,filter .15s ease,background .15s ease}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:active:not(:disabled){transform:translateY(0)}
+.btn{box-shadow:0 8px 24px rgba(14,165,233,.28)}
+.btn2:hover{border-color:#36507e;background:#17223c}
+.card,.step,.stat{transition:border-color .2s ease,transform .2s ease}
+.step:hover,.safe .card:hover{border-color:#36507e;transform:translateY(-2px)}
+.dealItem{transition:border-color .2s ease,transform .2s ease}
+.dealItem:hover{border-color:#36507e;transform:translateY(-1px)}
+details summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"+";color:#7dd3fc;font-size:20px;font-weight:800;flex:0 0 auto}
+details[open] summary::after{content:"–"}
+.hero h1{text-wrap:balance}.hero p,.secS{text-wrap:pretty}
+.spinner{width:18px;height:18px;border-radius:50%;border:2px solid #263252;border-top-color:#38bdf8;display:inline-block;vertical-align:-3px;margin-right:9px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.skip{position:absolute;left:-9999px;top:0;background:#0ea5e9;color:#fff;padding:10px 16px;border-radius:0 0 12px 0;font-weight:700;z-index:50}
+.skip:focus{left:0}
+@media(max-width:640px){
+ .wrap{padding:0 16px}.nav{gap:8px;padding:11px 0}
+ .logo{font-size:17px}.logo svg{width:29px;height:29px}
+ .badge{display:none}
+ .nav button{padding:10px 13px;font-size:13.5px;border-radius:10px}
+ .hero{padding:44px 0 26px}.hero p{font-size:16px}
+ .stat{min-width:calc(50% - 6px);flex:1}
+ section{padding:26px 0}section>h2,.secT{font-size:25px}
+ .card{padding:19px;border-radius:17px}
+ .ctaBand{padding:28px 20px}.ctaBand h2{font-size:23px}
+ .kv{flex-direction:column;gap:2px}.kv b{text-align:left}
+ .stepper div{font-size:10px}
+ .row>*{min-width:0}
+ input,textarea,select{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
 </style>
 </head>
 <body>
+<a class="skip" href="#how" onclick="showLanding('how');return false">Skip to content</a>
 <header><div class="wrap nav">
-<a class="logo" href="./"><svg viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M32 12l16 6v12c0 11-7 18-16 22C23 48 16 41 16 30V18z" fill="none" stroke="white" stroke-width="4"/><path d="M24 32l6 6 11-12" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>VaultDeal</a>
+<a class="logo" href="./"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M32 12l16 6v12c0 11-7 18-16 22C23 48 16 41 16 30V18z" fill="none" stroke="white" stroke-width="4"/><path d="M24 32l6 6 11-12" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>VaultDeal</a>
 <span class="badge">ARC TESTNET</span><div class="sp"></div>
 <nav class="navlinks"><a href="#how" onclick="showLanding('how');return false">How it works</a><a href="#security" onclick="showLanding('security');return false">Security</a><a href="#faq" onclick="showLanding('faq');return false">FAQ</a></nav>
 <button class="btn" onclick="openApp()">Open App</button>
@@ -109,30 +161,30 @@ footer{border-top:1px solid #1b2338;padding:30px 0 44px;color:#77839f;font-size:
 <div class="card">
 <h2>🛡️ Create a deal (seller)</h2>
 <p class="sub">List your game account, item, or digital service. You get one link to share with your buyer. No funds move until the buyer locks payment in escrow.</p>
-<label>Title</label><input id="fTitle" maxlength="120" placeholder="e.g. MLBB account — Mythical Glory, 120 skins">
-<label>Description</label><textarea id="fDesc" rows="3" maxlength="600" placeholder="What's included? Full access email? Recovery codes?"></textarea>
+<label for="fTitle">Title</label><input id="fTitle" maxlength="120" placeholder="e.g. MLBB account — Mythical Glory, 120 skins">
+<label for="fDesc">Description</label><textarea id="fDesc" rows="3" maxlength="600" placeholder="What's included? Full access email? Recovery codes?"></textarea>
 <div class="row">
-<div><label>Price (USDC)</label><input id="fPrice" type="number" min="0" step="any" placeholder="25"></div>
-<div><label>Buyer confirm window</label><select id="fConfirm">
+<div><label for="fPrice">Price (USDC)</label><input id="fPrice" type="number" min="0" step="any" placeholder="25"></div>
+<div><label for="fConfirm">Buyer confirm window</label><select id="fConfirm">
 <option value="3600">1 hour</option><option value="21600">6 hours</option>
 <option value="86400" selected>24 hours</option><option value="259200">3 days</option></select></div>
-<div><label>Your delivery deadline</label><select id="fDeliver">
+<div><label for="fDeliver">Your delivery deadline</label><select id="fDeliver">
 <option value="3600">1 hour</option><option value="21600">6 hours</option>
 <option value="86400" selected>24 hours</option><option value="259200">3 days</option></select></div>
 </div>
 <p class="sub" id="feePreview" style="margin-top:12px"></p>
 <button class="btn" id="createBtn" style="width:100%">Create deal &amp; get link</button>
-<div class="msg" id="createMsg"></div>
+<div class="msg" id="createMsg" role="status" aria-live="polite"></div>
 </div>
 
 <div class="card">
 <h2>🔎 Open a deal / check a seller</h2>
 <p class="sub">Got a deal link? It opens automatically. You can also enter a deal ID, or paste a seller wallet to see their onchain reputation — it can't be faked.</p>
-<label>Deal ID</label>
+<label for="openId">Deal ID</label>
 <div class="row"><input id="openId" type="number" min="0" placeholder="0"><button class="btn2" id="openBtn" style="flex:0 0 130px">Open deal</button></div>
-<label>Seller wallet address</label>
+<label for="repAddr">Seller wallet address</label>
 <div class="row"><input id="repAddr" placeholder="0x…"><button class="btn2" id="repBtn" style="flex:0 0 130px">Reputation</button></div>
-<div class="msg" id="repMsg"></div>
+<div class="msg" id="repMsg" role="status" aria-live="polite"></div>
 <h2 style="margin-top:26px">📋 My deals</h2>
 <p class="sub">Deals where your connected wallet is buyer or seller.</p>
 <div id="myDeals"><p class="sub">Connect your wallet to see your deals.</p></div>
@@ -193,6 +245,7 @@ footer{border-top:1px solid #1b2338;padding:30px 0 44px;color:#77839f;font-size:
 <footer><div class="wrap">
 <b style="color:#fff">VaultDeal</b> · Onchain escrow on Arc · by <a href="https://github.com/dwiky22" target="_blank" rel="noopener">dwiky22</a><br>
 Contract (Arc Testnet): <a class="mono" id="contractLink" target="_blank" rel="noopener"></a><br>
+<a href="https://github.com/dwiky22/vaultdeal" target="_blank" rel="noopener">GitHub</a> · <a href="https://faucet.circle.com" target="_blank" rel="noopener">Get free test USDC (Circle faucet)</a> · <a href="https://explorer.testnet.arc.io" target="_blank" rel="noopener">Arc explorer</a><br>
 Testnet only — test USDC has no real value. Always verify the deal link and seller reputation before funding.
 </div></footer>
 
@@ -327,7 +380,7 @@ function timeLeft(ts){ const s = ts - Math.floor(Date.now()/1000);
 
 async function showDeal(id){
   const box = $("dealView");
-  box.innerHTML = '<div class="card" style="margin:26px 0"><p class="sub">Loading deal #'+id+'…</p></div>';
+  box.innerHTML = '<div class="card" style="margin:26px 0" role="status"><p class="sub" style="margin:0"><span class="spinner"></span>Loading deal #'+id+' from Arc Testnet…</p></div>';
   let d;
   try{ d = await read.getDeal(id); }
   catch(e){ box.innerHTML = '<div class="card" style="margin:26px 0"><h2>Deal not found</h2><p class="sub">No deal with ID '+id+' on this contract.</p></div>'; return; }
@@ -410,6 +463,7 @@ async function showDeal(id){
 
 async function loadMyDeals(){
   if(!account) return;
+  $("myDeals").innerHTML = '<p class="sub" role="status"><span class="spinner"></span>Loading your deals…</p>';
   try{
     const ids = await read.dealsOf(account);
     if(!ids.length){ $("myDeals").innerHTML = '<p class="sub">No deals yet for this wallet.</p>'; return; }
