@@ -253,6 +253,22 @@ header{background:transparent;border-bottom:0;backdrop-filter:none}
 .safe.cardsV p{grid-column:2;font-size:14.5px;line-height:1.65}
 .safe.cardsV>.card:hover{transform:none;border-color:rgba(125,211,252,.45)}
 @media(max-width:640px){.cardsV>.card{padding:18px}.safe.cardsV>.card{grid-template-columns:36px minmax(0,1fr);column-gap:13px}.safe.cardsV .ic{width:36px;height:36px;font-size:17px}}
+
+/* Consistent alignment: one 1100px content column, every section shares the same left/right edges */
+.wrap{max-width:1148px;padding:0 24px}
+header .wrap.nav{width:calc(100% - 48px);max-width:1100px}
+.stepsV,.cardsV{max-width:none;width:100%}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;width:100%}
+.stat{min-width:0}
+.hero .builtBy{max-width:none;margin:22px auto 0;text-align:center}
+section>h2,.secT,.secS{text-align:left}
+.ctaBand,details{width:100%}
+@media(max-width:640px){
+ .wrap{padding:0 16px}
+ header .wrap.nav{width:calc(100% - 32px)}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -312,7 +328,7 @@ header{background:transparent;border-bottom:0;backdrop-filter:none}
 <div class="stat"><b>0</b><span>Admins holding funds</span></div>
 <div class="stat"><b>Arc</b><span>USDC-native chain</span></div>
 </div>
-<p style="margin:22px 0 0;color:#8496b3;font-size:14px">Built by <a href="https://github.com/dwiky22" target="_blank" rel="noopener" style="font-weight:800;text-decoration:none">dwiky22</a> · open source on GitHub</p>
+<p class="builtBy" style="color:#8496b3;font-size:14px">Built by <a href="https://github.com/dwiky22" target="_blank" rel="noopener" style="font-weight:800;text-decoration:none">dwiky22</a> · open source on GitHub</p>
 </div></div>
 
 <div class="wrap">
