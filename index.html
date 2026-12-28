@@ -24,7 +24,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"VaultDeal","url":"https://vaultdeal-arc.vercel.app/","applicationCategory":"FinanceApplication","operatingSystem":"Web","description":"Onchain escrow for accounts and digital goods delivered online on Arc. Funds locked in a smart contract, two-confirmation release, AI arbiter disputes.","author":{"@type":"Person","name":"dwiky22","url":"https://github.com/dwiky22"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="icon" type="image/svg+xml" href="logo.svg?v=lock2">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
 <style>
@@ -589,6 +589,7 @@ header .wrap.nav{position:relative;display:flex;flex-wrap:nowrap;align-items:cen
 .nav .sp{flex:1 1 auto;min-width:2px}
 .nav .logo{font-size:19px;letter-spacing:-.02em;white-space:nowrap;gap:9px}
 .nav .logo svg{width:32px;height:32px;flex:0 0 auto}
+.vdLogoRing{transform-origin:32px 32px;animation:ringSpin 18s linear infinite}
 .nav .badge{white-space:nowrap;font-size:10.5px;letter-spacing:.07em;padding:5px 9px;line-height:1}
 .navMenu{display:contents}
 .navlinks{display:flex;flex-wrap:nowrap;align-items:center;gap:2px}
@@ -758,17 +759,19 @@ html[data-theme="light"] .nftSeller .who{color:#17325c}
 <div id="toasts" class="toasts" aria-live="polite" aria-label="Notifications"></div>
 <header><div class="wrap nav">
 <a class="logo" href="./" onclick="showLanding();return false" aria-label="VaultDeal home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-<defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10264d"/><stop offset="1" stop-color="#050a16"/></linearGradient></defs>
-<rect width="64" height="64" rx="15" fill="url(#t)"/>
+<defs>
+<linearGradient id="vdLogoBg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10264d"/><stop offset="1" stop-color="#040a18"/></linearGradient>
+<linearGradient id="vdLogoLock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e2ecf8"/><stop offset=".45" stop-color="#38bdf8"/><stop offset="1" stop-color="#1d4ed8"/></linearGradient>
+<radialGradient id="vdLogoCore" cx=".5" cy=".42" r=".65"><stop offset="0" stop-color="#16305c"/><stop offset="1" stop-color="#040a18"/></radialGradient>
+</defs>
+<rect width="64" height="64" rx="15" fill="url(#vdLogoBg)"/>
 <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="#94b8e6" stroke-opacity=".55"/>
-<g fill="none" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">
-<path d="M13.4 21.3 32 10.6" stroke="#e2ecf8"/>
-<path d="M32 10.6 50.6 21.3 50.6 42.7 32 53.4" stroke="#3896ff"/>
-<path d="M32 53.4 13.4 42.7 13.4 21.3" stroke="#e2ecf8"/>
-</g>
-<path d="M32 22.6 38.6 32 32 41.4 25.4 32Z" fill="#f0f7ff"/>
-<path d="M25.4 32h13.2M32 22.6v18.8" stroke="#78aae6" stroke-width="1.1"/>
-<circle cx="32" cy="32" r="2.7" fill="#08142c"/>
+<circle class="vdLogoRing" cx="32" cy="32" r="23.5" fill="none" stroke="url(#vdLogoLock)" stroke-width="3" stroke-dasharray="7 4.5" stroke-linecap="round"/>
+<circle cx="32" cy="32" r="18.5" fill="url(#vdLogoCore)" stroke="rgba(148,184,230,.5)"/>
+<path d="M25 31v-7a7 7 0 0 1 14 0v7" fill="none" stroke="url(#vdLogoLock)" stroke-width="4" stroke-linecap="round"/>
+<rect x="21" y="30" width="22" height="17" rx="4.5" fill="url(#vdLogoLock)"/>
+<circle cx="32" cy="37.5" r="3" fill="#04101f"/>
+<rect x="30.8" y="37.5" width="2.4" height="5" rx="1.2" fill="#04101f"/>
 </svg><span>VaultDeal</span></a>
 <span class="badge">ARC TESTNET</span><div class="sp"></div>
 <div class="navMenu" id="navMenu">
@@ -1014,7 +1017,7 @@ html[data-theme="light"] .nftSeller .who{color:#17325c}
 <h2>Ready to trade without trusting anyone?</h2>
 <p>Create your first escrow deal in under a minute. Testnet USDC is free from the Circle faucet — try the full flow before mainnet.</p>
 <button class="btn" style="padding:15px 34px;font-size:17px" onclick="openApp()">Open App →</button>
-<p style="margin:18px 0 0;font-size:13px;color:#8496b3"><img src="logo.svg" alt="" width="18" height="18" style="vertical-align:-4px;border-radius:5px;margin-right:6px">VaultDeal by <a href="https://github.com/dwiky22" target="_blank" rel="noopener" style="font-weight:700;text-decoration:none">dwiky22</a></p>
+<p style="margin:18px 0 0;font-size:13px;color:#8496b3"><img src="logo.svg?v=lock2" alt="" width="18" height="18" style="vertical-align:-4px;border-radius:5px;margin-right:6px">VaultDeal by <a href="https://github.com/dwiky22" target="_blank" rel="noopener" style="font-weight:700;text-decoration:none">dwiky22</a></p>
 </div>
 </div><!-- /landingView -->
 </div>
