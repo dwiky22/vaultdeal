@@ -1,12 +1,23 @@
 # VaultDeal
 
-**Onchain escrow for buying & selling game accounts, items, and digital goods — built on Arc.**
+**Onchain escrow for buying & selling accounts and digital goods delivered online — game and other accounts, in-game items, digital files, licenses and keys, domains, and digital services. No shipping, no COD — built on Arc.**
 
 Live app (Arc Testnet): see deployment link in repo description.
 Contract (Arc Testnet): `0x8dD660dBCc968CdCd2668Cb1046e75a984a132fA`
 Explorer: https://explorer.testnet.arc.io/address/0x8dD660dBCc968CdCd2668Cb1046e75a984a132fA
 
 > ⚠️ Currently on **Arc Testnet** — test USDC has no real value. Mainnet launches only after further review and explicit budget approval.
+
+## What you can trade
+
+Digital goods and services delivered online only — no shipping, no COD, no meetups. Accounts are the main use case:
+
+- 🎮 Game accounts & in-game items
+- 💼 Freelance work & services (design, writing, code, editing, consulting)
+- 📁 Digital files & downloads (ebooks, presets, templates, courses, software)
+- 🔑 Licenses, keys & codes (software licenses, game keys, gift cards)
+- 🌐 Domains, websites & social handles
+- 👤 Other online accounts (social, streaming, memberships)
 
 ## Site structure
 
@@ -18,7 +29,7 @@ Explorer: https://explorer.testnet.arc.io/address/0x8dD660dBCc968CdCd2668Cb1046e
 
 1. **Seller creates a deal** — title, price in USDC, delivery deadline, buyer confirm window. Gets one shareable link.
 2. **Buyer locks payment** — USDC goes into the smart contract, not to the seller. The buyer also registers an encryption public key (generated in their browser).
-3. **Seller delivers, encrypted** — login details are encrypted in the seller's browser (ECDH P-256 + AES-GCM) for the buyer only. Only ciphertext is stored onchain; plaintext passwords never touch the chain or any server.
+3. **Seller delivers, encrypted** — delivery details (logins, license keys, download links, finished work) are encrypted in the seller's browser (ECDH P-256 + AES-GCM) for the buyer only. Only ciphertext is stored onchain; plaintext secrets never touch the chain or any server.
 4. **Confirm & get paid** — buyer confirms receipt → seller is paid instantly minus a transparent **1% fee**. Buyer silent past the confirm window → payment auto-releases to the seller.
 
 Protections:
@@ -34,13 +45,13 @@ Protections:
 - Checks-effects-interactions + reentrancy guard on every fund-moving function.
 - Push payments with pull fallback (`pendingWithdrawals` + `withdraw()`) so a rejecting receiver can never trap funds.
 - Fee is a fixed 1% constant in code, charged only on success. Refunds are always 100%.
-- Credentials: ECDH P-256 key agreement + AES-256-GCM, entirely client-side. The buyer's private key never leaves their browser (back it up when funding).
+- Delivery details: ECDH P-256 key agreement + AES-256-GCM, entirely client-side. The buyer's private key never leaves their browser (back it up when funding).
 
 ### Honest limits
 
-- Escrow can't stop a dishonest seller from attempting account recovery after the sale. Buyers must change password/email/recovery immediately; seller reputation is the long-term deterrent.
+- Escrow is for digital delivery only (no shipping/COD) and can't verify quality; it also can't stop a dishonest account seller from attempting recovery after the sale. Buyers check delivery before confirming (for accounts: change password/email/recovery immediately); seller reputation is the long-term deterrent.
 - Dispute resolution requires a human arbiter (address fixed in the contract at deploy). That's a trust point, limited to choosing buyer vs seller on disputed deals only.
-- If the buyer loses their browser decryption key, delivered credentials can't be opened — the UI shows a backup at funding time.
+- If the buyer loses their browser decryption key, delivered details can't be opened — the UI shows a backup at funding time.
 
 ## Develop
 

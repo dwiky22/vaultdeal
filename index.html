@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VaultDeal — Safe escrow for game accounts & digital goods on Arc</title>
-<meta name="description" content="VaultDeal is onchain escrow for buying and selling game accounts, items and digital goods. Funds stay locked in a smart contract until delivery is confirmed. 1% fee. Built on Arc.">
+<title>VaultDeal — Safe escrow for accounts & digital goods on Arc</title>
+<meta name="description" content="VaultDeal is onchain escrow for digital deals delivered online: game and other accounts, in-game items, digital files, licenses and keys, domains, and digital services. No shipping, no COD. Funds stay locked in a smart contract until delivery is confirmed. 1% fee. Built on Arc.">
 <meta property="og:title" content="VaultDeal — Safe escrow on Arc">
-<meta property="og:description" content="Buy and sell game accounts & digital goods without trusting a middleman. Funds locked in contract, credentials encrypted for the buyer only.">
+<meta property="og:description" content="Buy and sell accounts & digital goods without trusting a middleman — delivered online, no shipping, no COD. Funds locked in contract, delivery details encrypted for the buyer only.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://vaultdeal-arc.vercel.app/">
 <meta property="og:image" content="https://vaultdeal-arc.vercel.app/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="VaultDeal — Safe escrow on Arc">
-<meta name="twitter:description" content="Buy and sell game accounts & digital goods without trusting a middleman. Funds locked in contract, credentials encrypted for the buyer only.">
+<meta name="twitter:description" content="Buy and sell accounts & digital goods without trusting a middleman — delivered online, no shipping, no COD. Funds locked in contract, delivery details encrypted for the buyer only.">
 <meta name="twitter:image" content="https://vaultdeal-arc.vercel.app/og.png">
 <meta name="theme-color" content="#05070d">
 <link rel="canonical" href="https://vaultdeal-arc.vercel.app/">
@@ -135,8 +135,8 @@ details[open] summary::after{content:"–"}
 </div></header>
 
 <div class="hero" id="landingHero"><div class="wrap">
-<h1>Buy &amp; sell game accounts<br><span class="grad">without trusting anyone.</span></h1>
-<p>VaultDeal is onchain escrow. The buyer's USDC stays locked in a smart contract — not with the seller, not with an admin — until the account is delivered and confirmed. Credentials are encrypted so only the buyer can open them.</p>
+<h1>Buy &amp; sell accounts &amp; digital goods<br><span class="grad">without trusting anyone.</span></h1>
+<p>VaultDeal is onchain escrow for digital deals delivered online — game and other accounts, in-game items, digital files, licenses and keys, domains, and digital services. <b>No shipping, no COD, no meetups:</b> everything is handed over online. The buyer's USDC stays locked in a smart contract — not with the seller, not with an admin — until delivery is confirmed, and delivery details are encrypted so only the buyer can open them.</p>
 <div class="row" style="max-width:520px;margin:0 auto">
 <button class="btn" onclick="openApp()">Launch App →</button>
 <button class="btn2" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works</button>
@@ -160,9 +160,9 @@ details[open] summary::after{content:"–"}
 <div class="grid" id="create">
 <div class="card">
 <h2>🛡️ Create a deal (seller)</h2>
-<p class="sub">List your game account, item, or digital service. You get one link to share with your buyer. No funds move until the buyer locks payment in escrow.</p>
-<label for="fTitle">Title</label><input id="fTitle" maxlength="120" placeholder="e.g. MLBB account — Mythical Glory, 120 skins">
-<label for="fDesc">Description</label><textarea id="fDesc" rows="3" maxlength="600" placeholder="What's included? Full access email? Recovery codes?"></textarea>
+<p class="sub">List any digital deal delivered online: an account or in-game item, a digital file, a license or key, a domain, or a digital service. No shipping and no COD — delivery happens online. You get one link to share with your buyer, and no funds move until the buyer locks payment in escrow.</p>
+<label for="fTitle">Title</label><input id="fTitle" maxlength="120" placeholder="e.g. Logo design service — 3 concepts + source files">
+<label for="fDesc">Description</label><textarea id="fDesc" rows="3" maxlength="600" placeholder="What's included, and how will you deliver it online? Login, license key, file link, finished work…"></textarea>
 <div class="row">
 <div><label for="fPrice">Price (USDC)</label><input id="fPrice" type="number" min="0" step="any" placeholder="25"></div>
 <div><label for="fConfirm">Buyer confirm window</label><select id="fConfirm">
@@ -199,12 +199,25 @@ details[open] summary::after{content:"–"}
 <div class="steps">
 <div class="step"><div class="n">1</div><h3>Seller creates a deal</h3><p>Title, price in USDC, and time limits. The seller gets one link to send to the buyer.</p></div>
 <div class="step"><div class="n">2</div><h3>Buyer locks payment</h3><p>The buyer deposits USDC into the smart contract. It is locked — the seller cannot touch it yet, and neither can we.</p></div>
-<div class="step"><div class="n">3</div><h3>Seller delivers, encrypted</h3><p>Login details are encrypted in the seller's browser for the buyer only. Only ciphertext goes onchain. The buyer opens it, logs in, and changes the password.</p></div>
+<div class="step"><div class="n">3</div><h3>Seller delivers, encrypted</h3><p>Delivery details — logins, license keys, download links, or finished work — are encrypted in the seller's browser for the buyer only. Only ciphertext goes onchain. The buyer opens it and checks everything.</p></div>
 <div class="step"><div class="n">4</div><h3>Confirm &amp; get paid</h3><p>Buyer confirms → seller is paid instantly minus the 1% fee. If the buyer goes silent, payment auto-releases after the confirm window.</p></div>
 </div>
 <div class="grid">
-<div class="card"><h2>For buyers</h2><p class="sub">Your money is never sent to the seller upfront. If the seller never delivers, you claim a full refund after the delivery deadline. If the account isn't as described, open a dispute before confirming — funds stay locked until it's resolved. You can also cancel for a full refund any time before delivery.</p></div>
-<div class="card"><h2>For sellers</h2><p class="sub">You only hand over the account after payment is provably locked in escrow. A silent buyer can't hold you hostage: the timer releases your payment automatically. Every completed deal builds your public onchain reputation.</p></div>
+<div class="card"><h2>For buyers</h2><p class="sub">Your money is never sent to the seller upfront. If the seller never delivers, you claim a full refund after the delivery deadline. If what arrives isn't as described, open a dispute before confirming — funds stay locked until it's resolved. You can also cancel for a full refund any time before delivery.</p></div>
+<div class="card"><h2>For sellers</h2><p class="sub">You only deliver after payment is provably locked in escrow. A silent buyer can't hold you hostage: the timer releases your payment automatically. Every completed deal builds your public onchain reputation.</p></div>
+</div>
+</section>
+
+<section id="categories">
+<h2 class="secT">What you can trade</h2>
+<p class="secS">Accounts are the main use case, but VaultDeal works for every digital deal delivered online. No shipping, no COD, no meetups — if it can't be handed over online, it doesn't belong here.</p>
+<div class="safe">
+<div class="card"><div class="ic">🎮</div><h3>Game accounts &amp; items</h3><p>Accounts, skins, in-game items, top-ups — login details delivered encrypted, buyer secures the account before confirming.</p></div>
+<div class="card"><div class="ic">💼</div><h3>Freelance work &amp; services</h3><p>Design, writing, code, editing, boosting, consulting. Payment is locked before work starts, released when it's delivered.</p></div>
+<div class="card"><div class="ic">📁</div><h3>Digital files &amp; downloads</h3><p>Ebooks, presets, templates, courses, software, media. The download link or access code goes only to the buyer.</p></div>
+<div class="card"><div class="ic">🔑</div><h3>Licenses, keys &amp; codes</h3><p>Software licenses, game keys, gift cards, vouchers. Keys are delivered encrypted — nobody else can see or redeem them.</p></div>
+<div class="card"><div class="ic">🌐</div><h3>Domains &amp; websites</h3><p>Domains, sites, social handles, and online businesses. Transfer first, payment releases on confirmation.</p></div>
+<div class="card"><div class="ic">👤</div><h3>Other online accounts</h3><p>Social, streaming, and membership accounts — login delivered encrypted, buyer secures it before confirming.</p></div>
 </div>
 </section>
 
@@ -213,22 +226,23 @@ details[open] summary::after{content:"–"}
 <p class="secS">VaultDeal is built to hold real money later, so the rules are enforced by the contract — not by promises.</p>
 <div class="safe">
 <div class="card"><div class="ic">🔒</div><h3>Funds locked in contract</h3><p>USDC sits in the smart contract. There is no admin wallet and no owner function that can withdraw user funds. Money only moves by the deal rules: confirm, timeout, refund, or dispute resolution.</p></div>
-<div class="card"><div class="ic">🔑</div><h3>Credentials encrypted for the buyer</h3><p>Login details are encrypted in the browser (ECDH P-256 + AES-GCM) using a key only the buyer's browser holds. Plaintext passwords never touch the chain or any server.</p></div>
+<div class="card"><div class="ic">🔑</div><h3>Delivery details encrypted for the buyer</h3><p>Logins, license keys, file links, and other delivery details are encrypted in the browser (ECDH P-256 + AES-GCM) using a key only the buyer's browser holds. Plaintext secrets never touch the chain or any server.</p></div>
 <div class="card"><div class="ic">⏱️</div><h3>Timers protect both sides</h3><p>Seller doesn't deliver in time → buyer refunds. Buyer doesn't confirm in time → seller gets paid. Nobody can stall forever.</p></div>
 <div class="card"><div class="ic">⚖️</div><h3>Disputes keep funds locked</h3><p>Something wrong? The buyer opens a dispute and funds freeze. The seller can refund voluntarily, or the named arbiter decides: pay seller or refund buyer. The arbiter can never take the funds.</p></div>
 <div class="card"><div class="ic">⭐</div><h3>Reputation you can't fake</h3><p>Completed deals, volume, and lost disputes are recorded onchain per seller wallet. Check any seller before you pay.</p></div>
 <div class="card"><div class="ic">💸</div><h3>1% fee, fully transparent</h3><p>One flat percent, taken only on successful deals, visible in the contract code. Refunds are always 100% — no fee on refunds.</p></div>
 </div>
 <div class="card" style="margin-top:14px"><h3 style="margin-top:0">Honest limits</h3>
-<p class="sub" style="margin:0">Escrow can't stop a dishonest seller from trying account recovery after the sale — that's why buyers must change the password, email, and recovery options immediately, and why seller reputation matters. Dispute resolution needs a human arbiter (named in the contract) — that's a trust point, limited to choosing between buyer and seller. Your buyer decryption key lives in your browser: back it up when you fund a deal, or you can't open the credentials. VaultDeal is currently on <b>Arc Testnet</b> — test USDC has no real value. Mainnet launches only after further review.</p></div>
+<p class="sub" style="margin:0">Escrow is for digital delivery only — it can't verify quality for you, and it can't stop a dishonest account seller from trying recovery after the sale — that's why buyers check delivery carefully before confirming (for accounts: change the password, email, and recovery options immediately), and why seller reputation matters. Dispute resolution needs a human arbiter (named in the contract) — that's a trust point, limited to choosing between buyer and seller. Your buyer decryption key lives in your browser: back it up when you fund a deal, or you can't open the delivery details. VaultDeal is currently on <b>Arc Testnet</b> — test USDC has no real value. Mainnet launches only after further review.</p></div>
 </section>
 
 <section id="faq">
 <h2 class="secT">FAQ</h2>
-<details><summary>What can I sell?</summary><p>Game accounts, in-game items, and digital goods/services where delivery can be confirmed by the buyer — login details, codes, files, or completed work.</p></details>
+<details><summary>What can I buy and sell?</summary><p>Digital goods and services delivered online: game and other accounts, in-game items, digital files and downloads, software licenses and keys, domains and websites, gift cards and codes, and digital services like design, writing, or editing. If it can be handed over and checked online, it can be a VaultDeal.</p></details>
+<details><summary>Can I sell physical goods, shipping, or COD?</summary><p>No. VaultDeal is for digital delivery online only — no shipping, no cash on delivery (COD), and no in-person meetups. If the item has to be sent as a parcel or handed over physically, don't use VaultDeal for it.</p></details>
 <details><summary>What does it cost?</summary><p>1% of the price, only when a deal completes. Plus Arc network gas, paid in USDC. Refunds are free of our fee.</p></details>
 <details><summary>What if the seller never delivers?</summary><p>After the delivery deadline you claim a 100% refund from the contract. You can also cancel before delivery at any time.</p></details>
-<details><summary>What if the buyer receives the account but won't confirm?</summary><p>The confirm timer releases payment to the seller automatically when it expires.</p></details>
+<details><summary>What if the buyer receives everything but won't confirm?</summary><p>The confirm timer releases payment to the seller automatically when it expires.</p></details>
 <details><summary>Can VaultDeal steal my money?</summary><p>No. The contract has no owner withdrawal function. Funds move only by the published deal rules. You can read the contract on the explorer — link in the footer.</p></details>
 <details><summary>Is this real money?</summary><p>Not yet. This deployment runs on Arc Testnet with test USDC. Get free test USDC from the Circle faucet to try it.</p></details>
 </section>
@@ -394,12 +408,12 @@ async function showDeal(id){
   if(st === 0 && !isSeller) actions += `<button class="btn" id="aFund">Lock ${fmt(d.price)} USDC in escrow</button>`;
   if(st === 0 && isSeller) actions += `<button class="btnDanger" id="aCancelOpen">Cancel listing</button>`;
   if(st === 1 && isSeller) actions += `
-    <label>Login details for the buyer (encrypted in your browser — only the buyer can open)</label>
-    <textarea id="credText" rows="4" placeholder="Login / email:&#10;Password:&#10;Recovery code:"></textarea>
+    <label>Delivery details for the buyer (encrypted in your browser — only the buyer can open)</label>
+    <textarea id="credText" rows="4" placeholder="Whatever the buyer needs, e.g.:&#10;Login / license key / download link:&#10;Password or access code:&#10;Recovery code / notes:"></textarea>
     <button class="btn" id="aDeliver" style="margin-top:12px">Encrypt &amp; deliver</button>`;
   if(st === 1 && isBuyer) actions += `<button class="btnDanger" id="aCancelBefore">Cancel &amp; refund me</button>
     <button class="btn2" id="aRefundNoDel">Seller missed deadline — claim refund</button>`;
-  if((st === 2 || st === 3 || st === 4) && isBuyer) actions += `<button class="btn" id="aReveal">🔑 Reveal login details</button><div id="credsOut" style="margin-top:12px"></div>`;
+  if((st === 2 || st === 3 || st === 4) && isBuyer) actions += `<button class="btn" id="aReveal">🔑 Reveal delivery details</button><div id="credsOut" style="margin-top:12px"></div>`;
   if(st === 2 && isBuyer) actions += `<button class="btn" id="aConfirm">✓ I received it — release payment</button>
     <button class="btnDanger" id="aDispute">Open dispute</button>`;
   if(st === 2) actions += `<button class="btn2" id="aTimeout">Confirm window passed — release to seller</button>`;
@@ -432,12 +446,12 @@ async function showDeal(id){
     const c = await needSigner();
     const {pubRaw, backup} = await buyerKeypair(id);
     await send(c.fundDeal(id, pubRaw, {value: d.price}), "dealMsg",
-      "Payment locked in escrow. The seller can now deliver.\n⚠️ Back up your decryption key (needed to open the credentials):\n" + backup);
+      "Payment locked in escrow. The seller can now deliver.\n⚠️ Back up your decryption key (needed to open the delivery details):\n" + backup);
     showDeal(id); loadMyDeals();
   });
   on("aCancelOpen", async () => { await send((await needSigner()).cancelOpen(id), "dealMsg", "Listing cancelled."); showDeal(id); });
   on("aDeliver", async () => {
-    const text = $("credText").value.trim(); if(!text) throw new Error("Enter the login details first.");
+    const text = $("credText").value.trim(); if(!text) throw new Error("Enter the delivery details first.");
     const cipher = await encryptForBuyer(ethers.getBytes(d.buyerEncPub), text);
     await send((await needSigner()).deliver(id, cipher), "dealMsg", "Delivered. Only the buyer can decrypt it.");
     showDeal(id);
@@ -445,7 +459,7 @@ async function showDeal(id){
   on("aReveal", async () => {
     const plain = await decryptAsBuyer(id, ethers.getBytes(d.cipher));
     $("credsOut").innerHTML = '<div class="creds">' + esc(plain).replace(/\n/g,"<br>") +
-      '</div><p class="sub" style="margin-top:10px">Log in now and change the password, email, and recovery options before confirming.</p>';
+      '</div><p class="sub" style="margin-top:10px">Check everything now before confirming. For accounts, change the password, email, and recovery options right away.</p>';
   });
   on("aConfirm", async () => { await send((await needSigner()).confirm(id), "dealMsg", "Confirmed — seller paid."); showDeal(id); });
   on("aTimeout", async () => { await send((await needSigner()).claimAfterTimeout(id), "dealMsg", "Released to seller."); showDeal(id); });
