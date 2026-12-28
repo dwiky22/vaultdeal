@@ -858,6 +858,52 @@ html[data-theme="light"] .hero h1 .grad{
   #tabPanelMarket .panel h2,#tabPanelSell .sellCard>h2,#tabPanelMine .card>h2,
   .liveHead .secT,#landingView .secT,.ctaBand h2,.dealHead h2,.stat b{animation:none!important;filter:none!important}
 }
+
+/* ===== vdAliveFx: cursor glow, 3D tilt cards, count-up, smooth view/tab
+   transitions, stronger skeleton shimmer. Premium, not noisy; all off for
+   reduced-motion / coarse pointers where relevant. ===== */
+#cursorGlow{position:fixed;left:0;top:0;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;pointer-events:none;z-index:3;opacity:0;transition:opacity .5s ease;mix-blend-mode:screen;background:radial-gradient(circle,rgba(125,211,252,.20) 0%,rgba(56,189,248,.11) 32%,rgba(37,99,235,.05) 55%,transparent 70%);will-change:transform}
+#cursorDot{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;z-index:4;opacity:0;transition:opacity .4s ease,border-color .25s ease;border:1.5px solid rgba(186,230,253,.55);box-shadow:0 0 18px rgba(56,189,248,.45),inset 0 0 12px rgba(56,189,248,.25);will-change:transform}
+#cursorDot.press{border-color:rgba(255,255,255,.9)}
+html[data-theme="light"] #cursorGlow{mix-blend-mode:multiply;background:radial-gradient(circle,rgba(37,99,235,.13) 0%,rgba(56,189,248,.07) 40%,transparent 70%)}
+html[data-theme="light"] #cursorDot{border-color:rgba(37,99,235,.5);box-shadow:0 0 16px rgba(37,99,235,.3)}
+@media(hover:none),(pointer:coarse){#cursorGlow,#cursorDot{display:none}}
+/* Marketplace cards: real 3D tilt following the mouse + moving glare */
+#marketList{perspective:1200px}
+.listing{transform-style:preserve-3d;will-change:transform}
+.listing.tilting{transition:transform .09s ease-out,border-color .25s ease,box-shadow .25s ease;animation:none}
+.listing::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:var(--glare,0);transition:opacity .35s ease;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),rgba(186,230,253,.22),rgba(56,189,248,.07) 42%,transparent 68%)}
+.listing .listingBody,.listing .listingImgWrap{transform:translateZ(24px)}
+/* Count-up numbers: tabular, subtle pop when the count lands */
+.stat b,.liveStat b{font-variant-numeric:tabular-nums}
+@keyframes vdCountPop{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+.countPop{display:inline-block;animation:vdCountPop .45s cubic-bezier(.22,.8,.3,1)}
+/* Smooth page/tab transitions */
+@keyframes vdViewIn{from{opacity:0;transform:translateY(22px) scale(.995);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+.viewIn{animation:vdViewIn .55s cubic-bezier(.22,.8,.3,1) both}
+.tabPanelIn{animation:vdViewIn .5s cubic-bezier(.22,.8,.3,1) both}
+.tabPanelIn .listing{animation:fadeUp .55s cubic-bezier(.22,.8,.3,1) both;animation-delay:var(--d,0ms)}
+/* Skeleton loading: brighter travelling shimmer + soft pulse, everywhere */
+.skeletonCard{position:relative}
+.sk{background:linear-gradient(160deg,rgba(148,184,230,.20),rgba(148,184,230,.09))}
+.sk::after{background:linear-gradient(100deg,transparent 15%,rgba(224,242,254,.42) 50%,transparent 85%);animation:shimmer 1.15s ease-in-out infinite}
+.skeletonCard:nth-child(2) .sk::after{animation-delay:.15s}
+.skeletonCard:nth-child(3) .sk::after{animation-delay:.3s}
+.skeletonCard:nth-child(4) .sk::after{animation-delay:.45s}
+.skeletonCard:nth-child(5) .sk::after{animation-delay:.6s}
+.skeletonCard:nth-child(6) .sk::after{animation-delay:.75s}
+.skRows{display:flex;flex-direction:column;gap:12px;padding:6px 0}
+.skRows .sk{height:52px;border-radius:14px}
+.skRows .sk:nth-child(2){width:92%}.skRows .sk:nth-child(3){width:84%}
+.skRows .sk::after{animation-delay:calc(var(--i,0)*.15s)}
+html[data-theme="light"] .sk{background:linear-gradient(160deg,rgba(37,99,235,.16),rgba(37,99,235,.07))}
+html[data-theme="light"] .sk::after{background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.75) 50%,transparent 85%)}
+@media(prefers-reduced-motion:reduce){
+  #cursorGlow,#cursorDot{display:none!important}
+  .listing.tilting{transition:none}
+  .viewIn,.tabPanelIn,.countPop{animation:none!important}
+  .sk::after{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -1353,7 +1399,7 @@ function friendlyError(e){
 $("contractLink").textContent = CONTRACT;
 $("contractLink").href = EXPLORER + "/address/" + CONTRACT;
 
-async function refreshStats(){ try{ $("statDeals").textContent = (await readCall(c => c.dealsCount())).toString(); }catch{} }
+async function refreshStats(){ try{ animateNum($("statDeals"), Number(await readCall(c => c.dealsCount()))); }catch{} }
 refreshStats();
 
 const ARC_CHAIN_PARAMS = {chainId: ethers.toBeHex(CHAIN_ID), chainName:"Arc Testnet",
@@ -2061,7 +2107,7 @@ async function showDeal(id){
   if(token !== showDealToken) return;
   const renderAccount = account ? account.toLowerCase() : null;
   const box = $("dealView");
-  box.innerHTML = '<div class="card" style="margin:26px 0" role="status"><p class="sub" style="margin:0"><span class="spinner"></span>Loading deal #'+id+' from Arc Testnet…</p></div>';
+  box.innerHTML = '<div class="card" style="margin:26px 0" role="status"><p class="sub" style="margin:0 0 14px"><span class="spinner"></span>Loading deal #'+id+' from Arc Testnet…</p>'+'<div class="skRows" aria-hidden="true"><div class="sk" style="--i:0"></div><div class="sk" style="--i:1"></div><div class="sk" style="--i:2"></div></div>'+'</div>';
   let d;
   try{ d = await readCall(c => c.getDeal(id)); if(token !== showDealToken) return; }
   catch(e){ box.innerHTML = '<div class="card" style="margin:26px 0"><h2>Deal not found</h2><p class="sub">No deal with ID '+id+' on this contract.</p></div>'; return; }
@@ -2418,7 +2464,7 @@ async function loadTxHistory(){
   const box=$("txHistory"); if(!box) return;
   if(!account){ box.innerHTML='<p class="sub">Connect your wallet to see your transaction history.</p>'; return; }
   const me = account.toLowerCase();
-  box.innerHTML='<p class="sub" role="status"><span class="spinner"></span>Loading transaction history from Arc Testnet…</p>';
+  box.innerHTML='<p class="sub" role="status"><span class="spinner"></span>Loading transaction history from Arc Testnet…</p>'+'<div class="skRows" aria-hidden="true"><div class="sk" style="--i:0"></div><div class="sk" style="--i:1"></div><div class="sk" style="--i:2"></div></div>';
   try{
     const ids=(await readCall(c => c.dealsOf(account))).map(Number);
     if(!ids.length){ box.innerHTML='<p class="sub">No transactions yet for this wallet.</p>'; return; }
@@ -2484,7 +2530,7 @@ async function loadTxHistory(){
 async function loadMyDeals(){
   if(!account){ clearPrivatePanels(); return; }
   const me = account.toLowerCase();
-  $("myDeals").innerHTML = '<p class="sub" role="status"><span class="spinner"></span>Loading your deals…</p>';
+  $("myDeals").innerHTML = '<p class="sub" role="status"><span class="spinner"></span>Loading your deals…</p>'+'<div class="skRows" aria-hidden="true"><div class="sk" style="--i:0"></div><div class="sk" style="--i:1"></div><div class="sk" style="--i:2"></div></div>';
   try{
     const ids = (await readCall(c => c.dealsOf(account))).map(Number);
     if(!account || account.toLowerCase() !== me) return;
@@ -2573,7 +2619,7 @@ let marketLoading = false;
 let marketCache = [];
 const repCache = new Map();
 function marketSkeleton(){
-  return Array.from({length:3}, () =>
+  return Array.from({length:6}, () =>
     '<div class="skeletonCard" aria-hidden="true"><div class="sk skImg"></div><div class="skBody">' +
     '<div class="sk skLine w80"></div><div class="sk skLine w40"></div><div class="sk skLine"></div>' +
     '<div class="sk skLine w60"></div><div class="sk skBtn"></div></div></div>').join("");
@@ -2746,8 +2792,8 @@ function animateNum(el,to,suffix){ if(!el) return; const from=Number(el.dataset.
   const dec = Number.isInteger(to) ? 0 : 2;
   const show = v => v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})+(suffix||"");
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent=show(to); return; }
-  const t0=performance.now(); const step=t=>{ const k=Math.min(1,(t-t0)/700), e=1-Math.pow(1-k,3);
-    el.textContent=show(from+(to-from)*e); if(k<1) requestAnimationFrame(step); };
+  const t0=performance.now(), dur=from===0?1400:800; const step=t=>{ const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,4);
+    el.textContent=show(from+(to-from)*e); if(k<1) requestAnimationFrame(step); else { el.classList.remove("countPop"); void el.offsetWidth; el.classList.add("countPop"); } };
   requestAnimationFrame(step); }
 let liveDeals=[], liveSeenCount=null, liveTimer=null;
 async function loadLive(silent){
@@ -2987,6 +3033,70 @@ function closeMobileNav(){const m=document.getElementById('navMenu'),b=document.
 document.addEventListener('click',e=>{const m=document.getElementById('navMenu');if(m&&m.classList.contains('open')&&!e.target.closest('.nav'))closeMobileNav();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileNav();});
 window.addEventListener('resize',()=>{if(window.innerWidth>1120)closeMobileNav();});
+</script>
+
+<script>
+/* vdAliveFx: cursor glow + ring following the mouse (lerped, rAF-throttled),
+   3D tilt + glare on marketplace cards (event delegation, survives re-render),
+   smooth landing<->app view transitions. Off for reduced-motion/touch. */
+(function(){
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(reduced || !fine) return;
+  var glow=document.createElement('div'); glow.id='cursorGlow'; glow.setAttribute('aria-hidden','true');
+  var dot=document.createElement('div'); dot.id='cursorDot'; dot.setAttribute('aria-hidden','true');
+  document.body.appendChild(glow); document.body.appendChild(dot);
+  var tx=innerWidth/2, ty=innerHeight/2, gx=tx, gy=ty, dx=tx, dy=ty, shown=false, raf=0;
+  function loop(){
+    gx+=(tx-gx)*.075; gy+=(ty-gy)*.075;      /* glow trails softly */
+    dx+=(tx-dx)*.32;  dy+=(ty-dy)*.32;       /* ring follows tighter */
+    glow.style.transform='translate3d('+gx+'px,'+gy+'px,0)';
+    dot.style.transform='translate3d('+dx+'px,'+dy+'px,0)';
+    if(Math.abs(tx-gx)>.4||Math.abs(ty-gy)>.4||Math.abs(tx-dx)>.4) raf=requestAnimationFrame(loop);
+    else raf=0;
+  }
+  addEventListener('pointermove',function(e){
+    tx=e.clientX; ty=e.clientY;
+    if(!shown){shown=true;glow.style.opacity='1';dot.style.opacity='1';gx=dx=tx;gy=dy=ty;}
+    if(!raf) raf=requestAnimationFrame(loop);
+  },{passive:true});
+  document.addEventListener('mouseleave',function(){shown=false;glow.style.opacity='0';dot.style.opacity='0';});
+  addEventListener('pointerdown',function(){dot.classList.add('press');},{passive:true});
+  addEventListener('pointerup',function(){dot.classList.remove('press');},{passive:true});
+
+  /* 3D tilt on marketplace cards */
+  var list=document.getElementById('marketList'), cur=null;
+  if(list){
+    list.addEventListener('pointermove',function(e){
+      var card=e.target.closest('.listing'); if(!card) return;
+      var r=card.getBoundingClientRect();
+      var px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+      if(cur&&cur!==card) reset(cur);
+      cur=card; card.classList.add('tilting');
+      card.style.transform='perspective(900px) rotateX('+((.5-py)*9).toFixed(2)+'deg) rotateY('+((px-.5)*11).toFixed(2)+'deg) translateY(-6px) scale(1.015)';
+      card.style.setProperty('--mx',(px*100)+'%');
+      card.style.setProperty('--my',(py*100)+'%');
+      card.style.setProperty('--glare','1');
+    },{passive:true});
+    function reset(card){card.classList.remove('tilting');card.style.transform='';card.style.setProperty('--glare','0');}
+    list.addEventListener('pointerleave',function(){if(cur){reset(cur);cur=null;}},{passive:true});
+    list.addEventListener('pointerout',function(e){
+      var card=e.target.closest('.listing');
+      if(card&&cur===card&&!card.contains(e.relatedTarget)){reset(card);cur=null;}
+    },{passive:true});
+  }
+
+  /* Smooth landing <-> app transitions: replay entrance on the shown view */
+  function replay(el){if(!el)return;el.classList.remove('viewIn');void el.offsetWidth;el.classList.add('viewIn');}
+  ['appView','landingHero','landingView'].forEach(function(id){
+    var el=document.getElementById(id); if(!el) return;
+    new MutationObserver(function(muts){
+      muts.forEach(function(m){
+        if(m.attributeName==='class'&&!el.classList.contains('hidden')) replay(el);
+      });
+    }).observe(el,{attributes:true,attributeFilter:['class']});
+  });
+})();
 </script>
 </body>
 </html>
