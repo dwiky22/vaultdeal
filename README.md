@@ -8,6 +8,12 @@ Explorer: https://explorer.testnet.arc.io/address/0x8dD660dBCc968CdCd2668Cb1046e
 
 > ⚠️ Currently on **Arc Testnet** — test USDC has no real value. Mainnet launches only after further review and explicit budget approval.
 
+## Site structure
+
+- **Landing page** (`/`) — what VaultDeal is, how it works, security in plain words, FAQ, built by [dwiky22](https://github.com/dwiky22).
+- **App** — **Open App / Launch App** button (or `/#app`) opens the live escrow app: create a deal, open a deal link, check seller reputation, my deals.
+- **Deal links** (`/?deal=<id>#app`) open straight into the app on that deal, so buyers land on the transaction, not the marketing page.
+
 ## How it works
 
 1. **Seller creates a deal** — title, price in USDC, delivery deadline, buyer confirm window. Gets one shareable link.

@@ -65,6 +65,11 @@ summary{cursor:pointer;font-weight:700}details p{color:#a7b2cc;line-height:1.6;f
 .dealItem small{color:#8b97b5;display:block;margin-top:3px}
 footer{border-top:1px solid #1b2338;padding:30px 0 44px;color:#77839f;font-size:13px;line-height:1.7}
 .mono{font-family:ui-monospace,monospace;font-size:13px}.hidden{display:none!important}
+.navlinks{display:flex;gap:20px}.navlinks a{color:#a7b2cc;text-decoration:none;font-weight:600;font-size:14px}.navlinks a:hover{color:#fff}
+@media(max-width:720px){.navlinks{display:none}}
+.ctaBand{margin:10px 0 6px;background:linear-gradient(135deg,rgba(14,165,233,.16),rgba(139,92,246,.16));border:1px solid #263252;border-radius:22px;padding:36px;text-align:center}
+.ctaBand h2{margin:0 0 8px;font-size:28px}.ctaBand p{color:#a7b2cc;margin:0 auto 20px;max-width:560px;line-height:1.6}
+.appHead{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:30px 0 4px}.appHead h2{margin:0;font-size:28px}
 .creds{background:#070b16;border:1px dashed #36507e;border-radius:14px;padding:16px;font-size:15px;line-height:1.8;word-break:break-all}
 </style>
 </head>
@@ -72,14 +77,16 @@ footer{border-top:1px solid #1b2338;padding:30px 0 44px;color:#77839f;font-size:
 <header><div class="wrap nav">
 <a class="logo" href="./"><svg viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#g)"/><path d="M32 12l16 6v12c0 11-7 18-16 22C23 48 16 41 16 30V18z" fill="none" stroke="white" stroke-width="4"/><path d="M24 32l6 6 11-12" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>VaultDeal</a>
 <span class="badge">ARC TESTNET</span><div class="sp"></div>
+<nav class="navlinks"><a href="#how" onclick="showLanding('how');return false">How it works</a><a href="#security" onclick="showLanding('security');return false">Security</a><a href="#faq" onclick="showLanding('faq');return false">FAQ</a></nav>
+<button class="btn" onclick="openApp()">Open App</button>
 <button class="btn2" id="connectBtn">Connect wallet</button>
 </div></header>
 
-<div class="hero"><div class="wrap">
+<div class="hero" id="landingHero"><div class="wrap">
 <h1>Buy &amp; sell game accounts<br><span class="grad">without trusting anyone.</span></h1>
 <p>VaultDeal is onchain escrow. The buyer's USDC stays locked in a smart contract — not with the seller, not with an admin — until the account is delivered and confirmed. Credentials are encrypted so only the buyer can open them.</p>
 <div class="row" style="max-width:520px;margin:0 auto">
-<button class="btn" onclick="document.getElementById('create').scrollIntoView({behavior:'smooth'})">Sell something</button>
+<button class="btn" onclick="openApp()">Launch App →</button>
 <button class="btn2" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How it works</button>
 </div>
 <div class="stats">
@@ -88,9 +95,14 @@ footer{border-top:1px solid #1b2338;padding:30px 0 44px;color:#77839f;font-size:
 <div class="stat"><b>0</b><span>Admins holding funds</span></div>
 <div class="stat"><b>Arc</b><span>USDC-native chain</span></div>
 </div>
+<p style="margin:22px 0 0;color:#77839f;font-size:14px">Built by <a href="https://github.com/dwiky22" target="_blank" rel="noopener" style="font-weight:800;text-decoration:none">dwiky22</a> · open source on GitHub</p>
 </div></div>
 
 <div class="wrap">
+<div id="appView" class="hidden">
+<div class="appHead"><h2>VaultDeal App</h2><span class="badge">ARC TESTNET</span><div class="sp" style="flex:1"></div>
+<button class="btn2" onclick="showLanding()">← Back to home</button></div>
+<p class="sub">Create a deal as a seller, or open a deal link as a buyer. Funds stay locked in the contract until delivery is confirmed.</p>
 <div id="dealView"></div>
 
 <div class="grid" id="create">
@@ -126,7 +138,9 @@ footer{border-top:1px solid #1b2338;padding:30px 0 44px;color:#77839f;font-size:
 <div id="myDeals"><p class="sub">Connect your wallet to see your deals.</p></div>
 </div>
 </div>
+</div><!-- /appView -->
 
+<div id="landingView">
 <section id="how">
 <h2 class="secT">How VaultDeal works</h2>
 <p class="secS">Four steps. Neither side ever has to trust the other — or us.</p>
@@ -157,7 +171,7 @@ footer{border-top:1px solid #1b2338;padding:30px 0 44px;color:#77839f;font-size:
 <p class="sub" style="margin:0">Escrow can't stop a dishonest seller from trying account recovery after the sale — that's why buyers must change the password, email, and recovery options immediately, and why seller reputation matters. Dispute resolution needs a human arbiter (named in the contract) — that's a trust point, limited to choosing between buyer and seller. Your buyer decryption key lives in your browser: back it up when you fund a deal, or you can't open the credentials. VaultDeal is currently on <b>Arc Testnet</b> — test USDC has no real value. Mainnet launches only after further review.</p></div>
 </section>
 
-<section>
+<section id="faq">
 <h2 class="secT">FAQ</h2>
 <details><summary>What can I sell?</summary><p>Game accounts, in-game items, and digital goods/services where delivery can be confirmed by the buyer — login details, codes, files, or completed work.</p></details>
 <details><summary>What does it cost?</summary><p>1% of the price, only when a deal completes. Plus Arc network gas, paid in USDC. Refunds are free of our fee.</p></details>
@@ -166,6 +180,14 @@ footer{border-top:1px solid #1b2338;padding:30px 0 44px;color:#77839f;font-size:
 <details><summary>Can VaultDeal steal my money?</summary><p>No. The contract has no owner withdrawal function. Funds move only by the published deal rules. You can read the contract on the explorer — link in the footer.</p></details>
 <details><summary>Is this real money?</summary><p>Not yet. This deployment runs on Arc Testnet with test USDC. Get free test USDC from the Circle faucet to try it.</p></details>
 </section>
+
+<div class="ctaBand">
+<h2>Ready to trade without trusting anyone?</h2>
+<p>Create your first escrow deal in under a minute. Testnet USDC is free from the Circle faucet — try the full flow before mainnet.</p>
+<button class="btn" style="padding:15px 34px;font-size:17px" onclick="openApp()">Open App →</button>
+<p style="margin:18px 0 0;font-size:13px;color:#77839f">VaultDeal by <a href="https://github.com/dwiky22" target="_blank" rel="noopener" style="font-weight:700;text-decoration:none">dwiky22</a></p>
+</div>
+</div><!-- /landingView -->
 </div>
 
 <footer><div class="wrap">
@@ -257,9 +279,9 @@ $("createBtn").onclick = async () => {
     let id = null;
     for(const log of rc.logs){ try{ const p = c.interface.parseLog(log); if(p && p.name==="DealCreated") id = p.args.id; }catch{} }
     if(id !== null){
-      const link = location.origin + location.pathname + "?deal=" + id;
+      const link = location.origin + location.pathname + "?deal=" + id + "#app";
       msg("createMsg", "Deal #" + id + " created! Share this link with your buyer:\n" + link, "ok");
-      history.replaceState(null,"","?deal="+id); showDeal(id); loadMyDeals();
+      history.replaceState(null,"","?deal="+id+"#app"); showDeal(id); loadMyDeals();
     }
   }catch(e){ msg("createMsg", e.shortMessage || e.message, "err"); }
 };
@@ -395,13 +417,13 @@ async function loadMyDeals(){
     for(const id of [...ids].reverse()){
       const d = await read.getDeal(id);
       const role = d.seller.toLowerCase() === account.toLowerCase() ? "Seller" : "Buyer";
-      html += `<a class="dealItem" href="?deal=${id}"><div><b>${esc(d.title)}</b><small>#${id} · ${role} · ${fmt(d.price)} USDC</small></div><span class="pill st${Number(d.status)}">${STATUS[Number(d.status)]}</span></a>`;
+      html += `<a class="dealItem" href="?deal=${id}#app"><div><b>${esc(d.title)}</b><small>#${id} · ${role} · ${fmt(d.price)} USDC</small></div><span class="pill st${Number(d.status)}">${STATUS[Number(d.status)]}</span></a>`;
     }
     $("myDeals").innerHTML = html;
   }catch(e){ $("myDeals").innerHTML = '<p class="sub">Could not load deals.</p>'; }
 }
 
-$("openBtn").onclick = () => { const v = $("openId").value; if(v !== ""){ history.replaceState(null,"","?deal="+v); showDeal(BigInt(v)); } };
+$("openBtn").onclick = () => { const v = $("openId").value; if(v !== ""){ history.replaceState(null,"","?deal="+v+"#app"); showDeal(BigInt(v)); } };
 $("repBtn").onclick = async () => {
   try{
     const a = $("repAddr").value.trim(); if(!ethers.isAddress(a)) throw new Error("Enter a valid wallet address.");
@@ -410,8 +432,25 @@ $("repBtn").onclick = async () => {
   }catch(e){ msg("repMsg", e.message, "err"); }
 };
 
+// ---- landing / app views ----
+function openApp(){
+  $("landingHero").classList.add("hidden");
+  $("landingView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  if(location.hash !== "#app") history.replaceState(null,"",location.pathname+location.search+"#app");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function showLanding(sectionId){
+  $("appView").classList.add("hidden");
+  $("landingHero").classList.remove("hidden");
+  $("landingView").classList.remove("hidden");
+  history.replaceState(null,"",location.pathname);
+  if(sectionId) setTimeout(()=>document.getElementById(sectionId)?.scrollIntoView({behavior:"smooth"}),50);
+  else window.scrollTo({top:0,behavior:"smooth"});
+}
 const startId = new URLSearchParams(location.search).get("deal");
-if(startId !== null) showDeal(BigInt(startId));
+if(startId !== null){ openApp(); showDeal(BigInt(startId)); }
+else if(location.hash === "#app") openApp();
 if(window.ethereum) window.ethereum.on?.("accountsChanged", () => location.reload());
 </script>
 </body>
