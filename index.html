@@ -515,6 +515,50 @@ header{z-index:90}
 .walletWrap{position:relative;z-index:95}
 .walletMenu{z-index:1000;width:min(320px,calc(100vw - 24px));max-height:calc(100dvh - 110px);overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:640px){.walletMenu{right:-4px}}
+
+/* ===== Navbar pro: satu baris sejajar, tidak wrap, hamburger saat sempit ===== */
+header .wrap.nav{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-height:64px;padding:8px 10px 8px 16px;border-radius:999px}
+.nav>*{flex:0 0 auto}
+.nav .sp{flex:1 1 auto;min-width:2px}
+.nav .logo{font-size:19px;letter-spacing:-.02em;white-space:nowrap;gap:9px}
+.nav .logo svg{width:32px;height:32px;flex:0 0 auto}
+.nav .badge{white-space:nowrap;font-size:10.5px;letter-spacing:.07em;padding:5px 9px;line-height:1}
+.navMenu{display:contents}
+.navlinks{display:flex;flex-wrap:nowrap;align-items:center;gap:2px}
+.navlinks a{white-space:nowrap;font-size:13.5px;font-weight:650;line-height:1;padding:10px 10px;border-radius:999px;transition:background .15s ease,color .15s ease}
+.navlinks a:hover{background:rgba(125,211,252,.12)}
+.nav button{height:42px;min-height:42px;padding:0 15px;border-radius:999px;font-size:13.5px;line-height:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#paletteBtn{padding:0 12px}
+#paletteBtn .vdIcon{margin:0;width:17px;height:17px}
+#paletteBtn .kbd{white-space:nowrap;line-height:1;padding:3px 7px;border-radius:6px}
+#installBtn{padding:0 13px}
+.nav .themeBtn{width:42px;height:42px;padding:0}
+#navToggleBtn{padding:0 17px;font-weight:800}
+#connectBtn{padding:0 16px}
+.burgerBtn{display:none!important;width:42px;height:42px;padding:0!important;flex-direction:column;gap:5px!important}
+.burgerBtn i{display:block;width:18px;height:2px;border-radius:99px;background:currentColor;transition:transform .2s ease,opacity .2s ease}
+.burgerBtn[aria-expanded="true"] i:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burgerBtn[aria-expanded="true"] i:nth-child(2){opacity:0}
+.burgerBtn[aria-expanded="true"] i:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:1120px){
+ .burgerBtn{display:inline-flex!important}
+ .navMenu{display:none;position:absolute;top:calc(100% + 10px);right:0;z-index:60;width:min(300px,calc(100vw - 32px));padding:10px;border-radius:20px;border:1px solid rgba(148,184,230,.28);background:linear-gradient(160deg,rgba(13,27,52,.97),rgba(4,10,22,.97));backdrop-filter:blur(18px);box-shadow:0 30px 70px rgba(0,0,0,.55)}
+ .navMenu.open{display:flex;flex-direction:column;align-items:stretch;gap:4px;animation:fadeUp .25s ease both}
+ .navMenu .navlinks{flex-direction:column;align-items:stretch;gap:2px}
+ .navMenu .navlinks a{padding:13px 14px;font-size:15px;border-radius:13px}
+ .navMenu #installBtn{width:100%;margin-top:6px}
+ html[data-theme="light"] .navMenu{background:linear-gradient(160deg,#fff,#eef4fc);border-color:rgba(37,99,235,.22);box-shadow:0 30px 70px rgba(30,64,175,.25)}
+}
+@media(max-width:820px){#paletteBtn .kbd{display:none}#paletteBtn{width:42px;padding:0}}
+@media(max-width:640px){
+ header .wrap.nav{min-height:58px;padding:7px 8px 7px 13px;gap:6px;border-radius:999px}
+ .nav .logo{font-size:16.5px}.nav .logo svg{width:28px;height:28px}
+ .nav .badge{display:none}
+ .nav button{height:40px;min-height:40px;font-size:12.5px;padding:0 12px}
+ .nav .themeBtn,.burgerBtn,#paletteBtn{width:40px;height:40px}
+ #navToggleBtn{padding:0 13px}#connectBtn{padding:0 12px}
+}
+@media(max-width:430px){#connectBtn{max-width:118px;overflow:hidden;text-overflow:ellipsis}.nav .logo span{display:none}}
 </style>
 </head>
 <body>
@@ -547,11 +591,14 @@ header{z-index:90}
 <path d="M32 22.6 38.6 32 32 41.4 25.4 32Z" fill="#f0f7ff"/>
 <path d="M25.4 32h13.2M32 22.6v18.8" stroke="#78aae6" stroke-width="1.1"/>
 <circle cx="32" cy="32" r="2.7" fill="#08142c"/>
-</svg>VaultDeal</a>
+</svg><span>VaultDeal</span></a>
 <span class="badge">ARC TESTNET</span><div class="sp"></div>
-<nav class="navlinks"><a href="#how" onclick="showLanding('how');return false">How it works</a><a href="#disputes" onclick="showLanding('disputes');return false">Disputes</a><a href="#security" onclick="showLanding('security');return false">Security</a><a href="#faq" onclick="showLanding('faq');return false">FAQ</a></nav>
-<button class="btn2" id="paletteBtn" onclick="openPalette()" aria-label="Search and commands (Ctrl+K)" title="Search / commands (Ctrl+K)"><svg class="vdIcon" aria-hidden="true"><use href="#i-search"/></svg> <span class="kbd">Ctrl K</span></button>
-<button class="btn2 hidden" id="installBtn" onclick="installPWA()">Install app</button>
+<div class="navMenu" id="navMenu">
+<nav class="navlinks" aria-label="Main"><a href="#how" onclick="closeMobileNav();showLanding('how');return false">How it works</a><a href="#disputes" onclick="closeMobileNav();showLanding('disputes');return false">Disputes</a><a href="#security" onclick="closeMobileNav();showLanding('security');return false">Security</a><a href="#faq" onclick="closeMobileNav();showLanding('faq');return false">FAQ</a></nav>
+<button class="btn2 hidden" id="installBtn" onclick="closeMobileNav();installPWA()">Install app</button>
+</div>
+<button class="btn2" id="paletteBtn" onclick="openPalette()" aria-label="Search and commands (Ctrl+K)" title="Search / commands (Ctrl+K)"><svg class="vdIcon" aria-hidden="true"><use href="#i-search"/></svg><span class="kbd">Ctrl&nbsp;K</span></button>
+<button class="btn2 burgerBtn" id="burgerBtn" onclick="toggleMobileNav()" aria-label="Open menu" aria-expanded="false" aria-controls="navMenu"><i></i><i></i><i></i></button>
 <button class="btn2 themeBtn" id="themeBtn" onclick="toggleTheme()" aria-label="Switch to light mode" title="Light / dark mode"><svg class="vdIcon" aria-hidden="true"><use id="themeIconUse" href="#i-sun"/></svg></button>
 <button class="btn" id="navToggleBtn" onclick="toggleNav()" aria-label="Open the VaultDeal app">Open App</button>
 <div class="walletWrap">
@@ -2113,6 +2160,12 @@ x.beginPath();x.moveTo(-s/2,-s/2);x.lineTo(0,-s/2-4);x.lineTo(s/2,-s/2);x.moveTo
 x.fillStyle=L?'#2563eb':'#bae6fd';x.beginPath();x.arc(0,0,1.8,0,6.283);x.fill();x.restore()}
 x.globalAlpha=1;}
 requestAnimationFrame(tick);})();
+
+function toggleMobileNav(){const m=document.getElementById('navMenu'),b=document.getElementById('burgerBtn');if(!m||!b)return;const open=m.classList.toggle('open');b.setAttribute('aria-expanded',open?'true':'false');b.setAttribute('aria-label',open?'Close menu':'Open menu');}
+function closeMobileNav(){const m=document.getElementById('navMenu'),b=document.getElementById('burgerBtn');if(m)m.classList.remove('open');if(b){b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Open menu');}}
+document.addEventListener('click',e=>{const m=document.getElementById('navMenu');if(m&&m.classList.contains('open')&&!e.target.closest('.nav'))closeMobileNav();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMobileNav();});
+window.addEventListener('resize',()=>{if(window.innerWidth>1120)closeMobileNav();});
 </script>
 </body>
 </html>
