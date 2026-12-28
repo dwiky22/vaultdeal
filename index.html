@@ -475,6 +475,40 @@ html[data-theme="light"] footer{border-top-color:#c9dcf2}
 html[data-theme="light"] .builtBy,html[data-theme="light"] footer p{color:#42597a!important}
 html[data-theme="light"] footer b{color:#0b1b33!important}
 @media(max-width:640px){.themeBtn{width:40px;height:40px}}
+
+/* Web3 pro extras: live feed, realtime stats, chart, QR, identicon, palette */
+.liveSec{margin:26px 0}.liveHead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.liveDot{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.12em;color:#6ee7b7}
+.liveDot i{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 0 0 rgba(52,211,153,.6);animation:livePulse 1.8s infinite}
+@keyframes livePulse{70%{box-shadow:0 0 0 10px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+.liveGrid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-top:16px}
+@media(max-width:860px){.liveGrid{grid-template-columns:1fr}}
+.liveStats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.liveStat{padding:18px;border-radius:18px;border:1px solid rgba(148,184,230,.22);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.025));backdrop-filter:blur(14px)}
+.liveStat b{display:block;font-size:30px;line-height:1.05;font-variant-numeric:tabular-nums}
+.liveStat span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.72;font-weight:800}
+#dealChart{width:100%;height:190px;display:block}
+.feed{display:flex;flex-direction:column;gap:10px;max-height:430px;overflow:auto;padding-right:4px}
+.feedItem{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;border:1px solid rgba(148,184,230,.18);background:rgba(255,255,255,.045);cursor:pointer;text-align:left;width:100%;color:inherit;font:inherit}
+.feedItem:hover{border-color:rgba(125,211,252,.65);transform:translateY(-1px)}
+.feedItem small{opacity:.72;display:block;margin-top:2px}
+.identicon{border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 2px rgba(125,211,252,.35),0 8px 20px rgba(0,0,0,.35);vertical-align:middle}
+.walletName{font-weight:900}
+.levelBadge{display:inline-flex;align-items:center;gap:5px;margin:4px 0 0 6px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:900;border:1px solid rgba(226,236,248,.4);background:linear-gradient(120deg,rgba(56,150,255,.28),rgba(226,236,248,.14))}
+.levelBadge.gold{color:#fde68a;border-color:rgba(251,191,36,.65)} .levelBadge.diamond{color:#a5f3fc;border-color:rgba(103,232,249,.7)}
+.levelBadge.silver{color:#e2e8f0}.levelBadge.bronze{color:#fdba74;border-color:rgba(251,146,60,.55)}
+.modalWrap{position:fixed;inset:0;z-index:120;background:rgba(2,6,16,.72);backdrop-filter:blur(10px);display:grid;place-items:start center;padding:12vh 16px 16px}
+.modalWrap.hidden{display:none}
+.palette{width:min(640px,100%);border-radius:22px;padding:14px;border:1px solid rgba(125,211,252,.4);background:linear-gradient(160deg,rgba(13,27,52,.97),rgba(4,10,22,.97));box-shadow:0 35px 90px rgba(0,0,0,.65);color:#eef3fb}
+.palette input{width:100%;font-size:17px}
+.paletteList{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:50vh;overflow:auto}
+.paletteItem{display:flex;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid transparent;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.paletteItem:hover,.paletteItem.sel{background:rgba(56,150,255,.16);border-color:rgba(125,211,252,.4)}
+.paletteItem kbd,.kbd{font-family:ui-monospace,monospace;font-size:11px;padding:2px 7px;border-radius:7px;border:1px solid rgba(148,184,230,.45);opacity:.85}
+.qrCard{width:min(380px,100%);text-align:center;border-radius:24px;padding:24px;border:1px solid rgba(125,211,252,.4);background:linear-gradient(160deg,rgba(13,27,52,.98),rgba(4,10,22,.98));color:#eef3fb;box-shadow:0 35px 90px rgba(0,0,0,.65)}
+.qrCard img{width:240px;height:240px;max-width:80vw;background:#fff;border-radius:18px;padding:10px}
+html[data-theme="light"] .palette,html[data-theme="light"] .qrCard{background:linear-gradient(160deg,#fff,#eef4fc);color:#0b1b33}
+html[data-theme="light"] .liveStat,html[data-theme="light"] .feedItem{background:rgba(255,255,255,.88);border-color:rgba(37,99,235,.18)}
 </style>
 </head>
 <body>
@@ -483,6 +517,16 @@ html[data-theme="light"] footer b{color:#0b1b33!important}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11.2a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.8-1.4L20.5 8H6"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 3.6 20.4 11.4a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3.6 12.6A2 2 0 0 1 3 11.2V5a2 2 0 0 1 2-2h6.2a2 2 0 0 1 1.4.6Z"/><circle cx="7.5" cy="7.5" r="1.4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9.5 10h5M9.5 14h5M9.5 18h3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.7" r="1.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6 2.8 11a3.4 3.4 0 0 0 4.4 0L5 6Zm14 0-2.2 5a3.4 3.4 0 0 0 4.4 0L19 6Z"/><circle cx="12" cy="4" r="1.2"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 5 5.2c0 2.3-1.9 3.8-4 3.3-1.2-.3-2-1-3-1H9c-1 0-1.8.7-3 1-2.1.5-4-1-4-3.3A5 5 0 0 1 7 8Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="15.8" cy="11.6" r=".9"/><circle cx="18" cy="14" r=".9"/></symbol><symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18M12 12v3"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M9 5.8v6.4M11 7.2c-.5-.7-1.2-1-2-1-1.2 0-2 .7-2 1.6 0 2.2 4 1.2 4 3 0 .9-.9 1.6-2 1.6-.9 0-1.6-.4-2.1-1.1M14.5 5.6a6 6 0 1 1-8.9 8.9"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 20H3Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".8"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/></symbol><symbol id="i-hour" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.5v5.7c0 4.4 2.9 7.7 7 9.3 4.1-1.6 7-4.9 7-9.3V5.5Z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 19.5v-4M9.7 19.5v-8M14.3 19.5V8M19 19.5v-13"/><path d="M3 21h18"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M18.4 5.6l-3.5 3.5M9.1 14.9l-3.5 3.5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L19.5 7"/></symbol></defs></svg>
 <a class="skip" href="#how" onclick="showLanding('how');return false">Skip to content</a>
 <canvas id="starCanvas" aria-hidden="true"></canvas>
+
+<div class="modalWrap hidden" id="paletteWrap" role="dialog" aria-modal="true" aria-label="Search and commands">
+<div class="palette"><input id="paletteInput" type="search" placeholder="Search deals, paste a wallet, or type a command… (Esc to close)" aria-label="Search deals and commands">
+<div class="paletteList" id="paletteList"></div>
+<p class="sub" style="margin:10px 2px 0">Shortcuts: <span class="kbd">Ctrl K</span> search · <span class="kbd">1</span> Marketplace · <span class="kbd">2</span> Sell · <span class="kbd">3</span> My deals · <span class="kbd">D</span> dark/light · <span class="kbd">H</span> home/app</p></div></div>
+<div class="modalWrap hidden" id="qrWrap" role="dialog" aria-modal="true" aria-label="Deal QR code" style="place-items:center">
+<div class="qrCard"><h3 id="qrTitle" style="margin:0 0 6px">Scan to open deal</h3><p class="sub" id="qrSub">Anyone with this link opens the escrow deal.</p>
+<img id="qrImg" alt="QR code for this VaultDeal deal link">
+<p class="mono" id="qrUrl" style="word-break:break-all;font-size:12px"></p>
+<div class="row"><button class="btn" id="qrCopy">Copy link</button><button class="btn2" onclick="closeQR()">Close</button></div></div></div>
 <div id="toasts" class="toasts" aria-live="polite" aria-label="Notifications"></div>
 <header><div class="wrap nav">
 <a class="logo" href="./" onclick="showLanding();return false" aria-label="VaultDeal home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -500,6 +544,8 @@ html[data-theme="light"] footer b{color:#0b1b33!important}
 </svg>VaultDeal</a>
 <span class="badge">ARC TESTNET</span><div class="sp"></div>
 <nav class="navlinks"><a href="#how" onclick="showLanding('how');return false">How it works</a><a href="#disputes" onclick="showLanding('disputes');return false">Disputes</a><a href="#security" onclick="showLanding('security');return false">Security</a><a href="#faq" onclick="showLanding('faq');return false">FAQ</a></nav>
+<button class="btn2" id="paletteBtn" onclick="openPalette()" aria-label="Search and commands (Ctrl+K)" title="Search / commands (Ctrl+K)"><svg class="vdIcon" aria-hidden="true"><use href="#i-search"/></svg> <span class="kbd">Ctrl K</span></button>
+<button class="btn2 hidden" id="installBtn" onclick="installPWA()">Install app</button>
 <button class="btn2 themeBtn" id="themeBtn" onclick="toggleTheme()" aria-label="Switch to light mode" title="Light / dark mode"><svg class="vdIcon" aria-hidden="true"><use id="themeIconUse" href="#i-sun"/></svg></button>
 <button class="btn" id="navToggleBtn" onclick="toggleNav()" aria-label="Open the VaultDeal app">Open App</button>
 <div class="walletWrap">
@@ -542,6 +588,22 @@ html[data-theme="light"] footer b{color:#0b1b33!important}
 <div class="stat"><b>Arc</b><span>USDC-native chain</span></div>
 </div>
 <p class="builtBy" style="color:#8496b3;font-size:14px">Built by <a href="https://github.com/dwiky22" target="_blank" rel="noopener" style="font-weight:800;text-decoration:none">dwiky22</a> · open source on GitHub</p>
+<section class="liveSec" id="liveSec" aria-label="Live onchain activity">
+<div class="liveHead"><div><h2 class="secT" style="margin:0">Live on Arc</h2><p class="secS" style="margin:4px 0 0">Real deals, read straight from the contract — refreshes automatically.</p></div>
+<span class="liveDot"><i></i>LIVE · <span id="liveStamp">connecting…</span></span></div>
+<div class="liveGrid">
+<div>
+<div class="liveStats">
+<div class="liveStat"><b id="lsDeals">—</b><span>Deals created</span></div>
+<div class="liveStat"><b id="lsOpen">—</b><span>Open listings</span></div>
+<div class="liveStat"><b id="lsDone">—</b><span>Completed</span></div>
+<div class="liveStat"><b id="lsVolume">—</b><span>USDC volume</span></div>
+</div>
+<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">Deal &amp; volume chart</h3><p class="sub" style="margin:0">Latest deals by price (USDC), newest on the right.</p><canvas id="dealChart" aria-label="Chart of latest deal prices"></canvas></div>
+</div>
+<div class="card"><h3 style="margin:0 0 12px">Live activity</h3><div class="feed" id="liveFeed"><p class="sub">Loading onchain activity…</p></div></div>
+</div></section>
+
 </div></div>
 
 <div class="wrap">
@@ -811,7 +873,7 @@ async function shareDeal(id){ const url=location.origin+location.pathname+"?deal
   if(navigator.share){ try{ await navigator.share({title:"VaultDeal deal #"+id,text:"Escrow deal on VaultDeal (Arc) — funds locked onchain until both sides confirm.",url}); return; }catch{} }
   copyText(url,"Deal link copied"); }
 function addrHtml(a){ if(!a||a===ethers.ZeroAddress) return "—";
-  return `<a class="addrLink mono" href="${EXPLORER}/address/${a}" target="_blank" rel="noopener" title="View on Arc explorer">${short(a)} ↗</a><button class="copyBtn" onclick="copyText('${a}','Address copied')" aria-label="Copy address ${short(a)}">Copy</button>`; }
+  return `${identicon(a,22)} <span class="walletName">${walletName(a)}</span> <a class="addrLink mono" href="${EXPLORER}/address/${a}" target="_blank" rel="noopener" title="View on Arc explorer">${short(a)} ↗</a><button class="copyBtn" onclick="copyText('${a}','Address copied')" aria-label="Copy address ${short(a)}">Copy</button>`; }
 async function switchToArc(){ if(!window.ethereum){ toast("No wallet found.","err"); return; }
   try{ await ensureArcNetwork(new ethers.BrowserProvider(window.ethereum)); checkNetwork(); toast("Switched to Arc Testnet ✓","ok"); }
   catch(e){ toast(friendlyError(e),"err"); } }
@@ -1280,9 +1342,9 @@ async function showDeal(id){
   else roleBanner = `<div class="roleBanner viewer" role="status"><div class="roleBig"><svg class="vdIcon" aria-hidden="true"><use href="#i-eye"/></svg> Viewing only — connect your wallet</div><div class="roleSub">Connect your wallet to see whether you are the seller, the buyer, or the arbiter of this deal. The two parties are shown below.</div></div>`;
   const confirmBadge = ok => `<span class="confirmState ${ok ? "yes" : "no"}">${ok ? "✓ Confirmed" : "✗ Not confirmed yet"}</span>`;
   const parties = `<div class="parties" aria-label="Deal parties">
-    <div class="party${isSeller ? " me" : ""}"><div class="partyRole"><svg class="vdIcon" aria-hidden="true"><use href="#i-tag"/></svg> Seller${isSeller ? '<span class="youTag">YOU</span>' : ""}</div><div class="partyAddr" title="${esc(d.seller)}">${short(d.seller)}</div><div class="partyNote">Created this deal and delivers the account / digital goods online.</div>${confirmBadge(d.sellerConfirmed)}</div>
+    <div class="party${isSeller ? " me" : ""}"><div class="partyRole"><svg class="vdIcon" aria-hidden="true"><use href="#i-tag"/></svg> Seller${isSeller ? '<span class="youTag">YOU</span>' : ""}</div><div class="partyAddr" title="${esc(d.seller)}">${identicon(d.seller,30)} <span class="walletName">${walletName(d.seller)}</span> ${short(d.seller)}</div><div class="partyNote">Created this deal and delivers the account / digital goods online.</div>${confirmBadge(d.sellerConfirmed)}</div>
     <div class="vsBadge" aria-hidden="true">VS</div>
-    <div class="party${isBuyer ? " me" : ""}"><div class="partyRole"><svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Buyer${isBuyer ? '<span class="youTag">YOU</span>' : ""}</div><div class="partyAddr" title="${buyerWaiting ? "" : esc(d.buyer)}">${buyerWaiting ? "Waiting for a buyer…" : short(d.buyer)}</div><div class="partyNote">${buyerWaiting ? "No buyer has locked USDC yet. The first wallet to fund this deal becomes the buyer." : "Locked the USDC in escrow and is the only one who can open the delivery details."}</div>${confirmBadge(d.buyerConfirmed)}</div>
+    <div class="party${isBuyer ? " me" : ""}"><div class="partyRole"><svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Buyer${isBuyer ? '<span class="youTag">YOU</span>' : ""}</div><div class="partyAddr" title="${buyerWaiting ? "" : esc(d.buyer)}">${buyerWaiting ? "Waiting for a buyer…" : identicon(d.buyer,30)+" <span class=\"walletName\">"+walletName(d.buyer)+"</span> "+short(d.buyer)}</div><div class="partyNote">${buyerWaiting ? "No buyer has locked USDC yet. The first wallet to fund this deal becomes the buyer." : "Locked the USDC in escrow and is the only one who can open the delivery details."}</div>${confirmBadge(d.buyerConfirmed)}</div>
   </div>`;
   const stepIdx = [0,1,2,2,3,3,0][st];
   const steps = ["Created","Payment locked","Delivered","Done"];
@@ -1354,7 +1416,7 @@ async function showDeal(id){
     <div class="kv"><span>Seller address</span><b>${addrHtml(d.seller)}</b></div>
     ${buyerWaiting?"":`<div class="kv"><span>Buyer address</span><b>${addrHtml(d.buyer)}</b></div>`}
     <div class="dealTools">
-      <button class="btn" onclick="shareDeal(${id})">Share deal</button>
+      <button class="btn" onclick="shareDeal(${id})">Share deal</button><button class="btn2" onclick="showQR(${id})">QR code</button>
       <button class="btn2" onclick="copyText('${location.origin}${location.pathname}?deal=${id}','Deal link copied')">Copy deal link</button>
       <a class="btn2" href="${EXPLORER}/address/${CONTRACT}" target="_blank" rel="noopener">Contract on explorer ↗</a>
       <button class="btn2" onclick="copyText('${CONTRACT}','Contract address copied')">Copy contract</button>
@@ -1788,13 +1850,13 @@ function renderMarketCards(){
     <div class="listingBody"><h3>${esc(d.title)}</h3>
     <div class="listingPrice"><img class="usdcIcon lg" src="usdc.png" alt="USDC">${fmt(d.price)} USDC</div>
     <p class="listingMeta listingDesc">${esc(d.description || "Digital delivery online — details are encrypted for the buyer after payment locks in escrow.")}</p>
-    <div class="sellerRow"><span class="sellerAvatar" aria-hidden="true"><svg class="vdIcon" aria-hidden="true"><use href="#i-tag"/></svg></span>
-      <div class="sellerMain"><div class="sellerAddr" title="${esc(d.seller)}">${short(d.seller)}${mine ? ' <span class="youTag">YOUR LISTING</span>' : ""}<button class="copyBtn" onclick="copyText('${d.seller}','Seller address copied')" aria-label="Copy seller address">Copy</button></div>${repBadge}</div>
+    <div class="sellerRow"><span class="sellerAvatar" aria-hidden="true">${identicon(d.seller,38)}</span>
+      <div class="sellerMain"><div class="sellerAddr" title="${esc(d.seller)}"><span class="walletName">${walletName(d.seller)}</span> ${short(d.seller)}${mine ? ' <span class="youTag">YOUR LISTING</span>' : ""}<button class="copyBtn" onclick="copyText('${d.seller}','Seller address copied')" aria-label="Copy seller address">Copy</button></div>${repBadge}${repLevelBadge(rep)}</div>
       <span class="listingMeta">${repMeta}</span>
     </div>
     <div class="listingFoot"><span><svg class="vdIcon" aria-hidden="true"><use href="#i-lock"/></svg> Escrow · two-confirmation release</span><span>1% fee on success</span></div>
     <div class="row"><button class="btn" onclick="buyListing(${id})">${mine ? "View my listing" : '<svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Buy — lock ' + fmt(d.price) + " USDC"}</button>
-    <button class="btn2" style="flex:0 0 auto" onclick="shareDeal(${id})" aria-label="Share deal ${id}">Share</button></div>
+    <button class="btn2" style="flex:0 0 auto" onclick="shareDeal(${id})" aria-label="Share deal ${id}">Share</button><button class="btn2" style="flex:0 0 auto" onclick="showQR(${id})" aria-label="QR code for deal ${id}">QR</button></div>
     </div></article>`;
   }).join("");
 }
@@ -1806,6 +1868,127 @@ function buyListing(id){
   showDeal(BigInt(id));
   $("dealView").scrollIntoView({behavior:"smooth"});
 }
+
+
+// ---- Web3 pro extras: identicon, wallet names, rep levels, live feed/stats/chart,
+// new-deal notifications, QR share, command palette, shortcuts, PWA install ----
+function hashAddr(a){ let h=2166136261; const t=String(a||"").toLowerCase(); for(let i=0;i<t.length;i++){ h^=t.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; }
+function walletName(a){ if(!a||a===ethers.ZeroAddress) return "—";
+  const adj=["Vault","Arc","Neon","Silver","Quantum","Cosmic","Iron","Crystal","Nova","Echo","Onyx","Solar"];
+  const noun=["Fox","Wolf","Owl","Tiger","Falcon","Dragon","Panda","Shark","Lynx","Raven","Cobra","Bear"];
+  const h=hashAddr(a); return adj[h%adj.length]+" "+noun[(h>>4)%noun.length]+" "+String(a).slice(2,6).toUpperCase(); }
+function identicon(a,size){ size=size||32; if(!a||a===ethers.ZeroAddress) return "";
+  const h=hashAddr(a), hue=h%360, hue2=(hue+70)%360; let cells="";
+  for(let y=0;y<5;y++) for(let x=0;x<3;x++){ const bit=(h>>(y*3+x))&1; if(!bit) continue;
+    cells+=`<rect x="${x}" y="${y}" width="1" height="1" rx=".18"/><rect x="${4-x}" y="${y}" width="1" height="1" rx=".18"/>`; }
+  return `<svg class="identicon" width="${size}" height="${size}" viewBox="-.4 -.4 5.8 5.8" role="img" aria-label="Wallet avatar ${walletName(a)}"><defs><linearGradient id="ig${h}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${hue} 90% 62%)"/><stop offset="1" stop-color="hsl(${hue2} 90% 48%)"/></linearGradient></defs><circle cx="2.5" cy="2.5" r="2.9" fill="rgba(10,22,44,.9)"/><g fill="url(#ig${h})">${cells}</g></svg>`; }
+function repLevel(rep){ if(!rep) return null; const done=Number(rep.successes||0), vol=Number(fmt(rep.volume||0n));
+  if(done>=25||vol>=1000) return ["Diamond","diamond"]; if(done>=10||vol>=250) return ["Gold","gold"];
+  if(done>=3||vol>=50) return ["Silver","silver"]; if(done>=1) return ["Bronze","bronze"]; return ["New","new"]; }
+function repLevelBadge(rep){ const l=repLevel(rep); return l?`<span class="levelBadge ${l[1]}" title="Reputation level from completed deals and volume">${l[0]} level</span>`:""; }
+function animateNum(el,to,suffix){ if(!el) return; const from=Number(el.dataset.v||0); el.dataset.v=to;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent=to.toLocaleString()+(suffix||""); return; }
+  const t0=performance.now(); const step=t=>{ const k=Math.min(1,(t-t0)/700), e=1-Math.pow(1-k,3);
+    el.textContent=Math.round(from+(to-from)*e).toLocaleString()+(suffix||""); if(k<1) requestAnimationFrame(step); };
+  requestAnimationFrame(step); }
+let liveDeals=[], liveSeenCount=null, liveTimer=null;
+async function loadLive(silent){
+  try{
+    const total=Number(await readCall(c=>c.dealsCount()));
+    const ids=[]; for(let i=Math.max(0,total-30);i<total;i++) ids.push(i);
+    const deals=await Promise.all(ids.map(async id=>{ try{return {id,d:await readCall(c=>c.getDeal(id))};}catch{return null;} }));
+    liveDeals=deals.filter(Boolean);
+    const open=liveDeals.filter(x=>Number(x.d.status)===0).length;
+    const done=liveDeals.filter(x=>Number(x.d.status)===4).length;
+    const vol=liveDeals.reduce((a,x)=>a+Number(fmt(x.d.price)),0);
+    animateNum($("statDeals"),total); animateNum($("lsDeals"),total); animateNum($("lsOpen"),open);
+    animateNum($("lsDone"),done); animateNum($("lsVolume"),Math.round(vol*100)/100);
+    const stamp=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    if($("liveStamp")) $("liveStamp").textContent="updated "+stamp;
+    renderFeed(); drawChart();
+    if(liveSeenCount!==null && total>liveSeenCount){
+      const fresh=liveDeals.filter(x=>x.id>=liveSeenCount);
+      fresh.forEach(x=>toast("New deal onchain: #"+x.id+" — "+x.d.title+" ("+fmt(x.d.price)+" USDC). Open Marketplace to see it.","ok"));
+      if(document.hidden && "Notification" in window && Notification.permission==="granted")
+        fresh.forEach(x=>{ try{ new Notification("VaultDeal — new deal #"+x.id,{body:x.d.title+" · "+fmt(x.d.price)+" USDC locked by escrow rules"}); }catch{} });
+    }
+    liveSeenCount=total;
+  }catch(e){ if($("liveStamp")) $("liveStamp").textContent="RPC reconnecting…"; }
+}
+function renderFeed(){ const box=$("liveFeed"); if(!box) return;
+  if(!liveDeals.length){ box.innerHTML='<p class="sub">No deals yet — the first listing will appear here live.</p>'; return; }
+  box.innerHTML=[...liveDeals].reverse().slice(0,14).map(({id,d})=>{
+    const when=d.createdAt?new Date(Number(d.createdAt)*1000).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}):"";
+    return `<button class="feedItem" onclick="openApp();buyListing(${id})">${identicon(d.seller,38)}<span style="flex:1;min-width:0"><b>#${id} ${esc(d.title)}</b><small>${walletName(d.seller)} ${short(d.seller)} · ${STATUS[Number(d.status)]} · ${when}</small></span><b>${fmt(d.price)} USDC</b></button>`; }).join("");
+}
+function drawChart(){ const cv=$("dealChart"); if(!cv) return; const ctx=cv.getContext("2d");
+  const dpr=Math.min(devicePixelRatio||1,2), w=cv.clientWidth||600, h=190;
+  cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+  const items=liveDeals.slice(-18); if(!items.length){ ctx.fillStyle="#8496b3"; ctx.fillText("No deal data yet",14,28); return; }
+  const max=Math.max(...items.map(x=>Number(fmt(x.d.price))),1), bw=w/items.length;
+  const light=document.documentElement.dataset.theme==="light";
+  items.forEach((x,i)=>{ const v=Number(fmt(x.d.price)), bh=Math.max(4,(h-44)*v/max), bx=i*bw+bw*.18, by=h-26-bh;
+    const g=ctx.createLinearGradient(0,by,0,h-26); g.addColorStop(0,"#7dd3fc"); g.addColorStop(1,"#1d4ed8");
+    ctx.fillStyle=g; ctx.beginPath(); ctx.roundRect(bx,by,bw*.64,bh,6); ctx.fill();
+    ctx.fillStyle=light?"#334155":"#cbd5e1"; ctx.font="10px system-ui"; ctx.textAlign="center";
+    ctx.fillText("#"+x.id,bx+bw*.32,h-10); ctx.fillText(String(Math.round(v*100)/100),bx+bw*.32,by-5); });
+  ctx.strokeStyle=light?"rgba(37,99,235,.35)":"rgba(148,184,230,.35)"; ctx.beginPath(); ctx.moveTo(0,h-26); ctx.lineTo(w,h-26); ctx.stroke();
+}
+function showQR(id){ const url=location.origin+location.pathname+"?deal="+id+"#app";
+  $("qrTitle").textContent="Scan to open deal #"+id; $("qrUrl").textContent=url;
+  $("qrImg").src="https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=8&data="+encodeURIComponent(url);
+  $("qrCopy").onclick=()=>copyText(url,"Deal link copied");
+  $("qrWrap").classList.remove("hidden"); }
+function closeQR(){ $("qrWrap").classList.add("hidden"); }
+// Command palette / global search
+const paletteCmds=[
+ ["Marketplace — Buy","1",()=>{openApp("market");}],
+ ["Sell — list an item","2",()=>{openApp("sell");}],
+ ["My deals & history","3",()=>{openApp("mine");}],
+ ["Toggle dark / light mode","D",()=>toggleTheme()],
+ ["Home / App","H",()=>toggleNav()],
+ ["Connect wallet","",()=>{ if(!account) connect(); }],
+ ["Refresh live activity","",()=>loadLive()],
+ ["Install VaultDeal app","",()=>installPWA()],
+];
+function openPalette(){ $("paletteWrap").classList.remove("hidden"); renderPalette(""); setTimeout(()=>$("paletteInput").focus(),30); }
+function closePalette(){ $("paletteWrap").classList.add("hidden"); }
+function renderPalette(q){ q=(q||"").trim().toLowerCase(); const list=$("paletteList"); if(!list) return;
+  let html=paletteCmds.filter(c=>!q||c[0].toLowerCase().includes(q))
+    .map((c,i)=>`<button class="paletteItem" data-cmd="${paletteCmds.indexOf(c)}"><span>${c[0]}</span>${c[1]?`<kbd>${c[1]}</kbd>`:""}</button>`).join("");
+  const dealHits=liveDeals.filter(x=>!q||("#"+x.id+" "+x.d.title+" "+x.d.seller).toLowerCase().includes(q)).slice(0,8);
+  html+=dealHits.map(({id,d})=>`<button class="paletteItem" data-deal="${id}"><span>${identicon(d.seller,24)} #${id} ${esc(d.title)} — ${fmt(d.price)} USDC</span><kbd>${STATUS[Number(d.status)].split(" —")[0]}</kbd></button>`).join("");
+  if(/^0x[0-9a-f]{40}$/i.test(q)) html+=`<button class="paletteItem" data-rep="${q}"><span>Check reputation of ${short(q)}</span><kbd>Rep</kbd></button>`;
+  if(/^\d+$/.test(q)) html+=`<button class="paletteItem" data-deal="${q}"><span>Open deal #${q}</span><kbd>Deal</kbd></button>`;
+  list.innerHTML=html||'<p class="sub" style="padding:8px">No matches. Try a deal title, #ID, wallet address, or command.</p>';
+  list.querySelectorAll("[data-cmd]").forEach(b=>b.onclick=()=>{closePalette();paletteCmds[Number(b.dataset.cmd)][2]();});
+  list.querySelectorAll("[data-deal]").forEach(b=>b.onclick=()=>{closePalette();openApp();buyListing(Number(b.dataset.deal));});
+  list.querySelectorAll("[data-rep]").forEach(b=>b.onclick=()=>{closePalette();openApp("mine");$("repAddr").value=b.dataset.rep;$("repBtn").click();});
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  $("paletteInput")?.addEventListener("input",e=>renderPalette(e.target.value));
+  $("paletteWrap")?.addEventListener("click",e=>{ if(e.target.id==="paletteWrap") closePalette(); });
+  $("qrWrap")?.addEventListener("click",e=>{ if(e.target.id==="qrWrap") closeQR(); });
+});
+document.addEventListener("keydown",e=>{
+  const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"");
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); return; }
+  if(e.key==="Escape"){ closePalette(); closeQR(); return; }
+  if(typing||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(e.key==="1") openApp("market"); else if(e.key==="2") openApp("sell");
+  else if(e.key==="3") openApp("mine"); else if(e.key.toLowerCase()==="d") toggleTheme();
+  else if(e.key.toLowerCase()==="h") toggleNav();
+});
+// PWA install prompt
+let deferredInstall=null;
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferredInstall=e; $("installBtn")?.classList.remove("hidden"); });
+window.addEventListener("appinstalled",()=>{ deferredInstall=null; $("installBtn")?.classList.add("hidden"); toast("VaultDeal installed ✓","ok"); });
+async function installPWA(){ if(!deferredInstall){ toast("Install: browser menu → Add to Home Screen / Install app. VaultDeal is PWA-ready.","info"); return; }
+  deferredInstall.prompt(); const r=await deferredInstall.userChoice.catch(()=>null);
+  if(r&&r.outcome==="accepted") toast("Installing VaultDeal…","ok"); deferredInstall=null; $("installBtn")?.classList.add("hidden"); }
+// Live polling + optional browser notifications for new deals
+loadLive(); liveTimer=setInterval(()=>{ if(!document.hidden) loadLive(true); },30000);
+document.addEventListener("click",()=>{ if("Notification" in window && Notification.permission==="default") Notification.requestPermission().catch(()=>{}); },{once:true});
 
 // ---- landing / app views ----
 // Navbar toggle: "Open App" on the landing page becomes "← Home" inside the
