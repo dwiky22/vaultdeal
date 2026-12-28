@@ -233,6 +233,26 @@ header{background:transparent;border-bottom:0;backdrop-filter:none}
 .appTabs button.active{background:linear-gradient(135deg,#bae6fd,#38bdf8 50%,#2563eb);color:#04101f}
 .pill{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 @media(max-width:640px){.nav{border-radius:22px}.portalWrap{height:240px}.vaultArt{width:150px;height:150px}.hero{padding-top:48px}}
+
+/* Vertical step list: full-width rows stacked top to bottom */
+.stepsV{display:flex;flex-direction:column;gap:14px;margin:20px 0;max-width:960px}
+.stepsV .step{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:18px;align-items:start;height:auto;width:100%;padding:22px 24px}
+.stepsV .step .n{grid-row:1/span 2;margin:0;width:42px;height:42px;border-radius:12px;font-size:17px}
+.stepsV .step h3{grid-column:2;font-size:17px;margin:2px 0 6px}
+.stepsV .step p{grid-column:2;font-size:14.5px;line-height:1.65;max-width:820px}
+.stepsV .step:hover{transform:none;border-color:rgba(125,211,252,.45)}
+@media(max-width:640px){.stepsV .step{grid-template-columns:36px minmax(0,1fr);column-gap:13px;padding:18px}.stepsV .step .n{width:36px;height:36px}}
+
+/* Vertical card list: every explanation card full-width, stacked top to bottom */
+.cardsV{display:flex;flex-direction:column;gap:14px;max-width:960px;margin:20px 0}
+.cardsV>.card{width:100%;height:auto;padding:22px 24px}
+.cardsV>.card p{max-width:820px}
+.safe.cardsV>.card{display:grid;grid-template-columns:42px minmax(0,1fr);column-gap:16px;align-items:start}
+.safe.cardsV .ic{grid-row:1/span 2;margin:0;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:rgba(56,150,255,.14);border:1px solid rgba(125,211,252,.28);font-size:20px}
+.safe.cardsV h3{grid-column:2;font-size:17px;margin:2px 0 6px}
+.safe.cardsV p{grid-column:2;font-size:14.5px;line-height:1.65}
+.safe.cardsV>.card:hover{transform:none;border-color:rgba(125,211,252,.45)}
+@media(max-width:640px){.cardsV>.card{padding:18px}.safe.cardsV>.card{grid-template-columns:36px minmax(0,1fr);column-gap:13px}.safe.cardsV .ic{width:36px;height:36px;font-size:17px}}
 </style>
 </head>
 <body>
@@ -383,13 +403,13 @@ header{background:transparent;border-bottom:0;backdrop-filter:none}
 <section id="how">
 <h2 class="secT">How VaultDeal works</h2>
 <p class="secS">Four steps. Neither side ever has to trust the other — or us.</p>
-<div class="steps">
+<div class="steps stepsV">
 <div class="step"><div class="n">1</div><h3>Seller creates a deal + proof</h3><p>Title, price in USDC, time limits, and a mandatory proof screenshot that the account/item is active — hashed and stored onchain for the buyer and arbiter to verify. The seller gets one link to send to the buyer.</p></div>
 <div class="step"><div class="n">2</div><h3>Buyer locks payment</h3><p>The buyer deposits USDC into the smart contract. It is locked — the seller cannot touch it yet, and neither can we.</p></div>
 <div class="step"><div class="n">3</div><h3>Seller delivers, encrypted</h3><p>Delivery details — logins, license keys, download links, or finished work — are encrypted in the seller's browser for the buyer only. Only ciphertext goes onchain. The buyer opens it and checks everything.</p></div>
 <div class="step"><div class="n">4</div><h3>Both confirm → seller gets paid</h3><p>Funds release only when <b>both</b> sides press Confirm deal — the seller is then paid minus the 1% fee. If either side won't confirm, funds stay locked and the dispute debate settles it: the arbiter only directs the USDC to the honest side and can never take it.</p></div>
 </div>
-<div class="grid">
+<div class="grid cardsV">
 <div class="card"><h2>For buyers</h2><p class="sub">Your money is never sent to the seller upfront. If the seller never delivers, you claim a full refund after the delivery deadline. If what arrives isn't as described, open a dispute before confirming — funds stay locked until it's resolved. You can also cancel for a full refund any time before delivery.</p></div>
 <div class="card"><h2>For sellers</h2><p class="sub">You only deliver after payment is provably locked in escrow. Payment releases when both sides confirm; a silent buyer can't hold you hostage — after the confirm window you can appeal into the dispute debate with your delivery proof, and the arbiter rules from the evidence. Every completed deal builds your public onchain reputation.</p></div>
 </div>
@@ -399,7 +419,7 @@ header{background:transparent;border-bottom:0;backdrop-filter:none}
 <section id="disputes">
 <h2 class="secT">⚖️ If something goes wrong: disputes</h2>
 <p class="secS">Remember the rule: funds release only when <b>both</b> buyer and seller confirm the deal. Until then the USDC stays locked in the contract and nobody can move it alone. If they disagree, this debate settles it — money frozen, both sides argue with evidence, and the arbiter (mediator) only directs the locked funds to the honest side; they can never take the funds. Whoever is proven to be cheating loses.</p>
-<div class="steps">
+<div class="steps stepsV">
 <div class="step"><div class="n">1</div><h3>Buyer opens a dispute</h3><p>Login doesn't work, item not as described, delivery is fake? Before confirming, the buyer opens a dispute; if the buyer instead goes silent and won't confirm, the seller can appeal into the same debate after the confirm window. Either way the USDC stays frozen — it can't go to the seller, and the buyer can't take it back alone.</p></div>
 <div class="step"><div class="n">2</div><h3>Both sides argue in chat</h3><p>Evidence is mandatory — a dispute without an attachment can't be opened. Buyer and seller each present their argument in the deal's dispute chat following the evidence checklist (buyer: screen-recording video of the failed login + time tried — video is the strongest evidence, screenshots are easy to edit; seller: proof account was active + proof delivery was sent) and attach evidence. Messages are encrypted for buyer, seller, and arbiter only, signed by each wallet so nobody can fake the other side, and every attachment's hash is recorded onchain — evidence can't be swapped later.</p></div>
 <div class="step"><div class="n">3</div><h3>The VaultDeal arbiter judges the debate</h3><p>Both sides have a <b>48-hour argument deadline</b> — silence is treated as losing the argument. <b>Who decides who is right?</b> The VaultDeal arbiter reads the full dispute chat and both sides' evidence — <b>screen-recording video is the main evidence</b>, because a continuous recording of the login attempt is much harder to fake than a screenshot, so the arbiter does not wrongly judge who is right or wrong — and must give a written verdict reason, shown to both sides and recorded onchain. The arbiter can only choose refund the buyer or release to the seller, and can never take the funds. The arbiter must decide within <b>7 days</b> after the argument deadline — if they never do, anyone can trigger the automatic fallback so funds are never locked forever: seller silent without evidence → buyer refunded 100%; buyer silent → seller paid minus the 1% fee; both sides presented evidence → seller paid minus the 1% fee (the buyer who opened the dispute carries the burden of proof).</p></div>
@@ -410,7 +430,7 @@ header{background:transparent;border-bottom:0;backdrop-filter:none}
 <section id="categories">
 <h2 class="secT">What you can trade</h2>
 <p class="secS">Accounts are the main use case, but VaultDeal works for every digital deal delivered online. No shipping, no COD, no meetups — if it can't be handed over online, it doesn't belong here.</p>
-<div class="safe">
+<div class="safe cardsV">
 <div class="card"><div class="ic">🎮</div><h3>Game accounts &amp; items</h3><p>Accounts, skins, in-game items, top-ups — login details delivered encrypted, buyer secures the account before confirming.</p></div>
 <div class="card"><div class="ic">💼</div><h3>Freelance work &amp; services</h3><p>Design, writing, code, editing, boosting, consulting. Payment is locked before work starts, released when it's delivered.</p></div>
 <div class="card"><div class="ic">📁</div><h3>Digital files &amp; downloads</h3><p>Ebooks, presets, templates, courses, software, media. The download link or access code goes only to the buyer.</p></div>
@@ -423,7 +443,7 @@ header{background:transparent;border-bottom:0;backdrop-filter:none}
 <section id="security">
 <h2 class="secT">Security, in plain words</h2>
 <p class="secS">VaultDeal is built to hold real money later, so the rules are enforced by the contract — not by promises.</p>
-<div class="safe">
+<div class="safe cardsV">
 <div class="card"><div class="ic">🔒</div><h3>Funds locked in contract</h3><p>USDC sits in the smart contract. There is no admin wallet and no owner function that can withdraw user funds. Money only moves by the deal rules: confirm, timeout, refund, or dispute resolution.</p></div>
 <div class="card"><div class="ic">🔑</div><h3>Delivery details encrypted for the buyer</h3><p>Logins, license keys, file links, and other delivery details are encrypted in the browser (ECDH P-256 + AES-GCM) using a key only the buyer's browser holds. Plaintext secrets never touch the chain or any server.</p></div>
 <div class="card"><div class="ic">⏱️</div><h3>Timers protect both sides</h3><p>Seller doesn't deliver in time → buyer refunds. Buyer doesn't confirm in time → seller gets paid. Nobody can stall forever.</p></div>
