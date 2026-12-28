@@ -104,7 +104,7 @@ const recipients = [
 const price = ethers.parseEther("0.1");
 
 async function makeDisputedDeal(title) {
-  await (await cs.createDeal(title, "dispute proof", price, 3600, 3600)).wait();
+  await (await cs.createDeal(title, "dispute proof", price, 3600, 3600, ethers.randomBytes(400))).wait();
   const id = (await cs.dealsCount()) - 1n;
   const buyerDealKeys = await chatKeypair(null);
   await (await cb.fundDeal(id, buyerDealKeys.pubRaw, { value: price })).wait();
@@ -124,7 +124,7 @@ const proof = { contract: dep.contract };
   tx = await cb.postDisputeMessage(id, await encryptForParties(recipients, bBundle), attHash); await tx.wait();
   console.log("A buyer argument tx", EXPLORER + "/tx/" + tx.hash);
   const sBundle = JSON.stringify({ text: "Account works; buyer already changed the password. Delivery proof attached.", img: null, imgName: null });
-  tx = await cs.postDisputeMessage(id, await encryptForParties(recipients, sBundle), ethers.ZeroHash); await tx.wait();
+  tx = await cs.postDisputeMessage(id, await encryptForParties(recipients, sBundle), ethers.keccak256(ethers.toUtf8Bytes("seller-proof-A"))); await tx.wait();
   console.log("A seller argument tx", EXPLORER + "/tx/" + tx.hash);
   const msgs = await ca.disputeMessagesOf(id);
   const dec0 = await decryptChat(ethers.getBytes(msgs[0].cipher), arbiter.address, arbiterChat.priv);
@@ -132,7 +132,7 @@ const proof = { contract: dep.contract };
   console.log("A arbiter decrypted both:", dec0.text === JSON.parse(bBundle).text && dec1.text === JSON.parse(sBundle).text);
   console.log("A evidence hash onchain matches:", msgs[0].attachmentHash === attHash);
   const s0 = await provider.getBalance(seller.address);
-  tx = await ca.resolveDispute(id, true); await tx.wait();
+  tx = await ca.resolveDispute(id, true, "Buyer evidence contradicted by seller delivery proof; fake dispute."); await tx.wait();
   const s1 = await provider.getBalance(seller.address);
   console.log("A ruled for seller tx", EXPLORER + "/tx/" + tx.hash, "seller received", ethers.formatEther(s1 - s0));
   const rb = await ca.reputationOf(buyer.address);
@@ -147,7 +147,7 @@ const proof = { contract: dep.contract };
   const bBundle = JSON.stringify({ text: "Delivered login is fake, account does not exist.", img: null, imgName: "proof.png" });
   await (await cb.postDisputeMessage(id, await encryptForParties(recipients, bBundle), attHash)).wait();
   const b0 = await provider.getBalance(buyer.address);
-  const tx = await ca.resolveDispute(id, false); await tx.wait();
+  const tx = await ca.resolveDispute(id, false, "Delivered login proven fake by buyer evidence; seller at fault."); await tx.wait();
   const b1 = await provider.getBalance(buyer.address);
   console.log("B ruled for buyer tx", EXPLORER + "/tx/" + tx.hash, "buyer refunded", ethers.formatEther(b1 - b0));
   const rs = await ca.reputationOf(seller.address);

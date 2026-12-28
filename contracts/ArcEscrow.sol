@@ -28,6 +28,12 @@ contract ArcEscrow {
         bytes buyerEncPub;      // kunci publik enkripsi pembeli (P-256 raw)
         bytes cipher;           // data login terenkripsi untuk pembeli
         bytes32 disputeEvidenceHash;
+        bytes32 sellerProofHash; // hash screenshot bukti akun aktif dari penjual
+        bytes sellerProof;       // screenshot bukti terkompresi (publik, tanpa password)
+        uint64 disputedAt;       // awal deadline argumen 48 jam
+        bool buyerConfirmed;     // konfirmasi deal pembeli
+        bool sellerConfirmed;    // konfirmasi deal penjual
+        string verdictReason;    // alasan tertulis putusan arbiter
     }
 
     struct Reputation {
@@ -51,6 +57,8 @@ contract ArcEscrow {
     uint256 public constant FEE_BPS = 100; // 1%
     uint256 public constant MAX_CIPHER = 8192;
     uint256 public constant MAX_MSG_CIPHER = 32768; // chat+bukti terkompresi
+    uint256 public constant MAX_PROOF = 24576;     // screenshot bukti penjual terkompresi
+    uint64 public constant ARGUMENT_WINDOW = 48 hours; // deadline argumen sengketa
     address public immutable feeRecipient;
     address public immutable arbiter;
 
@@ -73,10 +81,11 @@ contract ArcEscrow {
     event DealFunded(uint256 indexed id, address indexed buyer, uint256 price);
     event DealDelivered(uint256 indexed id);
     event DealCompleted(uint256 indexed id, uint256 sellerAmount, uint256 fee);
+    event DealConfirmed(uint256 indexed id, address indexed who);
     event DealRefunded(uint256 indexed id, uint256 amount, string reason);
     event DealCancelled(uint256 indexed id);
     event DealDisputed(uint256 indexed id, bytes32 evidenceHash);
-    event DisputeResolved(uint256 indexed id, bool releasedToSeller);
+    event DisputeResolved(uint256 indexed id, bool releasedToSeller, string reason);
     event DisputeMessagePosted(uint256 indexed id, address indexed sender, bytes32 attachmentHash);
     event EncPubRegistered(address indexed who);
     event Withdrawn(address indexed who, uint256 amount);
@@ -93,8 +102,11 @@ contract ArcEscrow {
         string calldata description,
         uint256 price,
         uint64 confirmWindow,
-        uint64 deliverWindow
+        uint64 deliverWindow,
+        bytes calldata sellerProof
     ) external returns (uint256 id) {
+        // Bukti wajib: penjual melampirkan screenshot akun aktif (ter-hash onchain)
+        require(sellerProof.length > 0 && sellerProof.length <= MAX_PROOF, "seller proof required");
         require(price > 0, "price 0");
         require(bytes(title).length > 0 && bytes(title).length <= 120, "title");
         require(bytes(description).length <= 600, "description");
@@ -110,6 +122,8 @@ contract ArcEscrow {
         d.status = Status.Open;
         d.title = title;
         d.description = description;
+        d.sellerProof = sellerProof;
+        d.sellerProofHash = keccak256(sellerProof);
         _userDeals[msg.sender].push(id);
         emit DealCreated(id, msg.sender, price, title);
     }
@@ -152,20 +166,25 @@ contract ArcEscrow {
         emit DealDelivered(id);
     }
 
-    /// Pembeli konfirmasi barang diterima -> dana cair ke penjual - fee 1%.
+    /// DUA-KONFIRMASI: dana cair HANYA bila pembeli DAN penjual sama-sama
+    /// menekan konfirmasi deal. Satu pihak diam/menolak -> dana tetap
+    /// terkunci dan jalur debat/sengketa (arbiter dari bukti) yang menyelesaikan.
     function confirm(uint256 id) external nonReentrant {
         Deal storage d = _deal(id);
         require(d.status == Status.Delivered, "not delivered");
         require(msg.sender == d.buyer, "only buyer");
-        _complete(id, d);
+        d.buyerConfirmed = true;
+        emit DealConfirmed(id, msg.sender);
+        if (d.sellerConfirmed) _complete(id, d);
     }
 
-    /// Masa konfirmasi lewat & pembeli diam -> siapa pun bisa memicu pencairan.
-    function claimAfterTimeout(uint256 id) external nonReentrant {
+    function sellerConfirm(uint256 id) external nonReentrant {
         Deal storage d = _deal(id);
         require(d.status == Status.Delivered, "not delivered");
-        require(block.timestamp > uint256(d.deliveredAt) + d.confirmWindow, "too early");
-        _complete(id, d);
+        require(msg.sender == d.seller, "only seller");
+        d.sellerConfirmed = true;
+        emit DealConfirmed(id, msg.sender);
+        if (d.buyerConfirmed) _complete(id, d);
     }
 
     // ---------- batal / refund ----------
@@ -203,18 +222,28 @@ contract ArcEscrow {
     function dispute(uint256 id, bytes32 evidenceHash) external {
         Deal storage d = _deal(id);
         require(d.status == Status.Delivered, "not delivered");
-        require(msg.sender == d.buyer, "only buyer");
+        if (msg.sender == d.seller) {
+            // Penjual banding bila pembeli tidak konfirmasi melewati masa konfirmasi
+            require(!d.buyerConfirmed, "buyer already confirmed");
+            require(block.timestamp > uint256(d.deliveredAt) + d.confirmWindow, "confirm window not over");
+        } else {
+            require(msg.sender == d.buyer, "only buyer or seller appeal");
+        }
+        require(evidenceHash != bytes32(0), "evidence required");
         d.disputeEvidenceHash = evidenceHash;
+        d.disputedAt = uint64(block.timestamp);
         d.status = Status.Disputed;
         emit DealDisputed(id, evidenceHash);
     }
 
     /// Arbiter hanya bisa memilih cair ke penjual atau refund ke pembeli.
-    function resolveDispute(uint256 id, bool releaseToSeller) external nonReentrant {
+    function resolveDispute(uint256 id, bool releaseToSeller, string calldata reason) external nonReentrant {
         Deal storage d = _deal(id);
         require(d.status == Status.Disputed, "not disputed");
         require(msg.sender == arbiter, "only arbiter");
-        emit DisputeResolved(id, releaseToSeller);
+        require(bytes(reason).length > 0 && bytes(reason).length <= 500, "verdict reason required");
+        d.verdictReason = reason;
+        emit DisputeResolved(id, releaseToSeller, reason);
         if (releaseToSeller) {
             _reputation[d.buyer].disputesLostAsBuyer += 1;
             _complete(id, d);
@@ -241,6 +270,11 @@ contract ArcEscrow {
         require(d.status == Status.Disputed, "not disputed");
         require(msg.sender == d.seller || msg.sender == d.buyer || msg.sender == arbiter, "not a party");
         require(cipher.length > 0 && cipher.length <= MAX_MSG_CIPHER, "cipher size");
+        if (msg.sender != arbiter) {
+            // Bukti wajib tiap argumen pihak + deadline 48 jam; diam = kalah argumen
+            require(attachmentHash != bytes32(0), "evidence attachment required");
+            require(block.timestamp <= uint256(d.disputedAt) + ARGUMENT_WINDOW, "argument deadline passed");
+        }
         _disputeMessages[id].push(DisputeMessage(msg.sender, uint64(block.timestamp), cipher, attachmentHash));
         emit DisputeMessagePosted(id, msg.sender, attachmentHash);
     }

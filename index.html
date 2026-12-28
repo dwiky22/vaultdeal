@@ -180,6 +180,9 @@ details[open] summary::after{content:"–"}
 <option value="3600">1 hour</option><option value="21600">6 hours</option>
 <option value="86400" selected>24 hours</option><option value="259200">3 days</option></select></div>
 </div>
+<label for="fProof">Proof the account/item is active (screenshot, required)</label>
+<input id="fProof" type="file" accept="image/*">
+<p class="sub">Evidence is mandatory: your proof screenshot is compressed, hashed, and stored onchain so the buyer can verify before funding and the arbiter can compare it in a dispute. Blur anything private — never show passwords.</p>
 <p class="sub" id="feePreview" style="margin-top:12px"></p>
 <button class="btn" id="createBtn" style="width:100%">Create deal &amp; get link</button>
 <div class="msg" id="createMsg" role="status" aria-live="polite"></div>
@@ -212,14 +215,14 @@ details[open] summary::after{content:"–"}
 <h2 class="secT">How VaultDeal works</h2>
 <p class="secS">Four steps. Neither side ever has to trust the other — or us.</p>
 <div class="steps">
-<div class="step"><div class="n">1</div><h3>Seller creates a deal</h3><p>Title, price in USDC, and time limits. The seller gets one link to send to the buyer.</p></div>
+<div class="step"><div class="n">1</div><h3>Seller creates a deal + proof</h3><p>Title, price in USDC, time limits, and a mandatory proof screenshot that the account/item is active — hashed and stored onchain for the buyer and arbiter to verify. The seller gets one link to send to the buyer.</p></div>
 <div class="step"><div class="n">2</div><h3>Buyer locks payment</h3><p>The buyer deposits USDC into the smart contract. It is locked — the seller cannot touch it yet, and neither can we.</p></div>
 <div class="step"><div class="n">3</div><h3>Seller delivers, encrypted</h3><p>Delivery details — logins, license keys, download links, or finished work — are encrypted in the seller's browser for the buyer only. Only ciphertext goes onchain. The buyer opens it and checks everything.</p></div>
-<div class="step"><div class="n">4</div><h3>Confirm &amp; get paid</h3><p>Buyer confirms → seller is paid instantly minus the 1% fee. If the buyer goes silent, payment auto-releases after the confirm window.</p></div>
+<div class="step"><div class="n">4</div><h3>Both confirm → seller gets paid</h3><p>Funds release only when <b>both</b> buyer and seller press Confirm deal — then the seller is paid minus the 1% fee. If either side won't confirm, funds stay locked in the contract — nobody can move them alone — and the dispute debate settles it: the arbiter (mediator) only directs where the locked USDC goes, refund to buyer or release to seller, and can never take the funds.</p></div>
 </div>
 <div class="grid">
 <div class="card"><h2>For buyers</h2><p class="sub">Your money is never sent to the seller upfront. If the seller never delivers, you claim a full refund after the delivery deadline. If what arrives isn't as described, open a dispute before confirming — funds stay locked until it's resolved. You can also cancel for a full refund any time before delivery.</p></div>
-<div class="card"><h2>For sellers</h2><p class="sub">You only deliver after payment is provably locked in escrow. A silent buyer can't hold you hostage: the timer releases your payment automatically. Every completed deal builds your public onchain reputation.</p></div>
+<div class="card"><h2>For sellers</h2><p class="sub">You only deliver after payment is provably locked in escrow. Payment releases when both sides confirm; a silent buyer can't hold you hostage — after the confirm window you can appeal into the dispute debate with your delivery proof, and the arbiter rules from the evidence. Every completed deal builds your public onchain reputation.</p></div>
 </div>
 </section>
 
@@ -229,9 +232,9 @@ details[open] summary::after{content:"–"}
 <p class="secS">The money stays frozen in the contract while both sides argue their case — with evidence. Whoever is proven to be cheating loses; the honest side gets the USDC.</p>
 <div class="steps">
 <div class="step"><div class="n">1</div><h3>Buyer opens a dispute</h3><p>Login doesn't work, item not as described, delivery is fake? Before confirming, the buyer opens a dispute. The USDC freezes instantly — it can't go to the seller, and the buyer can't take it back alone.</p></div>
-<div class="step"><div class="n">2</div><h3>Both sides argue in chat</h3><p>Buyer and seller each present their argument in the deal's dispute chat and attach evidence (screenshots/photos). Messages are encrypted for buyer, seller, and arbiter only, signed by each wallet so nobody can fake the other side, and every attachment's hash is recorded onchain — evidence can't be swapped later.</p></div>
-<div class="step"><div class="n">3</div><h3>Arbiter decides from the evidence</h3><p>The named arbiter reads the chat and evidence from both sides. The arbiter can only choose one of two outcomes — refund the buyer or release to the seller — and can never take the funds.</p></div>
-<div class="step"><div class="n">4</div><h3>Cheater loses, honest side gets paid</h3><p>Seller cheated or failed to deliver → buyer is refunded <b>100%</b>. Buyer opened a fake dispute after receiving everything → payment releases to the seller (minus the 1% fee). The loser's dispute loss is recorded in their onchain reputation forever.</p></div>
+<div class="step"><div class="n">2</div><h3>Both sides argue in chat</h3><p>Evidence is mandatory — a dispute without an attachment can't be opened. Buyer and seller each present their argument in the deal's dispute chat following the evidence checklist (buyer: failed-login screenshot + time tried; seller: proof account was active + proof delivery was sent) and attach evidence. Messages are encrypted for buyer, seller, and arbiter only, signed by each wallet so nobody can fake the other side, and every attachment's hash is recorded onchain — evidence can't be swapped later.</p></div>
+<div class="step"><div class="n">3</div><h3>Arbiter decides from the evidence</h3><p>Both sides have a <b>48-hour argument deadline</b> — silence is treated as losing the argument. The named arbiter then reads the chat and evidence and must give a written verdict reason, shown to both sides and recorded onchain. The arbiter can only choose refund the buyer or release to the seller, and can never take the funds.</p></div>
+<div class="step"><div class="n">4</div><h3>Cheater loses, honest side gets paid</h3><p>Seller cheated or failed to deliver → buyer is refunded <b>100%</b>. Buyer opened a fake dispute after receiving everything → payment releases to the seller (minus the 1% fee). The loser's dispute loss is recorded in their onchain reputation forever — for buyers and sellers alike. Warning: changing the password/email after delivery proves the login worked, so pretending it didn't is a fake dispute that loses.</p></div>
 </div>
 </section>
 
@@ -269,9 +272,9 @@ details[open] summary::after{content:"–"}
 <details><summary>Can I sell physical goods, shipping, or COD?</summary><p>No. VaultDeal is for digital delivery online only — no shipping, no cash on delivery (COD), and no in-person meetups. If the item has to be sent as a parcel or handed over physically, don't use VaultDeal for it.</p></details>
 <details><summary>What does it cost?</summary><p>1% of the price, only when a deal completes. Plus Arc network gas, paid in USDC. Refunds are free of our fee.</p></details>
 <details><summary>What if the seller never delivers?</summary><p>After the delivery deadline you claim a 100% refund from the contract. You can also cancel before delivery at any time.</p></details>
-<details><summary>What if the buyer receives everything but won't confirm?</summary><p>The confirm timer releases payment to the seller automatically when it expires.</p></details>
+<details><summary>What if one side won't confirm the deal?</summary><p>Funds release only when both buyer and seller press Confirm deal. If either side refuses or goes silent, the USDC stays locked and the dispute debate settles it: the buyer can open a dispute any time after delivery, and the seller can appeal once the confirm window ends. Both sides argue with mandatory evidence within 48 hours, then the arbiter rules with a written reason.</p></details>
 <details><summary>Can VaultDeal steal my money?</summary><p>No. The contract has no owner withdrawal function. Funds move only by the published deal rules. You can read the contract on the explorer — link in the footer.</p></details>
-<details><summary>What happens in a dispute?</summary><p>The buyer opens a dispute before confirming and the USDC freezes in the contract. Both sides then argue in the deal's encrypted dispute chat and attach evidence such as screenshots — each message is signed by its wallet and each attachment's hash is stored onchain, so evidence can't be faked or swapped. The arbiter reads both sides and decides: if the seller cheated or failed to deliver, the buyer gets a 100% refund; if the buyer opened a fake dispute after receiving everything, the seller gets paid (minus the 1% fee). Either way the loser's onchain reputation records the dispute loss. The seller can also refund voluntarily at any time to end a dispute.</p></details>
+<details><summary>What happens in a dispute?</summary><p>The buyer opens a dispute before confirming and the USDC freezes in the contract. Both sides then argue in the deal's encrypted dispute chat and attach evidence such as screenshots — each message is signed by its wallet and each attachment's hash is stored onchain, so evidence can't be faked or swapped. Evidence attachments are mandatory for both sides, with a 48-hour argument deadline (silence loses). The arbiter reads both sides, decides, and must record a written verdict reason: if the seller cheated or failed to deliver, the buyer gets a 100% refund; if the buyer opened a fake dispute after receiving everything, the seller gets paid (minus the 1% fee). Either way the loser's onchain reputation records the dispute loss. The seller can also refund voluntarily at any time to end a dispute.</p></details>
 <details><summary>Who can read the dispute chat?</summary><p>Only the buyer, the seller, and the arbiter. Messages and evidence images are encrypted in the browser for those three wallets; only ciphertext and attachment hashes go onchain. Never post plaintext passwords in the chat — share screenshots that prove your point without exposing secrets.</p></details>
 <details><summary>Is this real money?</summary><p>Not yet. This deployment runs on Arc Testnet with test USDC. Get free test USDC from the Circle faucet to try it.</p></details>
 </section>
@@ -293,22 +296,22 @@ Testnet only — test USDC has no real value. Always verify the deal link and se
 </div></footer>
 
 <script>
-const CONTRACT = "0xff8729888bB0e5bb98988F5bD5D27d6E1a98f933";
+const CONTRACT = "0xdAc42ed41a2Ebf3ec0FB53431A68b6b66c2b5114";
 const CHAIN_ID = 5042002, RPC = "https://rpc.testnet.arc.io";
 const EXPLORER = "https://explorer.testnet.arc.io";
 const ABI = [
- "function createDeal(string,string,uint256,uint64,uint64) returns (uint256)",
+ "function createDeal(string,string,uint256,uint64,uint64,bytes) returns (uint256)",
  "function fundDeal(uint256,bytes) payable",
- "function cancelOpen(uint256)","function deliver(uint256,bytes)","function confirm(uint256)",
- "function claimAfterTimeout(uint256)","function cancelBeforeDelivery(uint256)",
+ "function cancelOpen(uint256)","function deliver(uint256,bytes)","function confirm(uint256)","function sellerConfirm(uint256)",
+ "function cancelBeforeDelivery(uint256)",
  "function claimRefundNoDelivery(uint256)","function sellerRefund(uint256)",
- "function dispute(uint256,bytes32)","function resolveDispute(uint256,bool)",
+ "function dispute(uint256,bytes32)","function resolveDispute(uint256,bool,string)",
  "function registerEncPub(bytes)","function encPubOf(address) view returns (bytes)",
  "function postDisputeMessage(uint256,bytes,bytes32)",
  "function disputeMessagesOf(uint256) view returns (tuple(address sender,uint64 at,bytes cipher,bytes32 attachmentHash)[])",
  "function disputeMessageCount(uint256) view returns (uint256)",
  "function dealsCount() view returns (uint256)",
- "function getDeal(uint256) view returns (tuple(address seller,address buyer,uint256 price,uint64 confirmWindow,uint64 deliverWindow,uint64 createdAt,uint64 fundedAt,uint64 deliveredAt,uint8 status,string title,string description,bytes buyerEncPub,bytes cipher,bytes32 disputeEvidenceHash))",
+ "function getDeal(uint256) view returns (tuple(address seller,address buyer,uint256 price,uint64 confirmWindow,uint64 deliverWindow,uint64 createdAt,uint64 fundedAt,uint64 deliveredAt,uint8 status,string title,string description,bytes buyerEncPub,bytes cipher,bytes32 disputeEvidenceHash,bytes32 sellerProofHash,bytes sellerProof,uint64 disputedAt,bool buyerConfirmed,bool sellerConfirmed,string verdictReason))",
  "function dealsOf(address) view returns (uint256[])",
  "function reputationOf(address) view returns (tuple(uint256 successes,uint256 volume,uint256 disputesLost,uint256 refunds,uint256 disputesLostAsBuyer))",
  "function arbiter() view returns (address)","function pendingWithdrawals(address) view returns (uint256)",
@@ -372,9 +375,12 @@ $("createBtn").onclick = async () => {
   try{
     const title = $("fTitle").value.trim(); if(!title) throw new Error("Enter a title.");
     const price = ethers.parseEther($("fPrice").value || "0"); if(price <= 0n) throw new Error("Enter a price above 0.");
+    const proofFile = $("fProof").files[0];
+    if(!proofFile) throw new Error("Attach proof the account/item is active (screenshot) — evidence is mandatory.");
+    const proofImg = await compressEvidence(proofFile);
     const c = await needSigner();
     const tx = await send(c.createDeal(title, $("fDesc").value.trim(), price,
-      BigInt($("fConfirm").value), BigInt($("fDeliver").value)), "createMsg", "Deal created!");
+      BigInt($("fConfirm").value), BigInt($("fDeliver").value), dataUrlBytes(proofImg)), "createMsg", "Deal created!");
     const rc = await tx.wait();
     let id = null;
     for(const log of rc.logs){ try{ const p = c.interface.parseLog(log); if(p && p.name==="DealCreated") id = p.args.id; }catch{} }
@@ -534,12 +540,16 @@ async function showDeal(id){
   if(st === 1 && isBuyer) actions += `<button class="btnDanger" id="aCancelBefore">Cancel &amp; refund me</button>
     <button class="btn2" id="aRefundNoDel">Seller missed deadline — claim refund</button>`;
   if((st === 2 || st === 3 || st === 4) && isBuyer) actions += `<button class="btn" id="aReveal">🔑 Reveal delivery details</button><div id="credsOut" style="margin-top:12px"></div>`;
-  if(st === 2 && isBuyer) actions += `<button class="btn" id="aConfirm">✓ I received it — release payment</button>
+  if(st === 2 && isBuyer && !d.buyerConfirmed) actions += `<button class="btn" id="aConfirm">✓ Confirm deal (buyer)</button>
     <button class="btnDanger" id="aDispute">Open dispute</button>`;
-  if(st === 2) actions += `<button class="btn2" id="aTimeout">Confirm window passed — release to seller</button>`;
+  if(st === 2 && isSeller && !d.sellerConfirmed) actions += `<button class="btn" id="aSellerConfirm">✓ Confirm deal (seller)</button>`;
+  if(st === 2 && isSeller) actions += `<button class="btnDanger" id="aDispute">Appeal / open dispute</button>`;
+  if(st === 2) actions += `<p class="sub">🔒 <b>Two-confirmation rule:</b> funds release only when <b>both</b> buyer and seller press Confirm deal. Buyer confirmed: ${d.buyerConfirmed ? "✓ yes" : "✗ not yet"} · Seller confirmed: ${d.sellerConfirmed ? "✓ yes" : "✗ not yet"}. If either side won't confirm, funds stay locked and the dispute debate below settles it — the arbiter mediates and only directs the locked funds to the honest side — they cannot take the funds. ⚠️ Buyer: changing the password/email after delivery is proof the login worked; claiming it didn't after securing the account is a fake dispute and loses.</p>`;
   if((st === 1 || st === 2 || st === 3) && isSeller) actions += `<button class="btnDanger" id="aSellerRefund">Refund buyer voluntarily</button>`;
   if(st === 3) actions += `<p class="sub">⚖️ <b>Disputed — funds frozen.</b> Buyer and seller: present your argument and evidence in the dispute chat below. The arbiter reads both sides and rules: seller at fault → buyer refunded 100%; fake dispute → seller paid minus 1% fee. The loser's reputation records the loss.</p>`;
-  if(st === 3 && isArbiter) actions += `<button class="btn" id="aResolveRelease">⚖️ Rule: release to seller (−1% fee)</button>
+  if(st === 3 && isArbiter) actions += `<div style="flex:1 1 100%"><label for="verdictReason">Verdict reason (required, shown to both sides &amp; recorded onchain)</label>
+    <textarea id="verdictReason" rows="2" placeholder="e.g. Buyer screenshot proves login failed; seller proof did not match."></textarea></div>
+    <button class="btn" id="aResolveRelease">⚖️ Rule: release to seller (−1% fee)</button>
     <button class="btnDanger" id="aResolveRefund">⚖️ Rule: refund buyer 100%</button>`;
   if(!account) actions += `<p class="sub">Connect your wallet to act on this deal.</p>`;
 
@@ -555,7 +565,12 @@ async function showDeal(id){
     ${rep?`<div class="kv"><span>Seller reputation</span><b>⭐ ${rep.successes} completed · ${fmt(rep.volume)} USDC volume · ${rep.disputesLost} disputes lost</b></div>`:""}
     <div class="kv"><span>Buyer</span><b class="mono">${short(d.buyer)}</b></div>
     ${st===1?`<div class="kv"><span>Seller delivery deadline</span><b>${timeLeft(Number(d.fundedAt)+Number(d.deliverWindow))}</b></div>`:""}
-    ${st===2?`<div class="kv"><span>Auto-release to seller</span><b>${timeLeft(Number(d.deliveredAt)+Number(d.confirmWindow))}</b></div>`:""}
+    ${st===2?`<div class="kv"><span>Confirm window ends (then seller may appeal)</span><b>${timeLeft(Number(d.deliveredAt)+Number(d.confirmWindow))}</b></div>`:""}
+    ${st===3?`<div class="kv"><span>⏳ Argument deadline (48h, silence loses)</span><b>${timeLeft(Number(d.disputedAt)+48*3600)}</b></div>`:""}
+    ${d.verdictReason?`<div class="kv"><span>⚖️ Arbiter verdict reason</span><b>${esc(d.verdictReason)}</b></div>`:""}
+    <div style="margin-top:14px"><p class="sub" style="margin:0 0 6px"><b>Seller proof (account/item active, hashed onchain):</b></p>
+    <img src="data:image/jpeg;base64,${btoa(Array.from(ethers.getBytes(d.sellerProof),b=>String.fromCharCode(b)).join(''))}" alt="Seller proof screenshot" style="max-width:100%;border-radius:12px;border:1px solid #263252">
+    <div class="hashOk">✓ Proof hash onchain: <span class="mono">${d.sellerProofHash.slice(0,18)}…</span></div></div>
     <div class="row" style="margin-top:18px">${actions}</div>
     <div id="disputeForm"></div>
     <div id="disputeChat"></div>
@@ -585,27 +600,33 @@ async function showDeal(id){
     $("credsOut").innerHTML = '<div class="creds">' + esc(plain).replace(/\n/g,"<br>") +
       '</div><p class="sub" style="margin-top:10px">Check everything now before confirming. For accounts, change the password, email, and recovery options right away.</p>';
   });
-  on("aConfirm", async () => { await send((await needSigner()).confirm(id), "dealMsg", "Confirmed — seller paid."); showDeal(id); });
-  on("aTimeout", async () => { await send((await needSigner()).claimAfterTimeout(id), "dealMsg", "Released to seller."); showDeal(id); });
+  on("aConfirm", async () => { await send((await needSigner()).confirm(id), "dealMsg", "Buyer confirmed. Funds release when the seller also confirms."); showDeal(id); });
+  on("aSellerConfirm", async () => { await send((await needSigner()).sellerConfirm(id), "dealMsg", "Seller confirmed. Funds release when the buyer also confirms."); showDeal(id); });
   on("aCancelBefore", async () => { await send((await needSigner()).cancelBeforeDelivery(id), "dealMsg", "Cancelled — refunded in full."); showDeal(id); });
   on("aRefundNoDel", async () => { await send((await needSigner()).claimRefundNoDelivery(id), "dealMsg", "Refunded in full."); showDeal(id); });
   on("aSellerRefund", async () => { await send((await needSigner()).sellerRefund(id), "dealMsg", "Buyer refunded in full."); showDeal(id); });
   on("aDispute", async () => {
     $("disputeForm").innerHTML = `<div class="chatBox"><h3 style="margin:0 0 8px">⚖️ Open a dispute</h3>
       <p class="sub">Funds freeze immediately. Explain the problem and attach evidence (screenshot). This becomes the first message in the dispute chat — the seller can reply with their argument and evidence, and the arbiter decides from both sides. Never include plaintext passwords.</p>
+      <p class="sub"><b>Evidence checklist (required):</b></p>
+      <label style="display:block;font-weight:600"><input type="checkbox" id="chkShot" style="width:auto"> Screenshot/video of the problem attached below</label>
+      <label style="display:block;font-weight:600"><input type="checkbox" id="chkTime" style="width:auto"> I state when I tried (date/time) in my argument</label>
+      <label style="display:block;font-weight:600"><input type="checkbox" id="chkHonest" style="width:auto"> I understand: securing the account (changing password/email) proves login worked — a fake claim loses and damages my reputation</label>
       <label for="disputeText">Your argument</label>
-      <textarea id="disputeText" rows="4" placeholder="e.g. Login does not work — password rejected, see screenshot."></textarea>
-      <label for="disputeFile">Evidence image (optional, compressed &amp; encrypted)</label>
+      <textarea id="disputeText" rows="4" placeholder="e.g. Tried to log in 28 Dec 20:30 — password rejected, see screenshot."></textarea>
+      <label for="disputeFile">Evidence image (required, compressed &amp; encrypted)</label>
       <input id="disputeFile" type="file" accept="image/*">
       <button class="btnDanger" id="aDisputeSubmit" style="margin-top:12px">Freeze funds &amp; open dispute</button></div>`;
     $("aDisputeSubmit").onclick = async () => {
       try{
         const text = $("disputeText").value.trim(); if(!text) throw new Error("Explain the problem first.");
+        if(!$("chkShot").checked || !$("chkTime").checked || !$("chkHonest").checked) throw new Error("Complete the evidence checklist first.");
+        if(!$("disputeFile").files[0]) throw new Error("Evidence attachment is mandatory — attach a screenshot.");
         const c = await needSigner();
         await ensureChatKeyRegistered(c);
         const file = $("disputeFile").files[0];
         const img = file ? await compressEvidence(file) : null;
-        const attHash = img ? ethers.keccak256(dataUrlBytes(img)) : ethers.keccak256(ethers.toUtf8Bytes(text));
+        const attHash = ethers.keccak256(dataUrlBytes(img));
         await send(c.dispute(id, attHash), "dealMsg", "Dispute opened — funds frozen.");
         await postChatMessage(id, d, arbiterAddr, text, img, file ? file.name : null, attHash);
         showDeal(id);
@@ -614,12 +635,14 @@ async function showDeal(id){
   });
   on("aResolveRelease", async () => {
     if(!confirm("Rule in favor of the SELLER? Buyer opened a fake dispute: seller is paid minus 1% fee, buyer's reputation records the loss.")) return;
-    await send((await needSigner()).resolveDispute(id, true), "dealMsg", "Ruled for seller — payment released.");
+    const reason = $("verdictReason").value.trim(); if(!reason) throw new Error("Write the verdict reason first.");
+    await send((await needSigner()).resolveDispute(id, true, reason), "dealMsg", "Ruled for seller — payment released.");
     showDeal(id);
   });
   on("aResolveRefund", async () => {
     if(!confirm("Rule in favor of the BUYER? Seller at fault: buyer refunded 100%, seller's reputation records the loss.")) return;
-    await send((await needSigner()).resolveDispute(id, false), "dealMsg", "Ruled for buyer — refunded 100%.");
+    const reason = $("verdictReason").value.trim(); if(!reason) throw new Error("Write the verdict reason first.");
+    await send((await needSigner()).resolveDispute(id, false, reason), "dealMsg", "Ruled for buyer — refunded 100%.");
     showDeal(id);
   });
   renderDisputeChat(id, d, arbiterAddr).catch(()=>{});
@@ -658,9 +681,10 @@ async function renderDisputeChat(id, d, arbiterAddr){
     <p class="sub">Encrypted for buyer, seller, and arbiter only. Each message is signed by its wallet; attachment hashes are recorded onchain so evidence can't be swapped. ${st===3 ? "Funds stay frozen until the arbiter rules or the seller refunds." : "This dispute is closed — chat is read-only."}</p>
     <div id="chatMsgs"><p class="sub"><span class="spinner"></span>Loading messages…</p></div>`;
   if(st === 3 && isParty) html += `
+    <p class="sub"><b>Checklist:</b> buyer — screenshot of failed login + time you tried · seller — proof account was active + proof delivery was sent. ⏳ 48-hour argument deadline: silence is treated as losing the argument.</p>
     <label for="chatText">Your argument</label>
-    <textarea id="chatText" rows="3" placeholder="State your case clearly. Attach a screenshot as evidence. Never post plaintext passwords."></textarea>
-    <label for="chatFile">Evidence image (optional)</label>
+    <textarea id="chatText" rows="3" placeholder="State your case clearly, with times. Attach a screenshot as evidence. Never post plaintext passwords."></textarea>
+    <label for="chatFile">Evidence image (required for buyer/seller)</label>
     <input id="chatFile" type="file" accept="image/*">
     <button class="btn" id="chatSend" style="margin-top:12px">Send argument</button>`;
   else if(st === 3) html += `<p class="sub">Connect the buyer, seller, or arbiter wallet to take part.</p>`;
@@ -695,6 +719,8 @@ async function renderDisputeChat(id, d, arbiterAddr){
     try{
       const text = $("chatText").value.trim(); if(!text) throw new Error("Write your argument first.");
       const file = $("chatFile").files[0];
+      const isArb = account.toLowerCase() === arbiterAddr.toLowerCase();
+      if(!file && !isArb) throw new Error("Evidence attachment is mandatory for buyer/seller arguments.");
       const img = file ? await compressEvidence(file) : null;
       await postChatMessage(id, d, arbiterAddr, text, img, file ? file.name : null, null);
       showDeal(id);

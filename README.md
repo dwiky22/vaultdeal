@@ -3,8 +3,8 @@
 **Onchain escrow for buying & selling accounts and digital goods delivered online — game and other accounts, in-game items, digital files, licenses and keys, domains, and digital services. No shipping, no COD — built on Arc.**
 
 Live app (Arc Testnet): see deployment link in repo description.
-Contract (Arc Testnet): `0xff8729888bB0e5bb98988F5bD5D27d6E1a98f933`
-Explorer: https://explorer.testnet.arc.io/address/0xff8729888bB0e5bb98988F5bD5D27d6E1a98f933
+Contract (Arc Testnet): `0xdAc42ed41a2Ebf3ec0FB53431A68b6b66c2b5114`
+Explorer: https://explorer.testnet.arc.io/address/0xdAc42ed41a2Ebf3ec0FB53431A68b6b66c2b5114
 
 > ⚠️ Currently on **Arc Testnet** — test USDC has no real value. Mainnet launches only after further review and explicit budget approval.
 
@@ -27,16 +27,16 @@ Digital goods and services delivered online only — no shipping, no COD, no mee
 
 ## How it works
 
-1. **Seller creates a deal** — title, price in USDC, delivery deadline, buyer confirm window. Gets one shareable link.
+1. **Seller creates a deal** — title, price in USDC, delivery deadline, buyer confirm window, and a mandatory proof screenshot that the account/item is active (compressed, hashed, stored onchain). Gets one shareable link.
 2. **Buyer locks payment** — USDC goes into the smart contract, not to the seller. The buyer also registers an encryption public key (generated in their browser).
 3. **Seller delivers, encrypted** — delivery details (logins, license keys, download links, finished work) are encrypted in the seller's browser (ECDH P-256 + AES-GCM) for the buyer only. Only ciphertext is stored onchain; plaintext secrets never touch the chain or any server.
-4. **Confirm & get paid** — buyer confirms receipt → seller is paid instantly minus a transparent **1% fee**. Buyer silent past the confirm window → payment auto-releases to the seller.
+4. **Both confirm & get paid** — funds release only when **both** buyer and seller press Confirm deal; then the seller is paid minus a transparent **1% fee**. If either side won't confirm, funds stay locked and the dispute debate settles it (buyer can dispute after delivery; seller can appeal after the confirm window).
 
 Protections:
 
 - Seller never delivers → buyer claims a **100% refund** after the delivery deadline.
 - Buyer can **cancel before delivery** for a full refund.
-- Something wrong → buyer opens a **dispute**; funds freeze. Buyer and seller argue in the deal's **encrypted dispute chat** with evidence attachments (screenshots compressed + encrypted in the browser for buyer/seller/arbiter only; attachment hashes recorded onchain so evidence can't be swapped; each message signed by its wallet). The arbiter reads both sides and rules: seller at fault → buyer refunded **100%**; fake dispute → seller paid minus 1% fee. The arbiter can never take funds, and the seller can refund voluntarily at any time.
+- Something wrong → buyer opens a **dispute** (evidence attachment mandatory); funds freeze. Buyer and seller argue within a **48-hour argument deadline** (silence loses) following an evidence checklist, in the deal's **encrypted dispute chat** with evidence attachments (screenshots compressed + encrypted in the browser for buyer/seller/arbiter only; attachment hashes recorded onchain so evidence can't be swapped; each message signed by its wallet). The arbiter reads both sides and rules with a mandatory written verdict reason recorded onchain: seller at fault → buyer refunded **100%**; fake dispute → seller paid minus 1% fee. The arbiter can never take funds, and the seller can refund voluntarily at any time.
 - **Onchain reputation** for both sides: completed deals, volume, disputes lost as seller, and fake disputes lost as buyer — check any wallet before trading.
 
 ## Security model
@@ -59,7 +59,7 @@ Protections:
 
 ```bash
 npm install
-npm test              # 12 Hardhat tests: happy path, timeout, dispute chat/evidence, refunds, guards
+npm test              # 13 Hardhat tests: happy path, timeout, dispute chat/evidence, refunds, guards
 npm run deploy:testnet
 npm run prove:testnet # end-to-end proof with two fresh wallets + real encryption round-trip
 ```
