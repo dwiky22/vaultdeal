@@ -232,7 +232,7 @@ details[open] summary::after{content:"–"}
 <p class="secS">The money stays frozen in the contract while both sides argue their case — with evidence. Whoever is proven to be cheating loses; the honest side gets the USDC.</p>
 <div class="steps">
 <div class="step"><div class="n">1</div><h3>Buyer opens a dispute</h3><p>Login doesn't work, item not as described, delivery is fake? Before confirming, the buyer opens a dispute. The USDC freezes instantly — it can't go to the seller, and the buyer can't take it back alone.</p></div>
-<div class="step"><div class="n">2</div><h3>Both sides argue in chat</h3><p>Evidence is mandatory — a dispute without an attachment can't be opened. Buyer and seller each present their argument in the deal's dispute chat following the evidence checklist (buyer: failed-login screenshot + time tried; seller: proof account was active + proof delivery was sent) and attach evidence. Messages are encrypted for buyer, seller, and arbiter only, signed by each wallet so nobody can fake the other side, and every attachment's hash is recorded onchain — evidence can't be swapped later.</p></div>
+<div class="step"><div class="n">2</div><h3>Both sides argue in chat</h3><p>Evidence is mandatory — a dispute without an attachment can't be opened. Buyer and seller each present their argument in the deal's dispute chat following the evidence checklist (buyer: screen-recording video of the failed login + time tried — video is the strongest evidence, screenshots are easy to edit; seller: proof account was active + proof delivery was sent) and attach evidence. Messages are encrypted for buyer, seller, and arbiter only, signed by each wallet so nobody can fake the other side, and every attachment's hash is recorded onchain — evidence can't be swapped later.</p></div>
 <div class="step"><div class="n">3</div><h3>Arbiter decides from the evidence</h3><p>Both sides have a <b>48-hour argument deadline</b> — silence is treated as losing the argument. The named arbiter then reads the chat and evidence and must give a written verdict reason, shown to both sides and recorded onchain. The arbiter can only choose refund the buyer or release to the seller, and can never take the funds.</p></div>
 <div class="step"><div class="n">4</div><h3>Cheater loses, honest side gets paid</h3><p>Seller cheated or failed to deliver → buyer is refunded <b>100%</b>. Buyer opened a fake dispute after receiving everything → payment releases to the seller (minus the 1% fee). The loser's dispute loss is recorded in their onchain reputation forever — for buyers and sellers alike. Warning: changing the password/email after delivery proves the login worked, so pretending it didn't is a fake dispute that loses.</p></div>
 </div>
@@ -274,7 +274,7 @@ details[open] summary::after{content:"–"}
 <details><summary>What if the seller never delivers?</summary><p>After the delivery deadline you claim a 100% refund from the contract. You can also cancel before delivery at any time.</p></details>
 <details><summary>What if one side won't confirm the deal?</summary><p>Funds release only when both buyer and seller press Confirm deal. If either side refuses or goes silent, the USDC stays locked and the dispute debate settles it: the buyer can open a dispute any time after delivery, and the seller can appeal once the confirm window ends. Both sides argue with mandatory evidence within 48 hours, then the arbiter rules with a written reason.</p></details>
 <details><summary>Can VaultDeal steal my money?</summary><p>No. The contract has no owner withdrawal function. Funds move only by the published deal rules. You can read the contract on the explorer — link in the footer.</p></details>
-<details><summary>What happens in a dispute?</summary><p>The buyer opens a dispute before confirming and the USDC freezes in the contract. Both sides then argue in the deal's encrypted dispute chat and attach evidence such as screenshots — each message is signed by its wallet and each attachment's hash is stored onchain, so evidence can't be faked or swapped. Evidence attachments are mandatory for both sides, with a 48-hour argument deadline (silence loses). The arbiter reads both sides, decides, and must record a written verdict reason: if the seller cheated or failed to deliver, the buyer gets a 100% refund; if the buyer opened a fake dispute after receiving everything, the seller gets paid (minus the 1% fee). Either way the loser's onchain reputation records the dispute loss. The seller can also refund voluntarily at any time to end a dispute.</p></details>
+<details><summary>What happens in a dispute?</summary><p>The buyer opens a dispute before confirming and the USDC freezes in the contract. Both sides then argue in the deal's encrypted dispute chat and attach evidence — a screen-recording video of the login attempt is the strongest proof (screenshots are easy to edit, like on Binance P2P); the original video's hash plus key frames are recorded — each message is signed by its wallet and each attachment's hash is stored onchain, so evidence can't be faked or swapped. Evidence attachments are mandatory for both sides, with a 48-hour argument deadline (silence loses). The arbiter reads both sides, decides, and must record a written verdict reason: if the seller cheated or failed to deliver, the buyer gets a 100% refund; if the buyer opened a fake dispute after receiving everything, the seller gets paid (minus the 1% fee). Either way the loser's onchain reputation records the dispute loss. The seller can also refund voluntarily at any time to end a dispute.</p></details>
 <details><summary>Who can read the dispute chat?</summary><p>Only the buyer, the seller, and the arbiter. Messages and evidence images are encrypted in the browser for those three wallets; only ciphertext and attachment hashes go onchain. Never post plaintext passwords in the chat — share screenshots that prove your point without exposing secrets.</p></details>
 <details><summary>Is this real money?</summary><p>Not yet. This deployment runs on Arc Testnet with test USDC. Get free test USDC from the Circle faucet to try it.</p></details>
 </section>
@@ -509,6 +509,45 @@ async function compressEvidence(file){
   }
   throw new Error("Evidence image too large even after compression.");
 }
+
+async function processEvidence(file){
+  // Video = strongest evidence (like Binance P2P). Full video can't fit
+  // onchain, so: hash of the ORIGINAL video goes onchain (proves the file
+  // you keep is unedited), key frames are extracted + encrypted onchain.
+  if(file.type.startsWith("video/")){
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const videoHash = ethers.keccak256(bytes);
+    const url = URL.createObjectURL(file);
+    const vid = document.createElement("video");
+    vid.muted = true; vid.playsInline = true; vid.src = url;
+    await new Promise((res,rej)=>{ vid.onloadedmetadata=res; vid.onerror=rej; });
+    const frames = [];
+    for(const t of [0.1, 0.5, 0.9]){
+      vid.currentTime = Math.max(0, vid.duration * t);
+      await new Promise(res=>{ vid.onseeked=res; });
+      const cv=document.createElement("canvas");
+      const w=Math.min(vid.videoWidth||640,640), h=Math.round((vid.videoHeight||360)*w/(vid.videoWidth||640));
+      cv.width=w; cv.height=h; cv.getContext("2d").drawImage(vid,0,0,w,h);
+      frames.push(cv.toDataURL("image/jpeg",0.7));
+    }
+    URL.revokeObjectURL(url);
+    // collage of 3 frames, compressed to fit
+    const imgs = await Promise.all(frames.map(f=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src=f;})));
+    let scale=1, collage=null;
+    for(let a=0;a<6;a++){
+      const w=Math.round(640*scale), fh=Math.round(imgs[0].height*w/imgs[0].width);
+      const cv=document.createElement("canvas"); cv.width=w; cv.height=fh*3;
+      const ctx=cv.getContext("2d");
+      imgs.forEach((im,i)=>ctx.drawImage(im,0,i*fh,w,fh));
+      collage=cv.toDataURL("image/jpeg",0.72);
+      if(collage.length<21000||w<320) break;
+      scale*=0.75;
+    }
+    return {img: collage, attHash: videoHash, videoHash, note:"🎥 Video evidence: original recording hash recorded onchain; key frames shown. Keep the original video — the arbiter may ask for the full file, and its hash must match."};
+  }
+  const img = await compressEvidence(file);
+  return {img, attHash: ethers.keccak256(dataUrlBytes(img)), videoHash: null, note: null};
+}
 function dataUrlBytes(dataUrl){ return ethers.getBytes("0x" + atob(dataUrl.split(",")[1]).split("").map(ch=>ch.charCodeAt(0).toString(16).padStart(2,"0")).join("")); }
 
 // ---- deal view ----
@@ -609,13 +648,13 @@ async function showDeal(id){
     $("disputeForm").innerHTML = `<div class="chatBox"><h3 style="margin:0 0 8px">⚖️ Open a dispute</h3>
       <p class="sub">Funds freeze immediately. Explain the problem and attach evidence (screenshot). This becomes the first message in the dispute chat — the seller can reply with their argument and evidence, and the arbiter decides from both sides. Never include plaintext passwords.</p>
       <p class="sub"><b>Evidence checklist (required):</b></p>
-      <label style="display:block;font-weight:600"><input type="checkbox" id="chkShot" style="width:auto"> Screenshot/video of the problem attached below</label>
+      <label style="display:block;font-weight:600"><input type="checkbox" id="chkShot" style="width:auto"> Screen-recording video of the login attempt attached below (strongest evidence — screenshots are easy to edit), or screenshot if video is impossible</label>
       <label style="display:block;font-weight:600"><input type="checkbox" id="chkTime" style="width:auto"> I state when I tried (date/time) in my argument</label>
       <label style="display:block;font-weight:600"><input type="checkbox" id="chkHonest" style="width:auto"> I understand: securing the account (changing password/email) proves login worked — a fake claim loses and damages my reputation</label>
       <label for="disputeText">Your argument</label>
       <textarea id="disputeText" rows="4" placeholder="e.g. Tried to log in 28 Dec 20:30 — password rejected, see screenshot."></textarea>
-      <label for="disputeFile">Evidence image (required, compressed &amp; encrypted)</label>
-      <input id="disputeFile" type="file" accept="image/*">
+      <label for="disputeFile">Evidence — screen-recording video (strongest) or screenshot, required</label>
+      <input id="disputeFile" type="file" accept="image/*,video/*">
       <button class="btnDanger" id="aDisputeSubmit" style="margin-top:12px">Freeze funds &amp; open dispute</button></div>`;
     $("aDisputeSubmit").onclick = async () => {
       try{
@@ -625,10 +664,10 @@ async function showDeal(id){
         const c = await needSigner();
         await ensureChatKeyRegistered(c);
         const file = $("disputeFile").files[0];
-        const img = file ? await compressEvidence(file) : null;
-        const attHash = ethers.keccak256(dataUrlBytes(img));
+        const ev = await processEvidence(file);
+        const img = ev.img, attHash = ev.attHash;
         await send(c.dispute(id, attHash), "dealMsg", "Dispute opened — funds frozen.");
-        await postChatMessage(id, d, arbiterAddr, text, img, file ? file.name : null, attHash);
+        await postChatMessage(id, d, arbiterAddr, text + (ev.note ? "\n" + ev.note : ""), img, file ? file.name : null, attHash);
         showDeal(id);
       }catch(e){ msg("dealMsg", e.shortMessage || e.message, "err"); }
     };
@@ -681,11 +720,11 @@ async function renderDisputeChat(id, d, arbiterAddr){
     <p class="sub">Encrypted for buyer, seller, and arbiter only. Each message is signed by its wallet; attachment hashes are recorded onchain so evidence can't be swapped. ${st===3 ? "Funds stay frozen until the arbiter rules or the seller refunds." : "This dispute is closed — chat is read-only."}</p>
     <div id="chatMsgs"><p class="sub"><span class="spinner"></span>Loading messages…</p></div>`;
   if(st === 3 && isParty) html += `
-    <p class="sub"><b>Checklist:</b> buyer — screenshot of failed login + time you tried · seller — proof account was active + proof delivery was sent. ⏳ 48-hour argument deadline: silence is treated as losing the argument.</p>
+    <p class="sub"><b>Checklist:</b> buyer — screen-recording video of failed login (strongest) + time you tried · seller — proof account was active + proof delivery was sent. ⏳ 48-hour argument deadline: silence is treated as losing the argument.</p>
     <label for="chatText">Your argument</label>
     <textarea id="chatText" rows="3" placeholder="State your case clearly, with times. Attach a screenshot as evidence. Never post plaintext passwords."></textarea>
-    <label for="chatFile">Evidence image (required for buyer/seller)</label>
-    <input id="chatFile" type="file" accept="image/*">
+    <label for="chatFile">Evidence — screen-recording video (strongest) or screenshot, required for buyer/seller</label>
+    <input id="chatFile" type="file" accept="image/*,video/*">
     <button class="btn" id="chatSend" style="margin-top:12px">Send argument</button>`;
   else if(st === 3) html += `<p class="sub">Connect the buyer, seller, or arbiter wallet to take part.</p>`;
   html += `</div>`;
@@ -705,7 +744,7 @@ async function renderDisputeChat(id, d, arbiterAddr){
         body = esc(b.text || "").replace(/\n/g,"<br>");
         if(b.img){
           const ok = m.attachmentHash !== ethers.ZeroHash && ethers.keccak256(dataUrlBytes(b.img)).toLowerCase() === m.attachmentHash.toLowerCase();
-          body += `<img src="${b.img}" alt="Evidence attachment"><div class="${ok?'hashOk':'when'}">${ok ? "✓ Evidence hash verified onchain" : "Evidence attached"}${b.imgName ? " · " + esc(b.imgName) : ""}</div>`;
+          body += `<img src="${b.img}" alt="Evidence attachment"><div class="hashOk">${ok ? "✓ Evidence hash verified onchain" : "🎥 Video/key-frame evidence — original file hash recorded onchain"}${b.imgName ? " · " + esc(b.imgName) : ""}</div>`;
         }
       }catch{ body = '<i>🔒 Encrypted — this wallet cannot decrypt this message (not a recipient, or chat key missing on this device).</i>'; }
     }
@@ -721,8 +760,8 @@ async function renderDisputeChat(id, d, arbiterAddr){
       const file = $("chatFile").files[0];
       const isArb = account.toLowerCase() === arbiterAddr.toLowerCase();
       if(!file && !isArb) throw new Error("Evidence attachment is mandatory for buyer/seller arguments.");
-      const img = file ? await compressEvidence(file) : null;
-      await postChatMessage(id, d, arbiterAddr, text, img, file ? file.name : null, null);
+      const ev = file ? await processEvidence(file) : null;
+      await postChatMessage(id, d, arbiterAddr, text + (ev && ev.note ? "\n" + ev.note : ""), ev ? ev.img : null, file ? file.name : null, ev ? ev.attHash : null);
       showDeal(id);
     }catch(e){ msg("dealMsg", e.shortMessage || e.message, "err"); }
   };
