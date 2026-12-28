@@ -396,7 +396,7 @@ button .vdIcon,h2 .vdIcon,h3 .vdIcon,summary .vdIcon{margin-right:.42em}
 <canvas id="starCanvas" aria-hidden="true"></canvas>
 <div id="toasts" class="toasts" aria-live="polite" aria-label="Notifications"></div>
 <header><div class="wrap nav">
-<a class="logo" href="./"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<a class="logo" href="./" onclick="showLanding();return false" aria-label="VaultDeal home"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 <defs><linearGradient id="t" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#10264d"/><stop offset="1" stop-color="#050a16"/></linearGradient></defs>
 <rect width="64" height="64" rx="15" fill="url(#t)"/>
 <rect x="1" y="1" width="62" height="62" rx="14" fill="none" stroke="#94b8e6" stroke-opacity=".55"/>
@@ -411,7 +411,7 @@ button .vdIcon,h2 .vdIcon,h3 .vdIcon,summary .vdIcon{margin-right:.42em}
 </svg>VaultDeal</a>
 <span class="badge">ARC TESTNET</span><div class="sp"></div>
 <nav class="navlinks"><a href="#how" onclick="showLanding('how');return false">How it works</a><a href="#disputes" onclick="showLanding('disputes');return false">Disputes</a><a href="#security" onclick="showLanding('security');return false">Security</a><a href="#faq" onclick="showLanding('faq');return false">FAQ</a></nav>
-<button class="btn" onclick="openApp()">Open App</button>
+<button class="btn" id="navToggleBtn" onclick="toggleNav()" aria-label="Open the VaultDeal app">Open App</button>
 <div class="walletWrap">
 <button class="btn2" id="connectBtn" aria-haspopup="true" aria-expanded="false">Connect wallet</button>
 <div class="walletMenu hidden" id="walletMenu" role="menu" aria-label="Wallet">
@@ -456,8 +456,7 @@ button .vdIcon,h2 .vdIcon,h3 .vdIcon,summary .vdIcon{margin-right:.42em}
 
 <div class="wrap">
 <div id="appView" class="hidden">
-<div class="appHead"><h2>VaultDeal App</h2><span class="badge">ARC TESTNET</span><div class="sp" style="flex:1"></div>
-<button class="btn2" onclick="showLanding()">← Back to home</button></div>
+<div class="appHead"><h2>VaultDeal App</h2><span class="badge">ARC TESTNET</span></div>
 <p class="sub"><b>Buyers:</b> browse the Marketplace and click <b>Buy</b> — your USDC locks in escrow, never sent to the seller upfront. <b>Sellers:</b> use the Sell menu to list an account or digital good. Funds stay locked in the contract until both sides confirm.</p>
 <nav class="appTabs" role="tablist" aria-label="VaultDeal menus">
 <button id="tabMarket" role="tab" aria-selected="true" aria-controls="tabPanelMarket" class="active" onclick="showTab('market')"><svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Marketplace — Buy</button>
@@ -1719,10 +1718,23 @@ function buyListing(id){
 }
 
 // ---- landing / app views ----
+// Navbar toggle: "Open App" on the landing page becomes "← Home" inside the
+// app (and back again), so there is exactly one way in/out in the navbar.
+function syncNavToggle(inApp){
+  const b = $("navToggleBtn"); if(!b) return;
+  b.textContent = inApp ? "← Home" : "Open App";
+  b.setAttribute("aria-label", inApp ? "Back to VaultDeal home" : "Open the VaultDeal app");
+  b.dataset.view = inApp ? "app" : "landing";
+}
+function toggleNav(){
+  if($("appView").classList.contains("hidden")) openApp();
+  else showLanding();
+}
 function openApp(tab){
   $("landingHero").classList.add("hidden");
   $("landingView").classList.add("hidden");
   $("appView").classList.remove("hidden");
+  syncNavToggle(true);
   if(location.hash !== "#app") history.replaceState(null,"",location.pathname+location.search+"#app");
   showTab(tab || new URLSearchParams(location.search).get("tab") || "market", {scroll:false, manual:false});
   window.scrollTo({top:0,behavior:"smooth"});
@@ -1731,6 +1743,7 @@ function showLanding(sectionId){
   $("appView").classList.add("hidden");
   $("landingHero").classList.remove("hidden");
   $("landingView").classList.remove("hidden");
+  syncNavToggle(false);
   history.replaceState(null,"",location.pathname);
   if(sectionId) setTimeout(()=>document.getElementById(sectionId)?.scrollIntoView({behavior:"smooth"}),50);
   else window.scrollTo({top:0,behavior:"smooth"});
