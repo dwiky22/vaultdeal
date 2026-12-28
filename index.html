@@ -195,6 +195,13 @@ details[open] summary::after{content:"–"}
 .listing .btn{margin-top:auto;width:100%}
 .dealActions{align-items:flex-start}
 .dealActions>button{min-height:52px}
+/* Seller delivery form: vertical stack, label on top, full-width fields */
+.deliverForm{flex:1 1 100%;width:100%;display:flex;flex-direction:column;gap:10px}
+.deliverForm label{margin:0;font-size:14px;line-height:1.5}
+.deliverForm textarea{width:100%;min-height:160px;resize:vertical;line-height:1.55}
+.deliverForm .btn{width:100%;min-height:54px}
+.dealActions .refundSep{flex:1 1 100%;width:100%;margin-top:14px}
+.nextNote{margin:16px 0 0;line-height:1.6}
 .confirmSummary{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:16px 0 0;padding:13px 16px;border:1px solid #1d3a5f;border-radius:14px;background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(14,165,233,.07));color:#dbeafe;font-size:14px;line-height:1.5}
 .confirmSummary .csItem{font-weight:800;white-space:nowrap}
 .confirmSummary .csItem.yes{color:#86efac}.confirmSummary .csItem.no{color:#fcd34d}
@@ -1774,9 +1781,11 @@ async function showDeal(id){
   if(st === 1 && isSeller && nowSec > deliverDeadline)
     notes += `<p class="sub" style="margin:14px 0 0"><b>Delivery deadline passed.</b> The contract no longer accepts delivery for this deal. Refund the buyer voluntarily below, or the buyer can claim a full refund.</p>`;
   if(st === 1 && isSeller && nowSec <= deliverDeadline) actions += `
-    <label>Delivery details for the buyer (encrypted in your browser — only the buyer can open)</label>
-    <textarea id="credText" rows="4" placeholder="Whatever the buyer needs, e.g.:&#10;Login / license key / download link:&#10;Password or access code:&#10;Recovery code / notes:"></textarea>
-    <button class="btn" id="aDeliver" style="margin-top:12px">Encrypt &amp; deliver</button>`;
+    <div class="deliverForm">
+      <label for="credText">Delivery details for the buyer (encrypted in your browser — only the buyer can open)</label>
+      <textarea id="credText" rows="6" placeholder="Whatever the buyer needs, e.g.:&#10;Login / license key / download link:&#10;Password or access code:&#10;Recovery code / notes:"></textarea>
+      <button class="btn" id="aDeliver">Encrypt &amp; deliver</button>
+    </div>`;
   if(st === 1 && isBuyer && nowSec <= deliverDeadline) actions += `<button class="btnDanger" id="aCancelBefore">Cancel &amp; refund me</button>`;
   if(st === 1 && isBuyer && nowSec > deliverDeadline) actions += `<button class="btn" id="aRefundNoDel">Seller missed deadline — claim full refund</button>
     <button class="btnDanger" id="aCancelBefore">Cancel &amp; refund me</button>`;
@@ -1793,7 +1802,7 @@ async function showDeal(id){
   <p>If either side won't confirm, funds stay locked and the dispute debate below settles it — the arbiter mediates and only directs the locked funds to the honest side; they cannot take the funds.</p>
   <p><svg class="vdIcon" aria-hidden="true"><use href="#i-alert"/></svg> <b>Buyer warning:</b> changing the password/email after delivery is proof the login worked; claiming it didn't after securing the account is a fake dispute and loses.</p>
   </div></details>`;
-  if((st === 1 || st === 2 || st === 3) && isSeller) actions += `<button class="btnDanger" id="aSellerRefund">Refund buyer voluntarily</button>`;
+  if((st === 1 || st === 2 || st === 3) && isSeller) actions += `<button class="btnDanger refundSep" id="aSellerRefund">Refund buyer voluntarily</button>`;
   if(st === 3){
     const arbDeadline = Number(d.disputedAt) + 48*3600 + 7*24*3600;
     const evState = await readCall(c => c.disputeEvidenceState(id)).catch(()=>[false,false]);
@@ -1811,7 +1820,7 @@ async function showDeal(id){
     <textarea id="verdictReason" rows="2" placeholder="e.g. Buyer screenshot proves login failed; seller proof did not match."></textarea></div>
     <button class="btn" id="aResolveRelease"><svg class="vdIcon" aria-hidden="true"><use href="#i-scale"/></svg> Rule: release to seller (−1% fee)</button>
     <button class="btnDanger" id="aResolveRefund"><svg class="vdIcon" aria-hidden="true"><use href="#i-scale"/></svg> Rule: refund buyer 100%</button>`;
-  if(st === 1 && isSeller) notes += `<p class="sub" style="margin:14px 0 0"><b>Next:</b> send the secret delivery details above (encrypted, only the buyer can open). After delivery, <b>Confirm deal</b> buttons appear for both you and the buyer — funds release when both confirm.</p>`;
+  if(st === 1 && isSeller) notes += `<p class="sub nextNote"><b>Next:</b> send the secret delivery details above (encrypted, only the buyer can open). After delivery, <b>Confirm deal</b> buttons appear for both you and the buyer — funds release when both confirm.</p>`;
   if(st === 1 && !account) notes += `<p class="sub" style="margin:14px 0 0"><b>Payment is locked.</b> Seller: connect wallet <span class="mono">${short(d.seller)}</span> and the secret delivery form will appear here. Buyer: connect wallet <span class="mono">${short(d.buyer)}</span> to follow this deal.</p><button class="btn" id="aConnectDeal" style="margin-top:10px">Connect wallet</button>`;
   else if(!account) notes += `<p class="sub" style="margin:14px 0 0">Connect your wallet to act on this deal.</p><button class="btn" id="aConnectDeal" style="margin-top:10px">Connect wallet</button>`;
   if(st === 1 && account && !isSeller && !isBuyer) notes += `<p class="sub" style="margin:14px 0 0">You are connected as <span class="mono">${short(account)}</span>, which is not this deal's seller (<span class="mono">${short(d.seller)}</span>) — switch to the seller wallet in your wallet app and the delivery form will appear here automatically.</p>`;
