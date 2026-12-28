@@ -33,18 +33,32 @@ contract ArcEscrow {
     struct Reputation {
         uint256 successes;      // transaksi selesai cair ke penjual
         uint256 volume;         // total nilai transaksi sukses
-        uint256 disputesLost;   // sengketa diputuskan refund ke pembeli
+        uint256 disputesLost;   // sengketa diputuskan refund ke pembeli (sebagai penjual)
         uint256 refunds;        // refund sukarela / batal sebelum serah
+        uint256 disputesLostAsBuyer; // sengketa palsu: diputuskan cair ke penjual
+    }
+
+    /// Pesan chat sengketa: isi TERENKRIPSI untuk penjual+pembeli+arbiter
+    /// (ciphertext saja onchain), hash lampiran bukti untuk verifikasi.
+    /// Pengirim = msg.sender, jadi argumen tidak bisa dipalsukan atas nama pihak lain.
+    struct DisputeMessage {
+        address sender;
+        uint64 at;
+        bytes cipher;
+        bytes32 attachmentHash; // keccak256 file bukti asli, 0 bila tanpa lampiran
     }
 
     uint256 public constant FEE_BPS = 100; // 1%
     uint256 public constant MAX_CIPHER = 8192;
+    uint256 public constant MAX_MSG_CIPHER = 32768; // chat+bukti terkompresi
     address public immutable feeRecipient;
     address public immutable arbiter;
 
     Deal[] private _deals;
     mapping(address => uint256[]) private _userDeals;
     mapping(address => Reputation) private _reputation;
+    mapping(address => bytes) public encPubOf; // kunci publik enkripsi chat sengketa
+    mapping(uint256 => DisputeMessage[]) private _disputeMessages;
     mapping(address => uint256) public pendingWithdrawals;
 
     uint256 private _lock = 1;
@@ -63,6 +77,8 @@ contract ArcEscrow {
     event DealCancelled(uint256 indexed id);
     event DealDisputed(uint256 indexed id, bytes32 evidenceHash);
     event DisputeResolved(uint256 indexed id, bool releasedToSeller);
+    event DisputeMessagePosted(uint256 indexed id, address indexed sender, bytes32 attachmentHash);
+    event EncPubRegistered(address indexed who);
     event Withdrawn(address indexed who, uint256 amount);
 
     constructor(address _feeRecipient, address _arbiter) {
@@ -200,11 +216,43 @@ contract ArcEscrow {
         require(msg.sender == arbiter, "only arbiter");
         emit DisputeResolved(id, releaseToSeller);
         if (releaseToSeller) {
+            _reputation[d.buyer].disputesLostAsBuyer += 1;
             _complete(id, d);
         } else {
             _reputation[d.seller].disputesLost += 1;
             _refund(id, d, "dispute resolved to buyer");
         }
+    }
+
+    /// Daftarkan kunci publik enkripsi (P-256 raw) untuk chat sengketa.
+    /// Kunci privat tetap di browser pemiliknya; contract hanya menyimpan publik.
+    function registerEncPub(bytes calldata pub) external {
+        require(pub.length >= 33 && pub.length <= 130, "encPub");
+        encPubOf[msg.sender] = pub;
+        emit EncPubRegistered(msg.sender);
+    }
+
+    /// Kirim argumen/bukti di chat sengketa. Hanya penjual, pembeli, atau
+    /// arbiter deal ini, dan hanya selama status Disputed (dana beku).
+    /// Isi pesan terenkripsi untuk ketiga pihak; hash lampiran tercatat
+    /// onchain supaya bukti tidak bisa diganti setelah dikirim.
+    function postDisputeMessage(uint256 id, bytes calldata cipher, bytes32 attachmentHash) external {
+        Deal storage d = _deal(id);
+        require(d.status == Status.Disputed, "not disputed");
+        require(msg.sender == d.seller || msg.sender == d.buyer || msg.sender == arbiter, "not a party");
+        require(cipher.length > 0 && cipher.length <= MAX_MSG_CIPHER, "cipher size");
+        _disputeMessages[id].push(DisputeMessage(msg.sender, uint64(block.timestamp), cipher, attachmentHash));
+        emit DisputeMessagePosted(id, msg.sender, attachmentHash);
+    }
+
+    function disputeMessagesOf(uint256 id) external view returns (DisputeMessage[] memory) {
+        require(id < _deals.length, "no deal");
+        return _disputeMessages[id];
+    }
+
+    function disputeMessageCount(uint256 id) external view returns (uint256) {
+        require(id < _deals.length, "no deal");
+        return _disputeMessages[id].length;
     }
 
     // ---------- internal ----------

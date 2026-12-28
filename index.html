@@ -122,6 +122,14 @@ details[open] summary::after{content:"–"}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+.chatBox{border:1px solid #263252;border-radius:14px;padding:14px;background:#0a0f1e;margin-top:16px}
+.chatMsg{max-width:88%;padding:10px 13px;border-radius:14px;margin:8px 0;background:#131a2c;border:1px solid #263252}
+.chatMsg.me{margin-left:auto;background:#1b2a4a;border-color:#2f4a7d}
+.chatMsg .who{font-size:12px;font-weight:800;color:#93c5fd;margin-bottom:3px}
+.chatMsg .when{font-size:11px;color:#77839f}
+.chatMsg img{max-width:100%;border-radius:10px;margin-top:8px;display:block}
+.hashOk{font-size:11px;color:#34d399;font-weight:700}
 </style>
 </head>
 <body>
@@ -189,6 +197,13 @@ details[open] summary::after{content:"–"}
 <p class="sub">Deals where your connected wallet is buyer or seller.</p>
 <div id="myDeals"><p class="sub">Connect your wallet to see your deals.</p></div>
 </div>
+<div class="card">
+<h2>⚖️ Arbiter panel</h2>
+<p class="sub">Disputed deals waiting for a decision. Open one to read the encrypted argument chat and evidence from both sides, then rule: refund the buyer 100% (seller at fault) or release to the seller minus 1% fee (fake dispute). Only the arbiter wallet named in the contract can rule.</p>
+<button class="btn2" id="arbBtn">Load disputed deals</button>
+<div id="arbList" style="margin-top:14px"></div>
+<div class="msg" id="arbMsg" role="status" aria-live="polite"></div>
+</div>
 </div>
 </div><!-- /appView -->
 
@@ -205,6 +220,18 @@ details[open] summary::after{content:"–"}
 <div class="grid">
 <div class="card"><h2>For buyers</h2><p class="sub">Your money is never sent to the seller upfront. If the seller never delivers, you claim a full refund after the delivery deadline. If what arrives isn't as described, open a dispute before confirming — funds stay locked until it's resolved. You can also cancel for a full refund any time before delivery.</p></div>
 <div class="card"><h2>For sellers</h2><p class="sub">You only deliver after payment is provably locked in escrow. A silent buyer can't hold you hostage: the timer releases your payment automatically. Every completed deal builds your public onchain reputation.</p></div>
+</div>
+</section>
+
+
+<section id="disputes">
+<h2 class="secT">⚖️ If something goes wrong: disputes</h2>
+<p class="secS">The money stays frozen in the contract while both sides argue their case — with evidence. Whoever is proven to be cheating loses; the honest side gets the USDC.</p>
+<div class="steps">
+<div class="step"><div class="n">1</div><h3>Buyer opens a dispute</h3><p>Login doesn't work, item not as described, delivery is fake? Before confirming, the buyer opens a dispute. The USDC freezes instantly — it can't go to the seller, and the buyer can't take it back alone.</p></div>
+<div class="step"><div class="n">2</div><h3>Both sides argue in chat</h3><p>Buyer and seller each present their argument in the deal's dispute chat and attach evidence (screenshots/photos). Messages are encrypted for buyer, seller, and arbiter only, signed by each wallet so nobody can fake the other side, and every attachment's hash is recorded onchain — evidence can't be swapped later.</p></div>
+<div class="step"><div class="n">3</div><h3>Arbiter decides from the evidence</h3><p>The named arbiter reads the chat and evidence from both sides. The arbiter can only choose one of two outcomes — refund the buyer or release to the seller — and can never take the funds.</p></div>
+<div class="step"><div class="n">4</div><h3>Cheater loses, honest side gets paid</h3><p>Seller cheated or failed to deliver → buyer is refunded <b>100%</b>. Buyer opened a fake dispute after receiving everything → payment releases to the seller (minus the 1% fee). The loser's dispute loss is recorded in their onchain reputation forever.</p></div>
 </div>
 </section>
 
@@ -228,7 +255,7 @@ details[open] summary::after{content:"–"}
 <div class="card"><div class="ic">🔒</div><h3>Funds locked in contract</h3><p>USDC sits in the smart contract. There is no admin wallet and no owner function that can withdraw user funds. Money only moves by the deal rules: confirm, timeout, refund, or dispute resolution.</p></div>
 <div class="card"><div class="ic">🔑</div><h3>Delivery details encrypted for the buyer</h3><p>Logins, license keys, file links, and other delivery details are encrypted in the browser (ECDH P-256 + AES-GCM) using a key only the buyer's browser holds. Plaintext secrets never touch the chain or any server.</p></div>
 <div class="card"><div class="ic">⏱️</div><h3>Timers protect both sides</h3><p>Seller doesn't deliver in time → buyer refunds. Buyer doesn't confirm in time → seller gets paid. Nobody can stall forever.</p></div>
-<div class="card"><div class="ic">⚖️</div><h3>Disputes keep funds locked</h3><p>Something wrong? The buyer opens a dispute and funds freeze. The seller can refund voluntarily, or the named arbiter decides: pay seller or refund buyer. The arbiter can never take the funds.</p></div>
+<div class="card"><div class="ic">⚖️</div><h3>Disputes keep funds locked</h3><p>Something wrong? The buyer opens a dispute and funds freeze. Buyer and seller argue in an encrypted dispute chat with evidence attachments (hashes recorded onchain), and the named arbiter decides from the evidence: refund buyer 100% or release to seller. The arbiter can never take the funds, and the loser's reputation records the loss.</p></div>
 <div class="card"><div class="ic">⭐</div><h3>Reputation you can't fake</h3><p>Completed deals, volume, and lost disputes are recorded onchain per seller wallet. Check any seller before you pay.</p></div>
 <div class="card"><div class="ic">💸</div><h3>1% fee, fully transparent</h3><p>One flat percent, taken only on successful deals, visible in the contract code. Refunds are always 100% — no fee on refunds.</p></div>
 </div>
@@ -244,6 +271,8 @@ details[open] summary::after{content:"–"}
 <details><summary>What if the seller never delivers?</summary><p>After the delivery deadline you claim a 100% refund from the contract. You can also cancel before delivery at any time.</p></details>
 <details><summary>What if the buyer receives everything but won't confirm?</summary><p>The confirm timer releases payment to the seller automatically when it expires.</p></details>
 <details><summary>Can VaultDeal steal my money?</summary><p>No. The contract has no owner withdrawal function. Funds move only by the published deal rules. You can read the contract on the explorer — link in the footer.</p></details>
+<details><summary>What happens in a dispute?</summary><p>The buyer opens a dispute before confirming and the USDC freezes in the contract. Both sides then argue in the deal's encrypted dispute chat and attach evidence such as screenshots — each message is signed by its wallet and each attachment's hash is stored onchain, so evidence can't be faked or swapped. The arbiter reads both sides and decides: if the seller cheated or failed to deliver, the buyer gets a 100% refund; if the buyer opened a fake dispute after receiving everything, the seller gets paid (minus the 1% fee). Either way the loser's onchain reputation records the dispute loss. The seller can also refund voluntarily at any time to end a dispute.</p></details>
+<details><summary>Who can read the dispute chat?</summary><p>Only the buyer, the seller, and the arbiter. Messages and evidence images are encrypted in the browser for those three wallets; only ciphertext and attachment hashes go onchain. Never post plaintext passwords in the chat — share screenshots that prove your point without exposing secrets.</p></details>
 <details><summary>Is this real money?</summary><p>Not yet. This deployment runs on Arc Testnet with test USDC. Get free test USDC from the Circle faucet to try it.</p></details>
 </section>
 
@@ -264,7 +293,7 @@ Testnet only — test USDC has no real value. Always verify the deal link and se
 </div></footer>
 
 <script>
-const CONTRACT = "0x8dD660dBCc968CdCd2668Cb1046e75a984a132fA";
+const CONTRACT = "0xff8729888bB0e5bb98988F5bD5D27d6E1a98f933";
 const CHAIN_ID = 5042002, RPC = "https://rpc.testnet.arc.io";
 const EXPLORER = "https://explorer.testnet.arc.io";
 const ABI = [
@@ -274,10 +303,14 @@ const ABI = [
  "function claimAfterTimeout(uint256)","function cancelBeforeDelivery(uint256)",
  "function claimRefundNoDelivery(uint256)","function sellerRefund(uint256)",
  "function dispute(uint256,bytes32)","function resolveDispute(uint256,bool)",
+ "function registerEncPub(bytes)","function encPubOf(address) view returns (bytes)",
+ "function postDisputeMessage(uint256,bytes,bytes32)",
+ "function disputeMessagesOf(uint256) view returns (tuple(address sender,uint64 at,bytes cipher,bytes32 attachmentHash)[])",
+ "function disputeMessageCount(uint256) view returns (uint256)",
  "function dealsCount() view returns (uint256)",
  "function getDeal(uint256) view returns (tuple(address seller,address buyer,uint256 price,uint64 confirmWindow,uint64 deliverWindow,uint64 createdAt,uint64 fundedAt,uint64 deliveredAt,uint8 status,string title,string description,bytes buyerEncPub,bytes cipher,bytes32 disputeEvidenceHash))",
  "function dealsOf(address) view returns (uint256[])",
- "function reputationOf(address) view returns (tuple(uint256 successes,uint256 volume,uint256 disputesLost,uint256 refunds))",
+ "function reputationOf(address) view returns (tuple(uint256 successes,uint256 volume,uint256 disputesLost,uint256 refunds,uint256 disputesLostAsBuyer))",
  "function arbiter() view returns (address)","function pendingWithdrawals(address) view returns (uint256)",
  "function withdraw()",
  "event DealCreated(uint256 indexed id,address indexed seller,uint256 price,string title)"
@@ -387,6 +420,91 @@ async function decryptAsBuyer(dealId, cipherBytes){
   return new TextDecoder().decode(pt);
 }
 
+
+// ---- dispute chat crypto: encrypt for buyer+seller+arbiter ----
+// Format v1: [0x01][count][count x (addr20 | ephPub65 | iv12 | wrappedKey48)][iv12][ciphertext]
+// Plaintext bundle JSON: {text, img(dataURL|null), imgName}
+async function chatKeypair(){
+  const storeKey = "vaultdeal-chatkey-" + account.toLowerCase();
+  const saved = localStorage.getItem(storeKey);
+  if(saved){
+    const jwk = JSON.parse(saved);
+    const priv = await subtle.importKey("jwk", jwk.priv, {name:"ECDH",namedCurve:"P-256"}, true, ["deriveKey"]);
+    return {priv, pubRaw: ethers.getBytes(jwk.pub), backup: saved};
+  }
+  const kp = await subtle.generateKey({name:"ECDH",namedCurve:"P-256"}, true, ["deriveKey"]);
+  const pubRaw = new Uint8Array(await subtle.exportKey("raw", kp.publicKey));
+  const backup = JSON.stringify({priv: await subtle.exportKey("jwk", kp.privateKey), pub: ethers.hexlify(pubRaw)});
+  localStorage.setItem(storeKey, backup);
+  return {priv: kp.privateKey, pubRaw, backup};
+}
+async function ensureChatKeyRegistered(c){
+  const {pubRaw, backup} = await chatKeypair();
+  const onchain = await read.encPubOf(account);
+  if(onchain.toLowerCase() !== ethers.hexlify(pubRaw).toLowerCase()){
+    await send(c.registerEncPub(pubRaw), "dealMsg",
+      "Chat encryption key registered.\n⚠️ Back up this chat key (needed to read dispute chats on another device):\n" + backup);
+  }
+  return pubRaw;
+}
+async function encryptForParties(recipients, plaintext){
+  // recipients: [{addr, pubRaw}]
+  const rawKey = crypto.getRandomValues(new Uint8Array(32));
+  const aes = await subtle.importKey("raw", rawKey, {name:"AES-GCM"}, false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await subtle.encrypt({name:"AES-GCM",iv}, aes, new TextEncoder().encode(plaintext)));
+  const parts = [new Uint8Array([1, recipients.length])];
+  for(const r of recipients){
+    const pub = await subtle.importKey("raw", r.pubRaw, {name:"ECDH",namedCurve:"P-256"}, false, []);
+    const eph = await subtle.generateKey({name:"ECDH",namedCurve:"P-256"}, true, ["deriveKey"]);
+    const wrapKey = await subtle.deriveKey({name:"ECDH",public:pub}, eph.privateKey, {name:"AES-GCM",length:256}, false, ["encrypt"]);
+    const wiv = crypto.getRandomValues(new Uint8Array(12));
+    const wrapped = new Uint8Array(await subtle.encrypt({name:"AES-GCM",iv:wiv}, wrapKey, rawKey));
+    const ephPub = new Uint8Array(await subtle.exportKey("raw", eph.publicKey));
+    const head = new Uint8Array(20+65+12+48);
+    head.set(ethers.getBytes(r.addr),0); head.set(ephPub,20); head.set(wiv,85); head.set(wrapped,97);
+    parts.push(head);
+  }
+  parts.push(iv, ct);
+  const total = parts.reduce((a,b)=>a+b.length,0);
+  const out = new Uint8Array(total); let off=0;
+  for(const part of parts){ out.set(part,off); off+=part.length; }
+  return out;
+}
+async function decryptChat(cipherBytes){
+  const {priv} = await chatKeypair();
+  if(cipherBytes[0] !== 1) throw new Error("bad version");
+  const count = cipherBytes[1];
+  let wrap = null;
+  for(let i=0;i<count;i++){
+    const base = 2 + i*145;
+    const addr = ethers.hexlify(cipherBytes.slice(base, base+20));
+    if(addr.toLowerCase() === account.toLowerCase()) wrap = cipherBytes.slice(base, base+145);
+  }
+  if(!wrap) throw new Error("not a recipient");
+  const ephPub = await subtle.importKey("raw", wrap.slice(20,85), {name:"ECDH",namedCurve:"P-256"}, false, []);
+  const wrapKey = await subtle.deriveKey({name:"ECDH",public:ephPub}, priv, {name:"AES-GCM",length:256}, false, ["decrypt"]);
+  const rawKey = await subtle.decrypt({name:"AES-GCM",iv:wrap.slice(85,97)}, wrapKey, wrap.slice(97,145));
+  const aes = await subtle.importKey("raw", rawKey, {name:"AES-GCM"}, false, ["decrypt"]);
+  const ivOff = 2 + count*145;
+  const pt = await subtle.decrypt({name:"AES-GCM",iv:cipherBytes.slice(ivOff,ivOff+12)}, aes, cipherBytes.slice(ivOff+12));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function compressEvidence(file){
+  // resize/compress screenshot so encrypted bundle fits the onchain cap
+  const bmp = await createImageBitmap(file);
+  let w = Math.min(bmp.width, 1000), h = Math.round(bmp.height * w / bmp.width);
+  for(let attempt=0; attempt<6; attempt++){
+    const cv = document.createElement("canvas"); cv.width=w; cv.height=h;
+    cv.getContext("2d").drawImage(bmp,0,0,w,h);
+    const dataUrl = cv.toDataURL("image/jpeg", 0.72);
+    if(dataUrl.length < 21000 || w < 320) return dataUrl;
+    w = Math.round(w*0.75); h = Math.round(h*0.75);
+  }
+  throw new Error("Evidence image too large even after compression.");
+}
+function dataUrlBytes(dataUrl){ return ethers.getBytes("0x" + atob(dataUrl.split(",")[1]).split("").map(ch=>ch.charCodeAt(0).toString(16).padStart(2,"0")).join("")); }
+
 // ---- deal view ----
 function timeLeft(ts){ const s = ts - Math.floor(Date.now()/1000);
   if(s <= 0) return "expired"; if(s < 3600) return Math.ceil(s/60)+" min left";
@@ -402,6 +520,8 @@ async function showDeal(id){
   const isSeller = account && account.toLowerCase() === d.seller.toLowerCase();
   const isBuyer = account && d.buyer !== ethers.ZeroAddress && account.toLowerCase() === d.buyer.toLowerCase();
   const rep = await read.reputationOf(d.seller).catch(()=>null);
+  const arbiterAddr = await read.arbiter().catch(()=>ethers.ZeroAddress);
+  const isArbiter = account && account.toLowerCase() === arbiterAddr.toLowerCase();
   const stepIdx = [0,1,2,2,3,3,0][st];
   const steps = ["Created","Payment locked","Delivered","Done"];
   let actions = "";
@@ -418,7 +538,9 @@ async function showDeal(id){
     <button class="btnDanger" id="aDispute">Open dispute</button>`;
   if(st === 2) actions += `<button class="btn2" id="aTimeout">Confirm window passed — release to seller</button>`;
   if((st === 1 || st === 2 || st === 3) && isSeller) actions += `<button class="btnDanger" id="aSellerRefund">Refund buyer voluntarily</button>`;
-  if(st === 3) actions += `<p class="sub">⚖️ Disputed. Funds stay locked until the seller refunds or the arbiter decides.</p>`;
+  if(st === 3) actions += `<p class="sub">⚖️ <b>Disputed — funds frozen.</b> Buyer and seller: present your argument and evidence in the dispute chat below. The arbiter reads both sides and rules: seller at fault → buyer refunded 100%; fake dispute → seller paid minus 1% fee. The loser's reputation records the loss.</p>`;
+  if(st === 3 && isArbiter) actions += `<button class="btn" id="aResolveRelease">⚖️ Rule: release to seller (−1% fee)</button>
+    <button class="btnDanger" id="aResolveRefund">⚖️ Rule: refund buyer 100%</button>`;
   if(!account) actions += `<p class="sub">Connect your wallet to act on this deal.</p>`;
 
   box.innerHTML = `<div class="card" style="margin:26px 0">
@@ -435,6 +557,8 @@ async function showDeal(id){
     ${st===1?`<div class="kv"><span>Seller delivery deadline</span><b>${timeLeft(Number(d.fundedAt)+Number(d.deliverWindow))}</b></div>`:""}
     ${st===2?`<div class="kv"><span>Auto-release to seller</span><b>${timeLeft(Number(d.deliveredAt)+Number(d.confirmWindow))}</b></div>`:""}
     <div class="row" style="margin-top:18px">${actions}</div>
+    <div id="disputeForm"></div>
+    <div id="disputeChat"></div>
     <div class="msg" id="dealMsg"></div>
     <p class="sub" style="margin-top:14px">Share link: <span class="mono">${location.origin}${location.pathname}?deal=${id}</span>
     <button class="btn2" style="padding:6px 12px;font-size:13px" onclick="navigator.clipboard.writeText('${location.origin}${location.pathname}?deal=${id}');this.textContent='Copied ✓'">Copy</button></p>
@@ -467,13 +591,136 @@ async function showDeal(id){
   on("aRefundNoDel", async () => { await send((await needSigner()).claimRefundNoDelivery(id), "dealMsg", "Refunded in full."); showDeal(id); });
   on("aSellerRefund", async () => { await send((await needSigner()).sellerRefund(id), "dealMsg", "Buyer refunded in full."); showDeal(id); });
   on("aDispute", async () => {
-    const note = prompt("Briefly describe the problem (a hash of this note goes onchain as evidence):");
-    if(note === null) return;
-    const hash = ethers.keccak256(ethers.toUtf8Bytes(note));
-    await send((await needSigner()).dispute(id, hash), "dealMsg", "Dispute opened — funds frozen.");
+    $("disputeForm").innerHTML = `<div class="chatBox"><h3 style="margin:0 0 8px">⚖️ Open a dispute</h3>
+      <p class="sub">Funds freeze immediately. Explain the problem and attach evidence (screenshot). This becomes the first message in the dispute chat — the seller can reply with their argument and evidence, and the arbiter decides from both sides. Never include plaintext passwords.</p>
+      <label for="disputeText">Your argument</label>
+      <textarea id="disputeText" rows="4" placeholder="e.g. Login does not work — password rejected, see screenshot."></textarea>
+      <label for="disputeFile">Evidence image (optional, compressed &amp; encrypted)</label>
+      <input id="disputeFile" type="file" accept="image/*">
+      <button class="btnDanger" id="aDisputeSubmit" style="margin-top:12px">Freeze funds &amp; open dispute</button></div>`;
+    $("aDisputeSubmit").onclick = async () => {
+      try{
+        const text = $("disputeText").value.trim(); if(!text) throw new Error("Explain the problem first.");
+        const c = await needSigner();
+        await ensureChatKeyRegistered(c);
+        const file = $("disputeFile").files[0];
+        const img = file ? await compressEvidence(file) : null;
+        const attHash = img ? ethers.keccak256(dataUrlBytes(img)) : ethers.keccak256(ethers.toUtf8Bytes(text));
+        await send(c.dispute(id, attHash), "dealMsg", "Dispute opened — funds frozen.");
+        await postChatMessage(id, d, arbiterAddr, text, img, file ? file.name : null, attHash);
+        showDeal(id);
+      }catch(e){ msg("dealMsg", e.shortMessage || e.message, "err"); }
+    };
+  });
+  on("aResolveRelease", async () => {
+    if(!confirm("Rule in favor of the SELLER? Buyer opened a fake dispute: seller is paid minus 1% fee, buyer's reputation records the loss.")) return;
+    await send((await needSigner()).resolveDispute(id, true), "dealMsg", "Ruled for seller — payment released.");
     showDeal(id);
   });
+  on("aResolveRefund", async () => {
+    if(!confirm("Rule in favor of the BUYER? Seller at fault: buyer refunded 100%, seller's reputation records the loss.")) return;
+    await send((await needSigner()).resolveDispute(id, false), "dealMsg", "Ruled for buyer — refunded 100%.");
+    showDeal(id);
+  });
+  renderDisputeChat(id, d, arbiterAddr).catch(()=>{});
 }
+
+
+async function chatRecipients(d, arbiterAddr){
+  const c = await needSigner();
+  await ensureChatKeyRegistered(c);
+  const parties = [["Buyer", d.buyer], ["Seller", d.seller], ["Arbiter", arbiterAddr]];
+  const recipients = [], missing = [];
+  for(const [role, addr] of parties){
+    if(!addr || addr === ethers.ZeroAddress) continue;
+    const pub = await read.encPubOf(addr);
+    if(pub && pub !== "0x") recipients.push({addr, pubRaw: ethers.getBytes(pub)});
+    else missing.push(role);
+  }
+  return {recipients, missing};
+}
+async function postChatMessage(id, d, arbiterAddr, text, img, imgName, attHash){
+  const {recipients, missing} = await chatRecipients(d, arbiterAddr);
+  if(missing.length && !confirm(missing.join(" & ") + " has not registered a chat encryption key yet, so they won't be able to read this message. Send anyway?")) throw new Error("Cancelled — waiting for the other side to register their chat key (they do it by opening this deal and posting, or connecting here).");
+  const bundle = JSON.stringify({text, img: img || null, imgName: imgName || null});
+  const cipher = await encryptForParties(recipients, bundle);
+  if(cipher.length > 32768) throw new Error("Message + evidence too large. Use a smaller screenshot.");
+  const hash = attHash || (img ? ethers.keccak256(dataUrlBytes(img)) : ethers.ZeroHash);
+  await send((await needSigner()).postDisputeMessage(id, cipher, hash), "dealMsg", "Argument posted to the dispute chat.");
+}
+async function renderDisputeChat(id, d, arbiterAddr){
+  const box = $("disputeChat"); if(!box) return;
+  const count = Number(await read.disputeMessageCount(id).catch(()=>0n));
+  const st = Number(d.status);
+  if(st !== 3 && count === 0) return;
+  const isParty = account && [d.seller, d.buyer, arbiterAddr].some(a => a && a.toLowerCase() === account.toLowerCase());
+  let html = `<div class="chatBox"><h3 style="margin:0 0 4px">⚖️ Dispute chat — argument &amp; evidence</h3>
+    <p class="sub">Encrypted for buyer, seller, and arbiter only. Each message is signed by its wallet; attachment hashes are recorded onchain so evidence can't be swapped. ${st===3 ? "Funds stay frozen until the arbiter rules or the seller refunds." : "This dispute is closed — chat is read-only."}</p>
+    <div id="chatMsgs"><p class="sub"><span class="spinner"></span>Loading messages…</p></div>`;
+  if(st === 3 && isParty) html += `
+    <label for="chatText">Your argument</label>
+    <textarea id="chatText" rows="3" placeholder="State your case clearly. Attach a screenshot as evidence. Never post plaintext passwords."></textarea>
+    <label for="chatFile">Evidence image (optional)</label>
+    <input id="chatFile" type="file" accept="image/*">
+    <button class="btn" id="chatSend" style="margin-top:12px">Send argument</button>`;
+  else if(st === 3) html += `<p class="sub">Connect the buyer, seller, or arbiter wallet to take part.</p>`;
+  html += `</div>`;
+  box.innerHTML = html;
+  const msgs = count ? await read.disputeMessagesOf(id) : [];
+  let out = msgs.length ? "" : '<p class="sub">No arguments yet. Both sides should present their case and evidence here.</p>';
+  for(const m of msgs){
+    const role = m.sender.toLowerCase() === d.seller.toLowerCase() ? "Seller" :
+      m.sender.toLowerCase() === d.buyer.toLowerCase() ? "Buyer" :
+      m.sender.toLowerCase() === arbiterAddr.toLowerCase() ? "Arbiter" : short(m.sender);
+    const when = new Date(Number(m[1]) * 1000).toLocaleString();
+    let body;
+    if(!account) body = '<i>Connect a party wallet to decrypt.</i>';
+    else {
+      try{
+        const b = await decryptChat(ethers.getBytes(m.cipher));
+        body = esc(b.text || "").replace(/\n/g,"<br>");
+        if(b.img){
+          const ok = m.attachmentHash !== ethers.ZeroHash && ethers.keccak256(dataUrlBytes(b.img)).toLowerCase() === m.attachmentHash.toLowerCase();
+          body += `<img src="${b.img}" alt="Evidence attachment"><div class="${ok?'hashOk':'when'}">${ok ? "✓ Evidence hash verified onchain" : "Evidence attached"}${b.imgName ? " · " + esc(b.imgName) : ""}</div>`;
+        }
+      }catch{ body = '<i>🔒 Encrypted — this wallet cannot decrypt this message (not a recipient, or chat key missing on this device).</i>'; }
+    }
+    out += `<div class="chatMsg ${account && m.sender.toLowerCase()===account.toLowerCase() ? "me" : ""}">
+      <div class="who">${role} · <span class="mono">${short(m.sender)}</span></div>${body}
+      <div class="when">${when}</div></div>`;
+  }
+  const cm = $("chatMsgs"); if(cm) cm.innerHTML = out;
+  const sendBtn = $("chatSend");
+  if(sendBtn) sendBtn.onclick = async () => {
+    try{
+      const text = $("chatText").value.trim(); if(!text) throw new Error("Write your argument first.");
+      const file = $("chatFile").files[0];
+      const img = file ? await compressEvidence(file) : null;
+      await postChatMessage(id, d, arbiterAddr, text, img, file ? file.name : null, null);
+      showDeal(id);
+    }catch(e){ msg("dealMsg", e.shortMessage || e.message, "err"); }
+  };
+}
+
+$("arbBtn").onclick = async () => {
+  try{
+    $("arbList").innerHTML = '<p class="sub"><span class="spinner"></span>Scanning deals…</p>';
+    const total = Number(await read.dealsCount());
+    const arbiterAddr = await read.arbiter();
+    let html = "", found = 0;
+    for(let i = total - 1; i >= 0 && i >= total - 200; i--){
+      const d = await read.getDeal(i);
+      if(Number(d.status) !== 3) continue;
+      found++;
+      const n = await read.disputeMessageCount(i).catch(()=>0n);
+      html += `<a class="dealItem" href="?deal=${i}#app"><div><b>${esc(d.title)}</b><small>#${i} · ${fmt(d.price)} USDC frozen · ${n} chat messages · seller ${short(d.seller)} vs buyer ${short(d.buyer)}</small></div><span class="pill st3">Disputed</span></a>`;
+    }
+    $("arbList").innerHTML = found ? html : '<p class="sub">No disputed deals right now. 🎉</p>';
+    msg("arbMsg", account && account.toLowerCase() === arbiterAddr.toLowerCase()
+      ? "You are connected as the arbiter. Open a disputed deal to read evidence and rule."
+      : "Arbiter wallet: " + arbiterAddr + " — connect it to rule on disputes.", "info");
+  }catch(e){ msg("arbMsg", e.shortMessage || e.message, "err"); }
+};
 
 async function loadMyDeals(){
   if(!account) return;
@@ -496,7 +743,7 @@ $("repBtn").onclick = async () => {
   try{
     const a = $("repAddr").value.trim(); if(!ethers.isAddress(a)) throw new Error("Enter a valid wallet address.");
     const r = await read.reputationOf(a);
-    msg("repMsg", `⭐ ${r.successes} completed deals · ${fmt(r.volume)} USDC volume · ${r.disputesLost} disputes lost · ${r.refunds} refunds`, "ok");
+    msg("repMsg", `⭐ ${r.successes} completed deals · ${fmt(r.volume)} USDC volume · ${r.disputesLost} disputes lost as seller · ${r.disputesLostAsBuyer} fake disputes lost as buyer · ${r.refunds} refunds`, "ok");
   }catch(e){ msg("repMsg", e.message, "err"); }
 };
 

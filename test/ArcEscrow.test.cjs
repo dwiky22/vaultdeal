@@ -142,4 +142,43 @@ describe("ArcEscrow", function () {
     assert.deepEqual((await c.dealsOf(seller.address)).map(String), ["0"]);
     assert.deepEqual((await c.dealsOf(buyer.address)).map(String), ["0"]);
   });
+
+  it("dispute chat: parties+arbiter post encrypted argument/evidence, outsiders cannot", async function () {
+    const id = await createAndFund();
+    await c.connect(seller).deliver(id, CIPHER);
+    const msg = "0x" + "cd".repeat(120);
+    const attHash = ethers.keccak256(ethers.toUtf8Bytes("screenshot-bytes"));
+    await expectRevert(c.connect(buyer).postDisputeMessage(id, msg, attHash), "not disputed yet");
+    await c.connect(buyer).dispute(id, attHash);
+    await c.connect(seller).registerEncPub(PUB);
+    assert.equal(await c.encPubOf(seller.address), PUB);
+    await c.connect(buyer).postDisputeMessage(id, msg, attHash);
+    await c.connect(seller).postDisputeMessage(id, msg, ethers.ZeroHash);
+    await c.connect(arbiter).postDisputeMessage(id, msg, ethers.ZeroHash);
+    await expectRevert(c.connect(stranger).postDisputeMessage(id, msg, ethers.ZeroHash), "outsider");
+    await expectRevert(c.connect(buyer).postDisputeMessage(id, "0x" + "00".repeat(32769), ethers.ZeroHash), "oversize");
+    const msgs = await c.disputeMessagesOf(id);
+    assert.equal(msgs.length, 3);
+    assert.equal(msgs[0].sender, buyer.address);
+    assert.equal(msgs[0].attachmentHash, attHash);
+    assert.equal(msgs[1].sender, seller.address);
+    assert.equal(msgs[2].sender, arbiter.address);
+    assert.ok(BigInt(msgs[0][1]) > 0n); // [1]=at timestamp
+    // fake dispute: arbiter releases to seller, buyer loss recorded
+    await c.connect(arbiter).resolveDispute(id, true);
+    const rb = await c.reputationOf(buyer.address);
+    assert.equal(rb.disputesLostAsBuyer, 1n);
+    await expectRevert(c.connect(buyer).postDisputeMessage(id, msg, ethers.ZeroHash), "chat closed after resolve");
+  });
+
+  it("dispute chat evidence cannot be swapped: hash stored immutably per message", async function () {
+    const id = await createAndFund();
+    await c.connect(seller).deliver(id, CIPHER);
+    await c.connect(buyer).dispute(id, ethers.ZeroHash);
+    const h1 = ethers.keccak256(ethers.toUtf8Bytes("evidence-v1"));
+    await c.connect(buyer).postDisputeMessage(id, "0x1234", h1);
+    const msgs = await c.disputeMessagesOf(id);
+    assert.equal(msgs[0].attachmentHash, h1);
+    assert.equal(await c.disputeMessageCount(id), 1n);
+  });
 });

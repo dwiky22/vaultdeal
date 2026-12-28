@@ -1,0 +1,11 @@
+{
+  "contract": "0xff8729888bB0e5bb98988F5bD5D27d6E1a98f933",
+  "dealA": {
+    "id": "0",
+    "resolveTx": "0xca212d9c01561cdc2c81b8231f6fac563a70b17bae9328ef05d2660c9ed1e221"
+  },
+  "dealB": {
+    "id": "1",
+    "resolveTx": "0x67bc4ae2a2c25ff2cf614ecf79f73fb007cdf37182189fd3275c6cd18e2faf0c"
+  }
+}

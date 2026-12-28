@@ -3,8 +3,8 @@
 **Onchain escrow for buying & selling accounts and digital goods delivered online — game and other accounts, in-game items, digital files, licenses and keys, domains, and digital services. No shipping, no COD — built on Arc.**
 
 Live app (Arc Testnet): see deployment link in repo description.
-Contract (Arc Testnet): `0x8dD660dBCc968CdCd2668Cb1046e75a984a132fA`
-Explorer: https://explorer.testnet.arc.io/address/0x8dD660dBCc968CdCd2668Cb1046e75a984a132fA
+Contract (Arc Testnet): `0xff8729888bB0e5bb98988F5bD5D27d6E1a98f933`
+Explorer: https://explorer.testnet.arc.io/address/0xff8729888bB0e5bb98988F5bD5D27d6E1a98f933
 
 > ⚠️ Currently on **Arc Testnet** — test USDC has no real value. Mainnet launches only after further review and explicit budget approval.
 
@@ -36,8 +36,8 @@ Protections:
 
 - Seller never delivers → buyer claims a **100% refund** after the delivery deadline.
 - Buyer can **cancel before delivery** for a full refund.
-- Something wrong → buyer opens a **dispute**; funds freeze until the seller refunds voluntarily or the named arbiter decides (pay seller *or* refund buyer — the arbiter can never take funds).
-- **Onchain seller reputation**: completed deals, volume, lost disputes — check any seller before paying.
+- Something wrong → buyer opens a **dispute**; funds freeze. Buyer and seller argue in the deal's **encrypted dispute chat** with evidence attachments (screenshots compressed + encrypted in the browser for buyer/seller/arbiter only; attachment hashes recorded onchain so evidence can't be swapped; each message signed by its wallet). The arbiter reads both sides and rules: seller at fault → buyer refunded **100%**; fake dispute → seller paid minus 1% fee. The arbiter can never take funds, and the seller can refund voluntarily at any time.
+- **Onchain reputation** for both sides: completed deals, volume, disputes lost as seller, and fake disputes lost as buyer — check any wallet before trading.
 
 ## Security model
 
@@ -46,18 +46,20 @@ Protections:
 - Push payments with pull fallback (`pendingWithdrawals` + `withdraw()`) so a rejecting receiver can never trap funds.
 - Fee is a fixed 1% constant in code, charged only on success. Refunds are always 100%.
 - Delivery details: ECDH P-256 key agreement + AES-256-GCM, entirely client-side. The buyer's private key never leaves their browser (back it up when funding).
+- Dispute chat: each party registers an encryption public key onchain (`registerEncPub`); messages + evidence images are encrypted in the browser for buyer+seller+arbiter (multi-recipient ECDH P-256 + AES-256-GCM) and only ciphertext + attachment hash go onchain. Only the three parties can post (contract-enforced, disputed deals only) and only they can decrypt. Evidence images are compressed client-side to fit the onchain message cap.
 
 ### Honest limits
 
 - Escrow is for digital delivery only (no shipping/COD) and can't verify quality; it also can't stop a dishonest account seller from attempting recovery after the sale. Buyers check delivery before confirming (for accounts: change password/email/recovery immediately); seller reputation is the long-term deterrent.
 - Dispute resolution requires a human arbiter (address fixed in the contract at deploy). That's a trust point, limited to choosing buyer vs seller on disputed deals only.
-- If the buyer loses their browser decryption key, delivered details can't be opened — the UI shows a backup at funding time.
+- If the buyer loses their browser decryption key, delivered details can't be opened — the UI shows a backup at funding time. Same for the dispute chat key: losing it means that device can't read dispute chats.
+- A party who never registered a chat encryption key can't be sent readable dispute messages; the UI warns before posting. Never post plaintext passwords as evidence.
 
 ## Develop
 
 ```bash
 npm install
-npm test              # 10 Hardhat tests: happy path, timeout, disputes, refunds, guards
+npm test              # 12 Hardhat tests: happy path, timeout, dispute chat/evidence, refunds, guards
 npm run deploy:testnet
 npm run prove:testnet # end-to-end proof with two fresh wallets + real encryption round-trip
 ```
