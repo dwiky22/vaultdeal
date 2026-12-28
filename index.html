@@ -605,6 +605,16 @@ html[data-theme="light"] .wsChip.wait{color:#92400e;border-color:#f0d9a8}
 html[data-theme="light"] .wsUrgent a{background:rgba(255,255,255,.88);color:#0b1b33;border-color:rgba(5,150,105,.4)}
 html[data-theme="light"] .wsUrgent a b{color:#065f46}
 @media(max-width:640px){.walletStatus{padding:16px}.wsActions{width:100%}.wsActions .btn,.wsActions .btn2{flex:1 1 44%}.wsUrgent a{flex-direction:column;align-items:flex-start}}
+
+/* Audit polish: tx-in-progress + mobile actions */
+button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
+@media(max-width:640px){
+ .appTabs button{flex:1 1 44%;padding:14px 10px;font-size:14px}
+ .dealActions>*{flex:1 1 100%}
+ .dealActions>button{width:100%}
+ .chatMsg{max-width:100%}
+ .feedItem{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
@@ -808,7 +818,7 @@ html[data-theme="light"] .wsUrgent a b{color:#065f46}
 <div class="liveStat"><b id="lsDeals">—</b><span>Deals created</span></div>
 <div class="liveStat"><b id="lsOpen">—</b><span>Open listings</span></div>
 <div class="liveStat"><b id="lsDone">—</b><span>Completed</span></div>
-<div class="liveStat"><b id="lsVolume">—</b><span>USDC volume</span></div>
+<div class="liveStat"><b id="lsVolume">—</b><span>Completed USDC volume</span></div>
 </div>
 <div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">Deal &amp; volume chart</h3><p class="sub" style="margin:0">Latest deals by price (USDC), newest on the right.</p><canvas id="dealChart" aria-label="Chart of latest deal prices"></canvas></div>
 </div>
@@ -962,6 +972,30 @@ async function readCall(fn, timeoutMs = 9000){
   }
   throw lastErr || new Error("All Arc RPC endpoints unreachable");
 }
+// Fetch every deal (bounded concurrency, RPC pool) so Marketplace/Live/
+// arbiter stats never silently truncate older open listings or disputes.
+async function fetchAllDeals(){
+  const total = Number(await readCall(c => c.dealsCount()));
+  const out = new Array(total).fill(null);
+  let cursor = 0;
+  async function worker(){
+    while(cursor < total){
+      const id = cursor++;
+      try{ out[id] = {id, d: await readCall(c => c.getDeal(id))}; }catch(e){ out[id] = null; }
+    }
+  }
+  await Promise.all(Array.from({length: Math.min(6, total || 1)}, worker));
+  return {total, deals: out.filter(Boolean)};
+}
+function parseDealId(v){
+  if(v === null || v === undefined || !/^\d+$/.test(String(v).trim())) return null;
+  try{ return BigInt(String(v).trim()); }catch{ return null; }
+}
+function clearPrivatePanels(){
+  const md = $("myDeals"), tx = $("txHistory");
+  if(md) md.innerHTML = '<p class="sub">Connect your wallet to see your deals.</p>';
+  if(tx) tx.innerHTML = '<p class="sub">Connect your wallet to see your transaction history.</p>';
+}
 function toast(text, kind = "info"){
   const box = document.getElementById("toasts"); if(!box) return;
   const el = document.createElement("div");
@@ -1021,6 +1055,32 @@ function friendlyError(e){
   if(/confirmWindow|deliverWindow/i.test(raw)) return "Time window out of range (10 minutes to 30 days). Pick another window and try again.";
   if(/network|chain|disconnected|timeout|fetch|HTTP request failed/i.test(raw))
     return "Your wallet's saved Arc Testnet RPC is not responding (an old/wrong RPC URL is saved in the wallet, and wallets do not always replace it automatically). Fix it once: open your wallet → Settings → Networks → Arc Testnet → set RPC URL to " + RPC + " (Chain ID 5042002) → Save. Then press Create again. You can also click your wallet address (top right) → Fix Arc network.";
+  const revertMap = [
+    [/only seller/i, "Only the seller wallet of this deal can do that. Switch to the seller wallet in your wallet app — the page updates automatically."],
+    [/only buyer/i, "Only the buyer wallet of this deal can do that. Switch to the buyer wallet in your wallet app — the page updates automatically."],
+    [/only arbiter/i, "Only the arbiter wallet named in the contract can rule on disputes."],
+    [/seller cannot buy/i, "The seller cannot buy their own listing. Use a different wallet as buyer."],
+    [/exact price/i, "The amount must match the deal price exactly. Refresh the deal and try again."],
+    [/not open/i, "This deal is no longer open — someone may have funded or cancelled it. Refresh to see the current status."],
+    [/not funded/i, "This deal is not in Funded state anymore. Refresh to see the current status."],
+    [/not delivered/i, "This deal has not been delivered yet (or is already settled). Refresh to see the current status."],
+    [/not disputed/i, "This deal is not in dispute anymore. Refresh to see the current status."],
+    [/not refundable/i, "This deal can no longer be refunded — it is already settled."],
+    [/deliver deadline passed/i, "The delivery deadline has passed, so delivery is no longer accepted. The buyer can claim a full refund; seller can also refund voluntarily."],
+    [/too early/i, "Too early — the seller delivery deadline has not passed yet. The countdown on the deal shows when a no-delivery refund opens."],
+    [/confirm window not over/i, "The buyer confirm window is still running. Seller appeal opens after it ends (see the countdown on the deal)."],
+    [/buyer already confirmed/i, "The buyer already confirmed, so a seller appeal is no longer possible — press Confirm deal (seller) to release the funds."],
+    [/evidence required|evidence attachment required/i, "Evidence is mandatory. Attach a screen-recording video (strongest) or screenshot first."],
+    [/argument deadline passed/i, "The 48-hour argument deadline has passed. The arbiter now decides from the evidence already presented."],
+    [/arbiter window not over/i, "The arbiter still has time to decide. The timeout fallback opens 7 days after the 48-hour argument deadline."],
+    [/verdict reason/i, "Write a verdict reason (1–500 characters) — it is shown to both sides and recorded onchain."],
+    [/cipher size/i, "That message/delivery is too large for onchain storage. Shorten the text or use a smaller screenshot."],
+    [/no deal/i, "No deal with that ID exists on this contract. Check the deal number/link."],
+    [/nothing/i, "There is no pending withdrawal for this wallet."],
+    [/price 0/i, "Enter a price above 0 USDC."],
+    [/encPub/i, "Encryption key problem — reconnect your wallet and try again."],
+  ];
+  for(const [re, text] of revertMap) if(re.test(raw)) return text;
   if(/could not coalesce|missing revert data/i.test(raw))
     return "Your wallet/RPC rejected the transaction without giving a reason. Make sure your wallet is on Arc Testnet, has test USDC for gas, and try again — a smaller proof screenshot also helps.";
   return raw;
@@ -1095,8 +1155,9 @@ async function connect(){
   updateWalletUI(); checkNetwork(); refreshWalletStatus();
   refreshBalance();
   loadMyDeals(); loadTxHistory();
-  const id = new URLSearchParams(location.search).get("deal");
-  if(id !== null) showDeal(BigInt(id));
+  renderMarketCards();
+  const id = parseDealId(new URLSearchParams(location.search).get("deal"));
+  if(id !== null) showDeal(id);
   return signer;
 }
 $("connectBtn").onclick = async () => {
@@ -1140,9 +1201,9 @@ async function disconnect(){
   try{ localStorage.removeItem("vaultdeal-wallet-connected"); }catch{}
   try{ await window.ethereum?.request({method:"wallet_revokePermissions", params:[{eth_accounts:{}}]}); }catch{}
   signer = null; account = null;
-  updateWalletUI(); checkNetwork(); refreshWalletStatus();
-  const id = new URLSearchParams(location.search).get("deal");
-  if(id !== null) showDeal(BigInt(id));
+  updateWalletUI(); checkNetwork(); refreshWalletStatus(); clearPrivatePanels(); renderMarketCards();
+  const id = parseDealId(new URLSearchParams(location.search).get("deal"));
+  if(id !== null) showDeal(id);
 }
 $("disconnectBtn").onclick = () => disconnect();
 // Silent reconnect: opening a deal link reloads the page, and some wallets
@@ -1183,16 +1244,16 @@ if(window.ethereum?.on) window.ethereum.on("accountsChanged", async accs => {
     await new Promise(r => setTimeout(r, 900));
     const again = await window.ethereum.request({method:"eth_accounts"}).catch(() => []);
     if(again && again.length){ accs = again; }
-    else { signer = null; account = null; updateWalletUI(); checkNetwork(); refreshWalletStatus(); return; }
+    else { signer = null; account = null; updateWalletUI(); checkNetwork(); refreshWalletStatus(); clearPrivatePanels(); renderMarketCards(); return; }
   }
   if(!account || accs[0].toLowerCase() !== account.toLowerCase()){
     try{
       signer = await new ethers.BrowserProvider(window.ethereum).getSigner(accs[0]);
       account = await signer.getAddress();
       try{ localStorage.setItem("vaultdeal-wallet-connected","1"); }catch{}
-      updateWalletUI(); checkNetwork(); refreshBalance(); refreshWalletStatus(); loadMyDeals(); loadTxHistory();
-      const id = new URLSearchParams(location.search).get("deal");
-      if(id !== null) showDeal(BigInt(id));
+      updateWalletUI(); checkNetwork(); refreshBalance(); refreshWalletStatus(); clearPrivatePanels(); renderMarketCards(); loadMyDeals(); loadTxHistory();
+      const id = parseDealId(new URLSearchParams(location.search).get("deal"));
+      if(id !== null) showDeal(id);
     }catch{}
   }
 });
@@ -1245,9 +1306,10 @@ async function refreshWalletStatus(){
     <div class="wsSub">Checking onchain whether <span class="mono">${short(account)}</span> is a seller, buyer, or arbiter.</div></div></div>`;
   try{
     const me = account.toLowerCase();
-    const [ids, arbiterAddr] = await Promise.all([
+    const [ids, arbiterAddr, pendingWei] = await Promise.all([
       readCall(c => c.dealsOf(account)).then(x => x.map(Number)),
-      readCall(c => c.arbiter()).catch(() => ethers.ZeroAddress)]);
+      readCall(c => c.arbiter()).catch(() => ethers.ZeroAddress),
+      readCall(c => c.pendingWithdrawals(account)).catch(() => 0n)]);
     const isArbiter = arbiterAddr && arbiterAddr !== ethers.ZeroAddress && arbiterAddr.toLowerCase() === me;
     const deals = await Promise.all(ids.map(async id =>
       ({id, d: await readCall(c => c.getDeal(id)).catch(() => null)})));
@@ -1290,6 +1352,7 @@ async function refreshWalletStatus(){
     if(openListings) chips.push([`${openListings} open listing${openListings>1?"s":""} waiting for a buyer`, "wait"]);
     if(waitingOther) chips.push([`${waitingOther} deal${waitingOther>1?"s":""} waiting on the other side`, "wait"]);
     if(arbiterDisputes.length) chips.push([`${arbiterDisputes.length} dispute${arbiterDisputes.length>1?"s":""} to rule`, "hot"]);
+    if(pendingWei > 0n) chips.push([`${fmt(pendingWei)} USDC pending withdrawal`, "hot"]);
     let title, sub, actions;
     if(isArbiter && arbiterDisputes.length){
       box.className = "walletStatus arbiter action";
@@ -1316,6 +1379,7 @@ async function refreshWalletStatus(){
           : "All your deals are settled. Sell again or browse the Marketplace for the next one.";
       actions = `<button class="btn" onclick="showTab('mine')">My deals &amp; history</button><button class="btn2" onclick="showTab('sell')">Sell another item</button>`;
     }
+    if(pendingWei > 0n) actions = `<button class="btn" onclick="withdrawPending()">Withdraw ${fmt(pendingWei)} USDC</button>` + actions;
     const urgentHtml = urgent.length
       ? '<div class="wsUrgent">' + urgent.slice(0,4).map(u =>
           `<a href="?deal=${u.id}#app"><span>${esc(u.label)}</span><b>Open deal #${u.id} →</b></a>`).join("") +
@@ -1339,6 +1403,12 @@ setInterval(() => { if(!document.hidden) refreshWalletStatus(); }, 30000);
 
 refreshWalletStatus();
 restoreWallet();
+async function withdrawPending(){
+  try{
+    await send((await needSigner()).withdraw(), "dealMsg", "Pending withdrawal sent to your wallet.");
+    refreshWalletStatus(); refreshBalance();
+  }catch(e){ toast(friendlyError(e), "err"); }
+}
 async function needSigner(){
   if(!signer) await connect();
   if(!signer) throw new Error("Connect your wallet first.");
@@ -1349,14 +1419,27 @@ async function needSigner(){
   updateWalletUI();
   return new ethers.Contract(CONTRACT, ABI, signer);
 }
+let txBusy = false;
 async function send(txPromise, msgId, okText){
-  msg(msgId, "Confirm in your wallet…");
-  const tx = await txPromise;
-  msg(msgId, "Transaction sent, waiting for confirmation…\n" + EXPLORER + "/tx/" + tx.hash);
-  await tx.wait();
-  msg(msgId, okText + "\n" + EXPLORER + "/tx/" + tx.hash, "ok");
-  refreshStats(); refreshBalance(); refreshWalletStatus();
-  return tx;
+  if(txBusy) throw new Error("A transaction is already in progress — wait for it to finish before sending another.");
+  txBusy = true;
+  try{
+    msg(msgId, "Confirm in your wallet…");
+    const tx = await txPromise;
+    msg(msgId, "Transaction sent, waiting for confirmation…\n" + EXPLORER + "/tx/" + tx.hash);
+    await tx.wait();
+    msg(msgId, okText + "\n" + EXPLORER + "/tx/" + tx.hash, "ok");
+    refreshStats(); refreshBalance(); refreshWalletStatus();
+    return tx;
+  }finally{ txBusy = false; }
+}
+// Guard: the wallet selected at signing time must be the role wallet,
+// otherwise the contract reverts with a cryptic reason.
+async function needRoleSigner(expected, role){
+  const c = await needSigner();
+  if(expected && account.toLowerCase() !== expected.toLowerCase())
+    throw new Error(`You are connected as ${short(account)}, but this action needs the ${role} wallet ${short(expected)}. Switch accounts in your wallet app — the page updates automatically.`);
+  return c;
 }
 
 // ---- create ----
@@ -1370,10 +1453,12 @@ $("createBtn").onclick = async () => {
   try{
     btn.disabled = true;
     const title = $("fTitle").value.trim(); if(!title) throw new Error("Enter a title.");
-    if(title.length > 120) throw new Error("Title is longer than 120 characters. Shorten it and try again.");
+    if(new TextEncoder().encode(title).length > 120) throw new Error("Title is too long (max 120 bytes onchain — emoji/accents count extra). Shorten it and try again.");
     const desc = $("fDesc").value.trim();
-    if(desc.length > 600) throw new Error("Description is longer than 600 characters. Shorten it and try again.");
-    const price = ethers.parseEther($("fPrice").value || "0"); if(price <= 0n) throw new Error("Enter a price above 0.");
+    if(new TextEncoder().encode(desc).length > 600) throw new Error("Description is too long (max 600 bytes onchain). Shorten it and try again.");
+    const priceRaw = ($("fPrice").value || "").trim();
+    if(!/^\d+(\.\d{1,18})?$/.test(priceRaw)) throw new Error("Enter a valid price in USDC, e.g. 25 or 2.5.");
+    const price = ethers.parseEther(priceRaw); if(price <= 0n) throw new Error("Enter a price above 0.");
     const proofFile = $("fProof").files[0];
     if(!proofFile) throw new Error("Attach proof the account/item is active (screenshot) — evidence is mandatory.");
     // Small proof budget: bytes live in contract storage (~715 gas/byte).
@@ -1387,7 +1472,7 @@ $("createBtn").onclick = async () => {
     let gasLimit = 350000n + BigInt(proofBytes.length) * 850n;
     let feeParams = {};
     try{
-      const estGas = await read.createDeal.estimateGas(...args, {from: account});
+      const estGas = await readCall(c => c.createDeal.estimateGas(...args, {from: account}));
       gasLimit = estGas * 125n / 100n;
     }catch(e){
       // A real revert reason (bad title/proof/window) should stop us; a
@@ -1395,10 +1480,10 @@ $("createBtn").onclick = async () => {
       if(!isNetworkError(e) && /title|description|seller proof|confirmWindow|deliverWindow|price/i.test(e?.reason || e?.shortMessage || e?.message || "")) throw e;
     }
     try{
-      const fee = await read.runner.getFeeData();
+      const fee = await readContracts[rpcIdx].runner.getFeeData();
       if(fee.maxFeePerGas) feeParams = {maxFeePerGas: fee.maxFeePerGas, maxPriorityFeePerGas: fee.maxPriorityFeePerGas ?? 0n};
     }catch{}
-    const beforeIds = new Set((await read.dealsOf(account).catch(()=>[])).map(x=>x.toString()));
+    const beforeIds = new Set((await readCall(c => c.dealsOf(account)).catch(()=>[])).map(x=>x.toString()));
     const attempt = () => send(c.createDeal(...args, {gasLimit, ...feeParams}), "createMsg", "Deal created!");
     let tx;
     try{ tx = await attempt(); }
@@ -1439,10 +1524,10 @@ $("createBtn").onclick = async () => {
 async function findNewDeal(addr, beforeIds, title, price){
   for(let i=0;i<6;i++){
     try{
-      const ids = await read.dealsOf(addr);
+      const ids = await readCall(c => c.dealsOf(addr));
       for(const id of ids){
         if(beforeIds.has(id.toString())) continue;
-        const d = await read.getDeal(id);
+        const d = await readCall(c => c.getDeal(id));
         if(d.title === title && d.price === price) return id;
       }
     }catch{}
@@ -1478,6 +1563,14 @@ async function encryptForBuyer(buyerPubBytes, plaintext){
   return out;
 }
 async function decryptAsBuyer(dealId, cipherBytes){
+  const savedKey = localStorage.getItem("vaultdeal-key-" + dealId + "-" + account.toLowerCase());
+  if(!savedKey){
+    const backup = prompt("Your decryption key for this deal is not on this device/browser, so the delivery cannot be opened here. Paste the key backup you saved when you locked payment (it starts with {\"priv\":) — or cancel:");
+    if(!backup) throw new Error("Decryption key missing on this device. Open this deal in the browser where you locked payment, or paste your saved key backup when asked.");
+    try{ const j = JSON.parse(backup); if(!j.priv || !j.pub) throw new Error("bad backup");
+      localStorage.setItem("vaultdeal-key-" + dealId + "-" + account.toLowerCase(), backup);
+    }catch{ throw new Error("That key backup could not be read. Paste the exact backup text saved when you funded the deal."); }
+  }
   const {priv} = await buyerKeypair(dealId);
   const ephPub = await subtle.importKey("raw", cipherBytes.slice(0,65), {name:"ECDH",namedCurve:"P-256"}, false, []);
   const key = await subtle.deriveKey({name:"ECDH",public:ephPub}, priv, {name:"AES-GCM",length:256}, false, ["decrypt"]);
@@ -1504,8 +1597,18 @@ async function chatKeypair(){
   return {priv: kp.privateKey, pubRaw, backup};
 }
 async function ensureChatKeyRegistered(c){
+  const hadLocal = !!localStorage.getItem("vaultdeal-chatkey-" + account.toLowerCase());
   const {pubRaw, backup} = await chatKeypair();
-  const onchain = await read.encPubOf(account);
+  const onchain = await readCall(x => x.encPubOf(account));
+  if(!hadLocal && onchain && onchain !== "0x" && onchain.toLowerCase() !== ethers.hexlify(pubRaw).toLowerCase()){
+    const imported = prompt("This wallet already has a dispute-chat key registered from another device/browser. Paste its backup to read old messages — or cancel to register this device's new key instead (old messages stay unreadable here):");
+    if(imported){
+      try{ const j = JSON.parse(imported); if(!j.priv || !j.pub) throw new Error("bad backup");
+        localStorage.setItem("vaultdeal-chatkey-" + account.toLowerCase(), imported);
+        return ethers.getBytes(j.pub);
+      }catch{ throw new Error("That chat-key backup could not be read. Paste the exact backup text."); }
+    }
+  }
   if(onchain.toLowerCase() !== ethers.hexlify(pubRaw).toLowerCase()){
     await send(c.registerEncPub(pubRaw), "dealMsg",
       "Chat encryption key registered.\nWarning: back up this chat key (needed to read dispute chats on another device):\n" + backup);
@@ -1561,7 +1664,9 @@ async function compressEvidence(file, maxChars = 21000){
   // onchain) uses a much smaller budget than encrypted dispute evidence:
   // a ~15 KB proof needs >11M gas and wallets/RPCs reject that send with an
   // opaque error. NEVER return an oversize image — keep shrinking instead.
-  const bmp = await createImageBitmap(file);
+  let bmp;
+  try{ bmp = await createImageBitmap(file); }
+  catch{ throw new Error("That image format could not be read here. Use a PNG or JPG screenshot."); }
   let w = Math.min(bmp.width, maxChars <= 9000 ? 720 : 1000);
   for(let attempt=0; attempt<14; attempt++){
     const h = Math.max(1, Math.round(bmp.height * w / bmp.width));
@@ -1582,16 +1687,18 @@ async function processEvidence(file){
   // onchain, so: hash of the ORIGINAL video goes onchain (proves the file
   // you keep is unedited), key frames are extracted + encrypted onchain.
   if(file.type.startsWith("video/")){
+    if(file.size > 250*1024*1024) throw new Error("That video is too large to hash here (max 250 MB). Trim the screen recording to the login attempt and try again.");
     const bytes = new Uint8Array(await file.arrayBuffer());
     const videoHash = ethers.keccak256(bytes);
     const url = URL.createObjectURL(file);
     const vid = document.createElement("video");
     vid.muted = true; vid.playsInline = true; vid.src = url;
-    await new Promise((res,rej)=>{ vid.onloadedmetadata=res; vid.onerror=rej; });
+    await Promise.race([new Promise((res,rej)=>{ vid.onloadedmetadata=res; vid.onerror=()=>rej(new Error("That video could not be read. Use an MP4/WebM screen recording.")); }),
+      new Promise((_,rej)=>setTimeout(()=>rej(new Error("Reading that video timed out. Use a shorter MP4/WebM screen recording.")), 20000))]);
     const frames = [];
     for(const t of [0.1, 0.5, 0.9]){
       vid.currentTime = Math.max(0, vid.duration * t);
-      await new Promise(res=>{ vid.onseeked=res; });
+      await Promise.race([new Promise(res=>{ vid.onseeked=res; }), new Promise(res=>setTimeout(res, 6000))]);
       const cv=document.createElement("canvas");
       const w=Math.min(vid.videoWidth||640,640), h=Math.round((vid.videoHeight||360)*w/(vid.videoWidth||640));
       cv.width=w; cv.height=h; cv.getContext("2d").drawImage(vid,0,0,w,h);
@@ -1622,15 +1729,18 @@ function timeLeft(ts){ const s = ts - Math.floor(Date.now()/1000);
   if(s <= 0) return "expired"; if(s < 3600) return Math.ceil(s/60)+" min left";
   if(s < 86400) return (s/3600).toFixed(1)+" h left"; return (s/86400).toFixed(1)+" days left"; }
 
+let showDealToken = 0;
 async function showDeal(id){
+  const token = ++showDealToken;
   // Role (seller/buyer) decides which actions render — wait for the silent
   // wallet restore so a Funded deal opened via link shows the seller's
   // delivery form instead of a viewer page.
   if(!account) await restoreWallet();
+  if(token !== showDealToken) return;
   const box = $("dealView");
   box.innerHTML = '<div class="card" style="margin:26px 0" role="status"><p class="sub" style="margin:0"><span class="spinner"></span>Loading deal #'+id+' from Arc Testnet…</p></div>';
   let d;
-  try{ d = await readCall(c => c.getDeal(id)); }
+  try{ d = await readCall(c => c.getDeal(id)); if(token !== showDealToken) return; }
   catch(e){ box.innerHTML = '<div class="card" style="margin:26px 0"><h2>Deal not found</h2><p class="sub">No deal with ID '+id+' on this contract.</p></div>'; return; }
   const st = Number(d.status);
   const isSeller = account && account.toLowerCase() === d.seller.toLowerCase();
@@ -1658,17 +1768,25 @@ async function showDeal(id){
   let notes = "";
   if(st === 0 && !isSeller) actions += `<button class="btn" id="aFund">Lock ${fmt(d.price)} USDC in escrow</button>`;
   if(st === 0 && isSeller) actions += `<button class="btnDanger" id="aCancelOpen">Cancel listing</button>`;
-  if(st === 1 && isSeller) actions += `
+  const nowSec = Math.floor(Date.now()/1000);
+  const deliverDeadline = Number(d.fundedAt) + Number(d.deliverWindow);
+  const confirmDeadline = Number(d.deliveredAt) + Number(d.confirmWindow);
+  if(st === 1 && isSeller && nowSec > deliverDeadline)
+    notes += `<p class="sub" style="margin:14px 0 0"><b>Delivery deadline passed.</b> The contract no longer accepts delivery for this deal. Refund the buyer voluntarily below, or the buyer can claim a full refund.</p>`;
+  if(st === 1 && isSeller && nowSec <= deliverDeadline) actions += `
     <label>Delivery details for the buyer (encrypted in your browser — only the buyer can open)</label>
     <textarea id="credText" rows="4" placeholder="Whatever the buyer needs, e.g.:&#10;Login / license key / download link:&#10;Password or access code:&#10;Recovery code / notes:"></textarea>
     <button class="btn" id="aDeliver" style="margin-top:12px">Encrypt &amp; deliver</button>`;
-  if(st === 1 && isBuyer) actions += `<button class="btnDanger" id="aCancelBefore">Cancel &amp; refund me</button>
-    <button class="btn2" id="aRefundNoDel">Seller missed deadline — claim refund</button>`;
+  if(st === 1 && isBuyer && nowSec <= deliverDeadline) actions += `<button class="btnDanger" id="aCancelBefore">Cancel &amp; refund me</button>`;
+  if(st === 1 && isBuyer && nowSec > deliverDeadline) actions += `<button class="btn" id="aRefundNoDel">Seller missed deadline — claim full refund</button>
+    <button class="btnDanger" id="aCancelBefore">Cancel &amp; refund me</button>`;
   if((st === 2 || st === 3 || st === 4) && isBuyer) actions += `<button class="btn" id="aReveal"><svg class="vdIcon" aria-hidden="true"><use href="#i-key"/></svg> Reveal delivery details</button><div id="credsOut" style="margin-top:12px"></div>`;
   if(st === 2 && isBuyer && !d.buyerConfirmed) actions += `<button class="btn" id="aConfirm">✓ Confirm deal (buyer)</button>
     <button class="btnDanger" id="aDispute">Open dispute</button>`;
   if(st === 2 && isSeller && !d.sellerConfirmed) actions += `<button class="btn" id="aSellerConfirm">✓ Confirm deal (seller)</button>`;
-  if(st === 2 && isSeller) actions += `<button class="btnDanger" id="aDispute">Appeal / open dispute</button>`;
+  if(st === 2 && isSeller && !d.buyerConfirmed && nowSec > confirmDeadline) actions += `<button class="btnDanger" id="aDispute">Appeal / open dispute (buyer silent past confirm window)</button>`;
+  if(st === 2 && isSeller && !d.buyerConfirmed && nowSec <= confirmDeadline)
+    notes += `<p class="sub" style="margin:14px 0 0">If the buyer stays silent past the confirm window (<span class="countdown" data-countdown="${confirmDeadline}">${timeLeft(confirmDeadline)}</span>), an <b>Appeal / open dispute</b> button appears here automatically on refresh.</p>`;
   if(st === 2) notes += `<div class="confirmSummary" role="status"><span><svg class="vdIcon" aria-hidden="true"><use href="#i-lock"/></svg> <b>Two-confirmation:</b> funds release only when <b>both</b> sides confirm.</span><span class="csItem ${d.buyerConfirmed ? "yes" : "no"}"><svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Buyer: ${d.buyerConfirmed ? "✓ confirmed" : "✗ not yet"}</span><span class="csItem ${d.sellerConfirmed ? "yes" : "no"}"><svg class="vdIcon" aria-hidden="true"><use href="#i-tag"/></svg> Seller: ${d.sellerConfirmed ? "✓ confirmed" : "✗ not yet"}</span></div>
   <details class="accordion"><summary><svg class="vdIcon" aria-hidden="true"><use href="#i-lock"/></svg> Two-confirmation rule — how funds release</summary><div class="accBody">
   <p>Funds release only when <b>both</b> buyer and seller press <b>Confirm deal</b>. Until both have confirmed, the USDC stays locked in the contract and nobody can move it alone.</p>
@@ -1678,7 +1796,7 @@ async function showDeal(id){
   if((st === 1 || st === 2 || st === 3) && isSeller) actions += `<button class="btnDanger" id="aSellerRefund">Refund buyer voluntarily</button>`;
   if(st === 3){
     const arbDeadline = Number(d.disputedAt) + 48*3600 + 7*24*3600;
-    const evState = await read.disputeEvidenceState(id).catch(()=>[false,false]);
+    const evState = await readCall(c => c.disputeEvidenceState(id)).catch(()=>[false,false]);
     const fallbackOutcome = evState[0] && !evState[1] ? "seller presented no evidence → buyer refunded 100%"
       : evState[1] && !evState[0] ? "buyer presented no evidence → seller paid minus 1% fee"
       : "both sides presented evidence → seller paid minus 1% fee (burden of proof is on the buyer who opened the dispute)";
@@ -1733,20 +1851,25 @@ async function showDeal(id){
   </div>`;
   box.scrollIntoView({behavior:"smooth"});
 
-  const on = (eid, fn) => { const e = $(eid); if(e) e.onclick = () => fn().catch(err => msg("dealMsg", friendlyError(err), "err")); };
+  const on = (eid, fn) => { const e = $(eid); if(e) e.onclick = async () => {
+    if(e.disabled) return; e.disabled = true;
+    try{ await fn(); }catch(err){ msg("dealMsg", friendlyError(err), "err"); }
+    finally{ e.disabled = false; } }; };
   on("aConnectDeal", async () => { await connect(); showDeal(id); });
   on("aFund", async () => {
+    if(account && account.toLowerCase() === d.seller.toLowerCase()) throw new Error("The seller cannot buy their own listing. Switch to a buyer wallet.");
+    if(!confirm(`Lock ${fmt(d.price)} USDC in escrow for “${d.title}”? It stays locked in the contract — never sent to the seller upfront — until both sides confirm.`)) return;
     const c = await needSigner();
     const {pubRaw, backup} = await buyerKeypair(id);
     await send(c.fundDeal(id, pubRaw, {value: d.price}), "dealMsg",
       "Payment locked in escrow. The seller can now deliver.\nWarning: back up your decryption key (needed to open the delivery details):\n" + backup);
     showDeal(id); loadMyDeals();
   });
-  on("aCancelOpen", async () => { await send((await needSigner()).cancelOpen(id), "dealMsg", "Listing cancelled."); showDeal(id); });
+  on("aCancelOpen", async () => { await send((await needRoleSigner(d.seller,"seller")).cancelOpen(id), "dealMsg", "Listing cancelled."); showDeal(id); });
   on("aDeliver", async () => {
     const text = $("credText").value.trim(); if(!text) throw new Error("Enter the delivery details first.");
     const cipher = await encryptForBuyer(ethers.getBytes(d.buyerEncPub), text);
-    await send((await needSigner()).deliver(id, cipher), "dealMsg", "Delivered. Only the buyer can decrypt it.");
+    await send((await needRoleSigner(d.seller,"seller")).deliver(id, cipher), "dealMsg", "Delivered. Only the buyer can decrypt it.");
     showDeal(id);
   });
   on("aReveal", async () => {
@@ -1754,11 +1877,11 @@ async function showDeal(id){
     $("credsOut").innerHTML = '<div class="creds">' + esc(plain).replace(/\n/g,"<br>") +
       '</div><p class="sub" style="margin-top:10px">Check everything now before confirming. For accounts, change the password, email, and recovery options right away.</p>';
   });
-  on("aConfirm", async () => { await send((await needSigner()).confirm(id), "dealMsg", "Buyer confirmed. Funds release when the seller also confirms."); showDeal(id); });
-  on("aSellerConfirm", async () => { await send((await needSigner()).sellerConfirm(id), "dealMsg", "Seller confirmed. Funds release when the buyer also confirms."); showDeal(id); });
-  on("aCancelBefore", async () => { await send((await needSigner()).cancelBeforeDelivery(id), "dealMsg", "Cancelled — refunded in full."); showDeal(id); });
-  on("aRefundNoDel", async () => { await send((await needSigner()).claimRefundNoDelivery(id), "dealMsg", "Refunded in full."); showDeal(id); });
-  on("aSellerRefund", async () => { await send((await needSigner()).sellerRefund(id), "dealMsg", "Buyer refunded in full."); showDeal(id); });
+  on("aConfirm", async () => { await send((await needRoleSigner(d.buyer,"buyer")).confirm(id), "dealMsg", "Buyer confirmed. Funds release when the seller also confirms."); showDeal(id); });
+  on("aSellerConfirm", async () => { await send((await needRoleSigner(d.seller,"seller")).sellerConfirm(id), "dealMsg", "Seller confirmed. Funds release when the buyer also confirms."); showDeal(id); });
+  on("aCancelBefore", async () => { await send((await needRoleSigner(d.buyer,"buyer")).cancelBeforeDelivery(id), "dealMsg", "Cancelled — refunded in full."); showDeal(id); });
+  on("aRefundNoDel", async () => { await send((await needRoleSigner(d.buyer,"buyer")).claimRefundNoDelivery(id), "dealMsg", "Refunded in full."); showDeal(id); });
+  on("aSellerRefund", async () => { if(!confirm("Refund the buyer 100% voluntarily? This ends the deal and cannot be undone.")) return; await send((await needRoleSigner(d.seller,"seller")).sellerRefund(id), "dealMsg", "Buyer refunded in full."); showDeal(id); });
   on("aDispute", async () => {
     $("disputeForm").innerHTML = `<div class="chatBox"><h3 style="margin:0 0 8px"><svg class="vdIcon" aria-hidden="true"><use href="#i-scale"/></svg> Open a dispute</h3>
       <p class="sub" style="margin-bottom:4px">Funds freeze immediately. Explain the problem and attach evidence below.</p>
@@ -1777,27 +1900,31 @@ async function showDeal(id){
         const text = $("disputeText").value.trim(); if(!text) throw new Error("Explain the problem first.");
         if(!$("chkShot").checked || !$("chkTime").checked || !$("chkHonest").checked) throw new Error("Complete the evidence checklist first.");
         if(!$("disputeFile").files[0]) throw new Error("Evidence attachment is mandatory — attach a screenshot.");
-        const c = await needSigner();
-        await ensureChatKeyRegistered(c);
+        const c = await needRoleSigner(isSeller ? d.seller : d.buyer, isSeller ? "seller" : "buyer");
         const file = $("disputeFile").files[0];
         const ev = await processEvidence(file);
         const img = ev.img, attHash = ev.attHash;
+        // Resolve chat recipients (and the missing-key warning) BEFORE the
+        // dispute tx freezes funds, so cancelling never strands a dispute
+        // without its first argument.
+        const prepared = await chatRecipients(d, arbiterAddr);
+        if(prepared.missing.length && !confirm(prepared.missing.join(" & ") + " has not registered a chat encryption key yet, so they won't be able to read your argument. Open the dispute anyway?")) throw new Error("Cancelled before opening the dispute — nothing was sent.");
         await send(c.dispute(id, attHash), "dealMsg", "Dispute opened — funds frozen.");
-        await postChatMessage(id, d, arbiterAddr, text + (ev.note ? "\n" + ev.note : ""), img, file ? file.name : null, attHash);
+        await postChatMessage(id, d, arbiterAddr, text + (ev.note ? "\n" + ev.note : ""), img, file ? file.name : null, attHash, prepared);
         showDeal(id);
       }catch(e){ msg("dealMsg", friendlyError(e), "err"); }
     };
   });
   on("aResolveRelease", async () => {
     if(!confirm("Rule in favor of the SELLER? Buyer opened a fake dispute: seller is paid minus 1% fee, buyer's reputation records the loss.")) return;
-    const reason = $("verdictReason").value.trim(); if(!reason) throw new Error("Write the verdict reason first.");
-    await send((await needSigner()).resolveDispute(id, true, reason), "dealMsg", "Ruled for seller — payment released.");
+    const reason = $("verdictReason").value.trim(); if(!reason) throw new Error("Write the verdict reason first."); if(new TextEncoder().encode(reason).length > 500) throw new Error("Verdict reason is too long (max 500 bytes onchain). Shorten it.");
+    await send((await needRoleSigner(arbiterAddr,"arbiter")).resolveDispute(id, true, reason), "dealMsg", "Ruled for seller — payment released.");
     showDeal(id);
   });
   on("aResolveRefund", async () => {
     if(!confirm("Rule in favor of the BUYER? Seller at fault: buyer refunded 100%, seller's reputation records the loss.")) return;
-    const reason = $("verdictReason").value.trim(); if(!reason) throw new Error("Write the verdict reason first.");
-    await send((await needSigner()).resolveDispute(id, false, reason), "dealMsg", "Ruled for buyer — refunded 100%.");
+    const reason = $("verdictReason").value.trim(); if(!reason) throw new Error("Write the verdict reason first."); if(new TextEncoder().encode(reason).length > 500) throw new Error("Verdict reason is too long (max 500 bytes onchain). Shorten it.");
+    await send((await needRoleSigner(arbiterAddr,"arbiter")).resolveDispute(id, false, reason), "dealMsg", "Ruled for buyer — refunded 100%.");
     showDeal(id);
   });
   on("aArbiterTimeout", async () => {
@@ -1816,14 +1943,14 @@ async function chatRecipients(d, arbiterAddr){
   const recipients = [], missing = [];
   for(const [role, addr] of parties){
     if(!addr || addr === ethers.ZeroAddress) continue;
-    const pub = await read.encPubOf(addr);
+    const pub = await readCall(c => c.encPubOf(addr));
     if(pub && pub !== "0x") recipients.push({addr, pubRaw: ethers.getBytes(pub)});
     else missing.push(role);
   }
   return {recipients, missing};
 }
-async function postChatMessage(id, d, arbiterAddr, text, img, imgName, attHash){
-  const {recipients, missing} = await chatRecipients(d, arbiterAddr);
+async function postChatMessage(id, d, arbiterAddr, text, img, imgName, attHash, prepared){
+  const {recipients, missing} = prepared || await chatRecipients(d, arbiterAddr);
   if(missing.length && !confirm(missing.join(" & ") + " has not registered a chat encryption key yet, so they won't be able to read this message. Send anyway?")) throw new Error("Cancelled — waiting for the other side to register their chat key (they do it by opening this deal and posting, or connecting here).");
   const bundle = JSON.stringify({text, img: img || null, imgName: imgName || null});
   const cipher = await encryptForParties(recipients, bundle);
@@ -1833,7 +1960,7 @@ async function postChatMessage(id, d, arbiterAddr, text, img, imgName, attHash){
 }
 async function renderDisputeChat(id, d, arbiterAddr){
   const box = $("disputeChat"); if(!box) return;
-  const count = Number(await read.disputeMessageCount(id).catch(()=>0n));
+  const count = Number(await readCall(c => c.disputeMessageCount(id)).catch(()=>0n));
   const st = Number(d.status);
   if(st !== 3 && count === 0) return;
   const isParty = account && [d.seller, d.buyer, arbiterAddr].some(a => a && a.toLowerCase() === account.toLowerCase());
@@ -1850,7 +1977,7 @@ async function renderDisputeChat(id, d, arbiterAddr){
   else if(st === 3) html += `<p class="sub">Connect the buyer, seller, or arbiter wallet to take part.</p>`;
   html += `</div>`;
   box.innerHTML = html;
-  const msgs = count ? await read.disputeMessagesOf(id) : [];
+  const msgs = count ? await readCall(c => c.disputeMessagesOf(id)).catch(()=>[]) : [];
   let out = msgs.length ? "" : '<p class="sub">No arguments yet. Both sides should present their case and evidence here.</p>';
   for(const m of msgs){
     const role = m.sender.toLowerCase() === d.seller.toLowerCase() ? "Seller" :
@@ -1876,6 +2003,7 @@ async function renderDisputeChat(id, d, arbiterAddr){
   const cm = $("chatMsgs"); if(cm) cm.innerHTML = out;
   const sendBtn = $("chatSend");
   if(sendBtn) sendBtn.onclick = async () => {
+    if(sendBtn.disabled) return; sendBtn.disabled = true;
     try{
       const text = $("chatText").value.trim(); if(!text) throw new Error("Write your argument first.");
       const file = $("chatFile").files[0];
@@ -1885,20 +2013,19 @@ async function renderDisputeChat(id, d, arbiterAddr){
       await postChatMessage(id, d, arbiterAddr, text + (ev && ev.note ? "\n" + ev.note : ""), ev ? ev.img : null, file ? file.name : null, ev ? ev.attHash : null);
       showDeal(id);
     }catch(e){ msg("dealMsg", friendlyError(e), "err"); }
+    finally{ sendBtn.disabled = false; }
   };
 }
 
 $("arbBtn").onclick = async () => {
   try{
     $("arbList").innerHTML = '<p class="sub"><span class="spinner"></span>Scanning deals…</p>';
-    const total = Number(await read.dealsCount());
-    const arbiterAddr = await read.arbiter();
-    let html = "", found = 0;
-    for(let i = total - 1; i >= 0 && i >= total - 200; i--){
-      const d = await read.getDeal(i);
-      if(Number(d.status) !== 3) continue;
-      found++;
-      const n = await read.disputeMessageCount(i).catch(()=>0n);
+    const [{deals: allDeals}, arbiterAddr] = await Promise.all([
+      fetchAllDeals(), readCall(c => c.arbiter())]);
+    const disputed = allDeals.filter(x => Number(x.d.status) === 3).reverse();
+    let html = "", found = disputed.length;
+    for(const {id: i, d} of disputed){
+      const n = await readCall(c => c.disputeMessageCount(i)).catch(()=>0n);
       html += `<a class="dealItem" href="?deal=${i}#app"><div><b>${esc(d.title)}</b><small>#${i} · ${fmt(d.price)} USDC frozen · ${n} chat messages · seller ${short(d.seller)} vs buyer ${short(d.buyer)}</small></div><span class="pill st3">Disputed</span></a>`;
     }
     $("arbList").innerHTML = found ? html : '<p class="sub">No disputed deals right now.</p>';
@@ -1912,6 +2039,7 @@ $("arbBtn").onclick = async () => {
 async function loadTxHistory(){
   const box=$("txHistory"); if(!box) return;
   if(!account){ box.innerHTML='<p class="sub">Connect your wallet to see your transaction history.</p>'; return; }
+  const me = account.toLowerCase();
   box.innerHTML='<p class="sub" role="status"><span class="spinner"></span>Loading transaction history from Arc Testnet…</p>';
   try{
     const ids=(await readCall(c => c.dealsOf(account))).map(Number);
@@ -1966,6 +2094,7 @@ async function loadTxHistory(){
         <img class="usdcIcon sm" src="usdc.png" alt=""> Buyer paid: <b>${fmt(paid)} USDC</b> · Seller received: <b>${fmt(received)} USDC</b> · Fee 1%: ${fmt(st===4?fee:0n)} USDC${refund?` · Refund to buyer: <b>${fmt(refund)} USDC</b>`:""}</small></div>
         <span class="pill st${st}">${STATUS[st]}</span></a>`);
     }
+    if(!account || account.toLowerCase() !== me) return;
     box.innerHTML=`<div class="kv"><span>Total you paid (as buyer)</span><b class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(totPaid)} USDC</b></div>
       <div class="kv"><span>Total you received (as seller, after 1% fee)</span><b class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(totReceived)} USDC</b></div>
       <div class="kv"><span>Total refunds back to you</span><b class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(totRefund)} USDC</b></div>
@@ -1975,26 +2104,36 @@ async function loadTxHistory(){
 }
 
 async function loadMyDeals(){
-  if(!account) return;
+  if(!account){ clearPrivatePanels(); return; }
+  const me = account.toLowerCase();
   $("myDeals").innerHTML = '<p class="sub" role="status"><span class="spinner"></span>Loading your deals…</p>';
   try{
-    const ids = await readCall(c => c.dealsOf(account));
-    if(!ids.length){ $("myDeals").innerHTML = '<p class="sub">No deals yet for this wallet.</p>'; return; }
-    let html = "";
-    for(const id of [...ids].reverse()){
-      const d = await readCall(c => c.getDeal(id));
-      const role = d.seller.toLowerCase() === account.toLowerCase() ? "Seller" : "Buyer";
-      html += `<a class="dealItem" href="?deal=${id}#app"><div><b>${esc(d.title)}</b><small>#${id} · ${role} · <img class="usdcIcon sm" src="usdc.png" alt=""> ${fmt(d.price)} USDC</small></div><span class="pill st${Number(d.status)}">${STATUS[Number(d.status)]}</span></a>`;
-    }
-    $("myDeals").innerHTML = html;
-  }catch(e){ $("myDeals").innerHTML = '<p class="sub">Could not load deals.</p>'; }
+    const ids = (await readCall(c => c.dealsOf(account))).map(Number);
+    if(!account || account.toLowerCase() !== me) return;
+    if(!ids.length){ $("myDeals").innerHTML = '<p class="sub">No deals yet for this wallet — sell an item or buy from the Marketplace and it appears here automatically.</p>'; return; }
+    const rows = await Promise.all([...ids].reverse().map(async id => {
+      const d = await readCall(c => c.getDeal(id)).catch(() => null);
+      if(!d) return "";
+      const role = d.seller.toLowerCase() === me ? "Seller" : "Buyer";
+      const st = Number(d.status);
+      const action = (role === "Seller" && st === 1) ? " · <b>Action: deliver secret details</b>"
+        : (st === 2 && ((role === "Seller" && !d.sellerConfirmed) || (role === "Buyer" && !d.buyerConfirmed))) ? " · <b>Action: confirm deal</b>"
+        : st === 3 ? " · <b>Action: argue with evidence</b>" : "";
+      return `<a class="dealItem" href="?deal=${id}#app"><div><b>${esc(d.title)}</b><small>#${id} · ${role} · <img class="usdcIcon sm" src="usdc.png" alt=""> ${fmt(d.price)} USDC${action}</small></div><span class="pill st${st}">${STATUS[st]}</span></a>`;
+    }));
+    if(!account || account.toLowerCase() !== me) return;
+    $("myDeals").innerHTML = rows.join("");
+  }catch(e){ if(account && account.toLowerCase() === me)
+    $("myDeals").innerHTML = '<p class="sub">Could not load deals. <button class="btn2" onclick="loadMyDeals()">Retry</button></p>'; }
 }
 
-$("openBtn").onclick = () => { const v = $("openId").value; if(v !== ""){ history.replaceState(null,"","?deal="+v+"#app"); showDeal(BigInt(v)); } };
+$("openBtn").onclick = () => { const id = parseDealId($("openId").value);
+  if(id === null){ msg("repMsg", "Enter a valid deal ID (a whole number, e.g. 8).", "err"); return; }
+  history.replaceState(null,"","?deal="+id+"#app"); showDeal(id); };
 $("repBtn").onclick = async () => {
   try{
     const a = $("repAddr").value.trim(); if(!ethers.isAddress(a)) throw new Error("Enter a valid wallet address.");
-    const r = await read.reputationOf(a);
+    const r = await readCall(c => c.reputationOf(a));
     msg("repMsg", `${r.successes} completed deals · ${fmt(r.volume)} USDC volume · ${r.disputesLost} disputes lost as seller · ${r.disputesLostAsBuyer} fake disputes lost as buyer · ${r.refunds} refunds`, "ok");
   }catch(e){ msg("repMsg", friendlyError(e), "err"); }
 };
@@ -2002,6 +2141,11 @@ $("repBtn").onclick = async () => {
 // ---- marketplace / menus ----
 let currentTab = "market";
 function showTab(name, opts = {}){
+  // Switching menus must NEVER disconnect the wallet. If the in-page
+  // account was lost (reload / wallet hiccup), silently restore the
+  // already-approved account and re-read role/status automatically.
+  if(!account) restoreWallet().then(() => refreshWalletStatus());
+  else refreshWalletStatus();
   const tabs = [["market","tabPanelMarket","tabMarket"],["sell","tabPanelSell","tabSell"],["mine","tabPanelMine","tabMine"],["live","tabPanelLive","tabLive"]];
   if(!tabs.some(([key]) => key === name)) name = "market";
   currentTab = name;
@@ -2068,27 +2212,17 @@ async function loadMarketplace(manual){
   try{
     // dealsCount through the RPC pool; one full retry round if every
     // endpoint hiccups at once, so a transient failure never shows an error.
-    let total;
-    try{ total = Number(await readCall(c => c.dealsCount())); }
+    let total, deals;
+    try{ ({total, deals} = await fetchAllDeals()); }
     catch(e){
       setMarketStatus("RPC busy — retrying via backup endpoints…");
       await new Promise(r => setTimeout(r, 900));
-      total = Number(await readCall(c => c.dealsCount(), 12000));
+      ({total, deals} = await fetchAllDeals());
     }
-    const ids = []; for(let i = total - 1; i >= Math.max(0, total - 100); i--) ids.push(i);
-    // Fetch deals with limited concurrency; each read falls back across RPCs.
-    const deals = new Array(ids.length).fill(null);
-    let cursor = 0;
-    async function worker(){
-      while(cursor < ids.length){
-        const k = cursor++, id = ids[k];
-        try{ deals[k] = {id, d: await readCall(c => c.getDeal(id))}; }catch(e){ deals[k] = null; }
-      }
-    }
-    await Promise.all(Array.from({length: Math.min(6, ids.length || 1)}, worker));
     const open = deals.filter(x => x && Number(x.d.status) === 0);
     const stamp = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
     if(!open.length){
+      marketCache = [];
       setMarketStatus("Live · 0 open listings · " + stamp, "live");
       box.innerHTML = `<div class="emptyState">
         <div class="emptyIcon" aria-hidden="true"><svg class="vdIcon" aria-hidden="true"><use href="#i-shield"/></svg></div>
@@ -2109,6 +2243,7 @@ async function loadMarketplace(manual){
     setMarketStatus(`Live · ${open.length} open listing${open.length === 1 ? "" : "s"} · via ${RPC_NAMES[rpcIdx]} RPC · ${stamp}`, "live");
     if(manual) toast(`Marketplace refreshed — ${open.length} open listing${open.length === 1 ? "" : "s"}.`, "ok");
   }catch(e){
+    marketCache = [];
     setMarketStatus("Could not reach Arc Testnet RPC", "err");
     box.innerHTML = `<div class="errorState">
       <div class="emptyIcon" aria-hidden="true"><svg class="vdIcon" aria-hidden="true"><use href="#i-signal"/></svg></div>
@@ -2198,20 +2333,21 @@ function repLevel(rep){ if(!rep) return null; const done=Number(rep.successes||0
   if(done>=3||vol>=50) return ["Silver","silver"]; if(done>=1) return ["Bronze","bronze"]; return ["New","new"]; }
 function repLevelBadge(rep){ const l=repLevel(rep); return l?`<span class="levelBadge ${l[1]}" title="Reputation level from completed deals and volume">${l[0]} level</span>`:""; }
 function animateNum(el,to,suffix){ if(!el) return; const from=Number(el.dataset.v||0); el.dataset.v=to;
-  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent=to.toLocaleString()+(suffix||""); return; }
+  const dec = Number.isInteger(to) ? 0 : 2;
+  const show = v => v.toLocaleString("en-US",{minimumFractionDigits:dec,maximumFractionDigits:dec})+(suffix||"");
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent=show(to); return; }
   const t0=performance.now(); const step=t=>{ const k=Math.min(1,(t-t0)/700), e=1-Math.pow(1-k,3);
-    el.textContent=Math.round(from+(to-from)*e).toLocaleString()+(suffix||""); if(k<1) requestAnimationFrame(step); };
+    el.textContent=show(from+(to-from)*e); if(k<1) requestAnimationFrame(step); };
   requestAnimationFrame(step); }
 let liveDeals=[], liveSeenCount=null, liveTimer=null;
 async function loadLive(silent){
   try{
-    const total=Number(await readCall(c=>c.dealsCount()));
-    const ids=[]; for(let i=Math.max(0,total-30);i<total;i++) ids.push(i);
-    const deals=await Promise.all(ids.map(async id=>{ try{return {id,d:await readCall(c=>c.getDeal(id))};}catch{return null;} }));
-    liveDeals=deals.filter(Boolean);
+    const {total, deals} = await fetchAllDeals();
+    liveDeals=deals;
     const open=liveDeals.filter(x=>Number(x.d.status)===0).length;
     const done=liveDeals.filter(x=>Number(x.d.status)===4).length;
-    const vol=liveDeals.reduce((a,x)=>a+Number(fmt(x.d.price)),0);
+    // Volume = completed deals only (open/cancelled listings never moved funds).
+    const vol=liveDeals.filter(x=>Number(x.d.status)===4).reduce((a,x)=>a+Number(fmt(x.d.price)),0);
     animateNum($("statDeals"),total); animateNum($("lsDeals"),total); animateNum($("lsOpen"),open);
     animateNum($("lsDone"),done); animateNum($("lsVolume"),Math.round(vol*100)/100);
     const stamp=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
@@ -2287,6 +2423,7 @@ document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){ e.preventDefault(); openPalette(); return; }
   if(e.key==="Escape"){ closePalette(); closeQR(); return; }
   if(typing||e.ctrlKey||e.metaKey||e.altKey) return;
+  if(!$("paletteWrap").classList.contains("hidden") || !$("qrWrap").classList.contains("hidden")) return;
   if(e.key==="1") openApp("market"); else if(e.key==="2") openApp("sell");
   else if(e.key==="3") openApp("mine"); else if(e.key==="4") openApp("live"); else if(e.key.toLowerCase()==="d") toggleTheme();
   else if(e.key.toLowerCase()==="h") toggleNav();
@@ -2300,7 +2437,8 @@ async function installPWA(){ if(!deferredInstall){ toast("Install: browser menu 
   if(r&&r.outcome==="accepted") toast("Installing VaultDeal…","ok"); deferredInstall=null; $("installBtn")?.classList.add("hidden"); }
 // Live polling + optional browser notifications for new deals
 loadLive(); liveTimer=setInterval(()=>{ if(!document.hidden) loadLive(true); },30000);
-document.addEventListener("click",()=>{ if("Notification" in window && Notification.permission==="default") Notification.requestPermission().catch(()=>{}); },{once:true});
+// Browser notifications only if the user already granted permission elsewhere;
+// never prompt on an unrelated click.
 
 // ---- landing / app views ----
 // Navbar toggle: "Open App" on the landing page becomes "← Home" inside the
@@ -2330,6 +2468,8 @@ function toggleNav(){
   else showLanding();
 }
 function openApp(tab){
+  if(!account) restoreWallet().then(() => refreshWalletStatus());
+  else refreshWalletStatus();
   $("landingHero").classList.add("hidden");
   $("landingView").classList.add("hidden");
   $("appView").classList.remove("hidden");
@@ -2339,6 +2479,8 @@ function openApp(tab){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function showLanding(sectionId){
+  // Going home keeps the wallet connected too.
+  if(!account) restoreWallet();
   $("appView").classList.add("hidden");
   $("landingHero").classList.remove("hidden");
   $("landingView").classList.remove("hidden");
@@ -2347,9 +2489,9 @@ function showLanding(sectionId){
   if(sectionId) setTimeout(()=>document.getElementById(sectionId)?.scrollIntoView({behavior:"smooth"}),50);
   else window.scrollTo({top:0,behavior:"smooth"});
 }
-const startId = new URLSearchParams(location.search).get("deal");
-if(startId !== null){ openApp(); showDeal(BigInt(startId)); }
-else if(location.hash === "#app") openApp();
+const startId = parseDealId(new URLSearchParams(location.search).get("deal"));
+if(startId !== null){ openApp(); showDeal(startId); }
+else if(location.hash === "#app" || new URLSearchParams(location.search).has("tab")) openApp();
 </script>
 <script>
 /* Animated blockchain network background (clearly visible): drifting nodes, pulsing links,
