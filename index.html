@@ -204,7 +204,7 @@ details.accordion .accBody p:first-child{margin-top:12px}
 
 /* Arc Portal style upgrade */
 body{background:#01030a;background-image:radial-gradient(900px 520px at 50% -120px,rgba(56,150,255,.20),transparent 65%),radial-gradient(700px 420px at 85% 10%,rgba(125,211,252,.10),transparent),linear-gradient(180deg,#02050f,#01030a 55%,#020612)}
-#starCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.75}
+#starCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.95}
 header,.hero,.wrap,footer{position:relative;z-index:1}
 header{background:transparent;border-bottom:0;backdrop-filter:none}
 .nav{margin:16px auto 0;padding:10px 14px;border:1px solid rgba(148,184,230,.22);border-radius:999px;background:rgba(6,12,24,.55);backdrop-filter:blur(18px);box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
@@ -1399,14 +1399,14 @@ if(startId !== null){ openApp(); showDeal(BigInt(startId)); }
 else if(location.hash === "#app") openApp();
 </script>
 <script>
-/* Animated blockchain network background: drifting nodes, pulsing links,
+/* Animated blockchain network background (clearly visible): drifting nodes, pulsing links,
    data pulses travelling along connections, and a chain of blocks flowing
    across the lower horizon. Subtle by design; off for reduced-motion. */
 (function(){var c=document.getElementById('starCanvas');if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var x=c.getContext('2d'),w,h,nodes=[],pulses=[],blocks=[],stars=[],LINK=150,t0=0;
+var x=c.getContext('2d'),w,h,nodes=[],pulses=[],blocks=[],stars=[],LINK=185,t0=0;
 function size(){var d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(d,0,0,d,0,0);
-var n=Math.max(26,Math.min(72,Math.round(w*h/26000)));
-nodes=Array.from({length:n},function(){return{x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:Math.random()*1.9+1.1,ph:Math.random()*6.283,big:Math.random()<.14}});
+var n=Math.max(34,Math.min(90,Math.round(w*h/19000)));
+nodes=Array.from({length:n},function(){return{x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.34,vy:(Math.random()-.5)*.34,r:Math.random()*2.3+1.4,ph:Math.random()*6.283,big:Math.random()<.18}});
 stars=Array.from({length:Math.min(110,w/11)},function(){return{x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.2+.3,s:Math.random()*.16+.03,o:Math.random()*.55+.2}});
 blocks=Array.from({length:9},function(_,i){return{p:i/9,s:11+Math.random()*7}});
 pulses=[];}
@@ -1420,22 +1420,22 @@ for(var i=0;i<stars.length;i++){var st=stars[i];st.y-=st.s;if(st.y<-3){st.y=h+3;
 /* move nodes */
 for(i=0;i<nodes.length;i++){var nd=nodes[i];nd.x+=nd.vx;nd.y+=nd.vy;if(nd.x<-20)nd.x=w+20;if(nd.x>w+20)nd.x=-20;if(nd.y<-20)nd.y=h+20;if(nd.y>h+20)nd.y=-20}
 /* links */
-x.lineWidth=1;
+x.lineWidth=1.25;
 for(i=0;i<nodes.length;i++)for(var j=i+1;j<nodes.length;j++){var a=nodes[i],b=nodes[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
-if(d2<LINK*LINK){var al=(1-Math.sqrt(d2)/LINK)*.34*(.75+.25*Math.sin(t*1.6+a.ph));
+if(d2<LINK*LINK){var al=(1-Math.sqrt(d2)/LINK)*.58*(.75+.25*Math.sin(t*1.6+a.ph));
 x.strokeStyle='rgba(96,165,250,'+al.toFixed(3)+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
 /* pulses travelling along links */
-if(Math.random()<.35)spawnPulse();
+if(Math.random()<.55)spawnPulse();
 for(i=pulses.length-1;i>=0;i--){var p=pulses[i];p.t+=p.v;if(p.t>=1){pulses.splice(i,1);continue}
 var px=p.a.x+(p.b.x-p.a.x)*p.t,py=p.a.y+(p.b.y-p.a.y)*p.t;
 x.globalAlpha=Math.sin(p.t*Math.PI)*.95;x.fillStyle='#e2ecf8';x.shadowColor='#38bdf8';x.shadowBlur=9;
-x.beginPath();x.arc(px,py,2,0,6.283);x.fill();x.shadowBlur=0}
+x.beginPath();x.arc(px,py,2.5,0,6.283);x.fill();x.shadowBlur=0}
 /* nodes */
 for(i=0;i<nodes.length;i++){nd=nodes[i];var glow=.55+.45*Math.sin(t*2+nd.ph);
-x.globalAlpha=.5+.4*glow;x.fillStyle=nd.big?'#e2ecf8':'#7dd3fc';
+x.globalAlpha=.65+.35*glow;x.fillStyle=nd.big?'#e2ecf8':'#7dd3fc';
 if(nd.big){x.shadowColor='#3896ff';x.shadowBlur=14}
 x.beginPath();x.arc(nd.x,nd.y,nd.r*(nd.big?1.5:1),0,6.283);x.fill();x.shadowBlur=0;
-if(nd.big){x.globalAlpha=.28*glow;x.strokeStyle='#93c5fd';x.beginPath();x.arc(nd.x,nd.y,nd.r*3.4+2*Math.sin(t*2+nd.ph),0,6.283);x.stroke()}}
+if(nd.big){x.globalAlpha=.45*glow;x.strokeStyle='#93c5fd';x.beginPath();x.arc(nd.x,nd.y,nd.r*3.4+2*Math.sin(t*2+nd.ph),0,6.283);x.stroke()}}
 /* chain of blocks flowing along the lower horizon */
 var baseY=h-Math.max(56,h*.09),span=w+160;
 x.globalAlpha=.5;x.strokeStyle='rgba(125,211,252,.35)';x.setLineDash([5,7]);x.lineDashOffset=-t*22;
