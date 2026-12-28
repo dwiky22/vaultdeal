@@ -157,7 +157,7 @@ details[open] summary::after{content:"–"}
 .vsBadge{align-self:center;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#e2ecf8,#93b8e6);color:#07111f;font-weight:900;font-size:13px;box-shadow:0 8px 22px rgba(148,184,230,.25)}
 @media(max-width:640px){.parties{grid-template-columns:1fr}.vsBadge{margin:0 auto;width:36px;height:36px}.roleBanner{padding:16px}}
 .appTabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px;width:100%}
-.appTabs button{flex:1 1 220px;padding:16px 22px;border-radius:16px;font-weight:900;font-size:16px;cursor:pointer;border:1px solid #2b3d5f;background:linear-gradient(180deg,#0e1524,#070c16);color:#cbd5e1}
+.appTabs button{flex:1 1 200px;padding:16px 22px;border-radius:16px;font-weight:900;font-size:16px;cursor:pointer;border:1px solid #2b3d5f;background:linear-gradient(180deg,#0e1524,#070c16);color:#cbd5e1}
 .appTabs button.active{background:linear-gradient(135deg,#38bdf8,#2563eb 55%,#1d4ed8);color:#fff;border-color:#38bdf8;box-shadow:0 8px 24px rgba(14,165,233,.3)}
 .listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;margin:18px 0;width:100%}
 @media(max-width:640px){.listings{grid-template-columns:1fr}}
@@ -564,7 +564,7 @@ header .wrap.nav{position:relative;display:flex;flex-wrap:nowrap;align-items:cen
 <body>
 <a class="skipLink" href="#appView">Skip to app</a>
 <div class="netBanner" id="netBanner" role="alert">Warning: your wallet is on the wrong network. VaultDeal only works on Arc Testnet (chain 5042002) — funds sent on another network cannot be recovered here.<button class="btn" onclick="switchToArc()">Switch to Arc Testnet</button></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11.2a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.8-1.4L20.5 8H6"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 3.6 20.4 11.4a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3.6 12.6A2 2 0 0 1 3 11.2V5a2 2 0 0 1 2-2h6.2a2 2 0 0 1 1.4.6Z"/><circle cx="7.5" cy="7.5" r="1.4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9.5 10h5M9.5 14h5M9.5 18h3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.7" r="1.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6 2.8 11a3.4 3.4 0 0 0 4.4 0L5 6Zm14 0-2.2 5a3.4 3.4 0 0 0 4.4 0L19 6Z"/><circle cx="12" cy="4" r="1.2"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 5 5.2c0 2.3-1.9 3.8-4 3.3-1.2-.3-2-1-3-1H9c-1 0-1.8.7-3 1-2.1.5-4-1-4-3.3A5 5 0 0 1 7 8Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="15.8" cy="11.6" r=".9"/><circle cx="18" cy="14" r=".9"/></symbol><symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18M12 12v3"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M9 5.8v6.4M11 7.2c-.5-.7-1.2-1-2-1-1.2 0-2 .7-2 1.6 0 2.2 4 1.2 4 3 0 .9-.9 1.6-2 1.6-.9 0-1.6-.4-2.1-1.1M14.5 5.6a6 6 0 1 1-8.9 8.9"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 20H3Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".8"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/></symbol><symbol id="i-hour" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.5v5.7c0 4.4 2.9 7.7 7 9.3 4.1-1.6 7-4.9 7-9.3V5.5Z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 19.5v-4M9.7 19.5v-8M14.3 19.5V8M19 19.5v-13"/><path d="M3 21h18"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M18.4 5.6l-3.5 3.5M9.1 14.9l-3.5 3.5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L19.5 7"/></symbol></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 4h2l2.4 11.2a1.8 1.8 0 0 0 1.8 1.4h7.9a1.8 1.8 0 0 0 1.8-1.4L20.5 8H6"/></symbol><symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.6 3.6 20.4 11.4a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0L3.6 12.6A2 2 0 0 1 3 11.2V5a2 2 0 0 1 2-2h6.2a2 2 0 0 1 1.4.6Z"/><circle cx="7.5" cy="7.5" r="1.4"/></symbol><symbol id="i-list" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4.5V3h6v1.5M9.5 10h5M9.5 14h5M9.5 18h3"/></symbol><symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.7" r="1.5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20.5 20.5-4.8-4.8"/></symbol><symbol id="i-scale" viewBox="0 0 24 24"><path d="M12 4v16M7 20h10M12 6H5m7 0h7"/><path d="M5 6 2.8 11a3.4 3.4 0 0 0 4.4 0L5 6Zm14 0-2.2 5a3.4 3.4 0 0 0 4.4 0L19 6Z"/><circle cx="12" cy="4" r="1.2"/></symbol><symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-2-1.4L14 21l-2-1.4L10 21l-2-1.4L6 21Z"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol><symbol id="i-game" viewBox="0 0 24 24"><path d="M7 8h10a5 5 0 0 1 5 5.2c0 2.3-1.9 3.8-4 3.3-1.2-.3-2-1-3-1H9c-1 0-1.8.7-3 1-2.1.5-4-1-4-3.3A5 5 0 0 1 7 8Z"/><path d="M7.5 11v4M5.5 13h4"/><circle cx="15.8" cy="11.6" r=".9"/><circle cx="18" cy="14" r=".9"/></symbol><symbol id="i-brief" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M9 8V6a3 3 0 0 1 3-3v0a3 3 0 0 1 3 3v2M3 13h18M12 12v3"/></symbol><symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol><symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.3-8.3M16 7l3 3M13.5 9.5l2.5 2.5"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol><symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M9 5.8v6.4M11 7.2c-.5-.7-1.2-1-2-1-1.2 0-2 .7-2 1.6 0 2.2 4 1.2 4 3 0 .9-.9 1.6-2 1.6-.9 0-1.6-.4-2.1-1.1M14.5 5.6a6 6 0 1 1-8.9 8.9"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 21 20H3Z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".8"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/></symbol><symbol id="i-hour" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 5.5v5.7c0 4.4 2.9 7.7 7 9.3 4.1-1.6 7-4.9 7-9.3V5.5Z"/><path d="m9 11.8 2.2 2.2L15.5 9.5"/></symbol><symbol id="i-signal" viewBox="0 0 24 24"><path d="M5 19.5v-4M9.7 19.5v-8M14.3 19.5V8M19 19.5v-13"/><path d="M3 21h18"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.5 3.5M14.9 14.9l3.5 3.5M18.4 5.6l-3.5 3.5M9.1 14.9l-3.5 3.5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></symbol><symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L19.5 7"/></symbol></defs></svg>
 <a class="skip" href="#how" onclick="showLanding('how');return false">Skip to content</a>
 <canvas id="starCanvas" aria-hidden="true"></canvas>
 
@@ -641,21 +641,6 @@ header .wrap.nav{position:relative;display:flex;flex-wrap:nowrap;align-items:cen
 <div class="stat"><b>Arc</b><span>USDC-native chain</span></div>
 </div>
 <p class="builtBy" style="color:#8496b3;font-size:14px">Built by <a href="https://github.com/dwiky22" target="_blank" rel="noopener" style="font-weight:800;text-decoration:none">dwiky22</a> · open source on GitHub</p>
-<section class="liveSec" id="liveSec" aria-label="Live onchain activity">
-<div class="liveHead"><div><h2 class="secT" style="margin:0">Live on Arc</h2><p class="secS" style="margin:4px 0 0">Real deals, read straight from the contract — refreshes automatically.</p></div>
-<span class="liveDot"><i></i>LIVE · <span id="liveStamp">connecting…</span></span></div>
-<div class="liveGrid">
-<div>
-<div class="liveStats">
-<div class="liveStat"><b id="lsDeals">—</b><span>Deals created</span></div>
-<div class="liveStat"><b id="lsOpen">—</b><span>Open listings</span></div>
-<div class="liveStat"><b id="lsDone">—</b><span>Completed</span></div>
-<div class="liveStat"><b id="lsVolume">—</b><span>USDC volume</span></div>
-</div>
-<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">Deal &amp; volume chart</h3><p class="sub" style="margin:0">Latest deals by price (USDC), newest on the right.</p><canvas id="dealChart" aria-label="Chart of latest deal prices"></canvas></div>
-</div>
-<div class="card"><h3 style="margin:0 0 12px">Live activity</h3><div class="feed" id="liveFeed"><p class="sub">Loading onchain activity…</p></div></div>
-</div></section>
 
 </div></div>
 
@@ -667,6 +652,7 @@ header .wrap.nav{position:relative;display:flex;flex-wrap:nowrap;align-items:cen
 <button id="tabMarket" role="tab" aria-selected="true" aria-controls="tabPanelMarket" class="active" onclick="showTab('market')"><svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Marketplace — Buy</button>
 <button id="tabSell" role="tab" aria-selected="false" aria-controls="tabPanelSell" onclick="showTab('sell')"><svg class="vdIcon" aria-hidden="true"><use href="#i-tag"/></svg> Sell — list an item</button>
 <button id="tabMine" role="tab" aria-selected="false" aria-controls="tabPanelMine" onclick="showTab('mine')"><svg class="vdIcon" aria-hidden="true"><use href="#i-list"/></svg> My deals &amp; history</button>
+<button id="tabLive" role="tab" aria-selected="false" aria-controls="tabPanelLive" onclick="showTab('live')"><svg class="vdIcon" aria-hidden="true"><use href="#i-activity"/></svg> Live on Arc</button>
 </nav>
 <div id="dealView"></div>
 
@@ -755,6 +741,23 @@ header .wrap.nav{position:relative;display:flex;flex-wrap:nowrap;align-items:cen
 <button class="btn2" onclick="loadTxHistory()"><svg class="vdIcon" aria-hidden="true"><use href="#i-refresh"/></svg>Refresh history</button>
 <div id="txHistory" style="margin-top:14px"><p class="sub">Connect your wallet to see your transaction history.</p></div>
 </div>
+</section>
+<section id="tabPanelLive" role="tabpanel" aria-labelledby="tabLive" class="hidden">
+<div class="liveSec" id="liveSec" aria-label="Live onchain activity">
+<div class="liveHead"><div><h2 class="secT" style="margin:0">Live on Arc</h2><p class="secS" style="margin:4px 0 0">Real deals, read straight from the contract — refreshes automatically.</p></div>
+<span class="liveDot"><i></i>LIVE · <span id="liveStamp">connecting…</span></span></div>
+<div class="liveGrid">
+<div>
+<div class="liveStats">
+<div class="liveStat"><b id="lsDeals">—</b><span>Deals created</span></div>
+<div class="liveStat"><b id="lsOpen">—</b><span>Open listings</span></div>
+<div class="liveStat"><b id="lsDone">—</b><span>Completed</span></div>
+<div class="liveStat"><b id="lsVolume">—</b><span>USDC volume</span></div>
+</div>
+<div class="card" style="margin-top:14px"><h3 style="margin:0 0 4px">Deal &amp; volume chart</h3><p class="sub" style="margin:0">Latest deals by price (USDC), newest on the right.</p><canvas id="dealChart" aria-label="Chart of latest deal prices"></canvas></div>
+</div>
+<div class="card"><h3 style="margin:0 0 12px">Live activity</h3><div class="feed" id="liveFeed"><p class="sub">Loading onchain activity…</p></div></div>
+</div></div>
 </section>
 </div><!-- /appView -->
 
@@ -1745,7 +1748,7 @@ $("repBtn").onclick = async () => {
 // ---- marketplace / menus ----
 let currentTab = "market";
 function showTab(name, opts = {}){
-  const tabs = [["market","tabPanelMarket","tabMarket"],["sell","tabPanelSell","tabSell"],["mine","tabPanelMine","tabMine"]];
+  const tabs = [["market","tabPanelMarket","tabMarket"],["sell","tabPanelSell","tabSell"],["mine","tabPanelMine","tabMine"],["live","tabPanelLive","tabLive"]];
   if(!tabs.some(([key]) => key === name)) name = "market";
   currentTab = name;
   // Switching menus always leaves any open deal behind — otherwise the same
@@ -1773,6 +1776,7 @@ function showTab(name, opts = {}){
     }
   }
   if(name === "market") loadMarketplace();
+  if(name === "live") loadLive();
   if(name === "mine"){
     if(account){ loadMyDeals(); loadTxHistory(); }
     else{
@@ -1929,7 +1933,7 @@ function hashAddr(a){ let h=2166136261; const t=String(a||"").toLowerCase(); for
 function walletName(a){ if(!a||a===ethers.ZeroAddress) return "—";
   const adj=["Vault","Arc","Neon","Silver","Quantum","Cosmic","Iron","Crystal","Nova","Echo","Onyx","Solar"];
   const noun=["Fox","Wolf","Owl","Tiger","Falcon","Dragon","Panda","Shark","Lynx","Raven","Cobra","Bear"];
-  const h=hashAddr(a); return adj[h%adj.length]+" "+noun[(h>>4)%noun.length]+" "+String(a).slice(2,6).toUpperCase(); }
+  const h=hashAddr(a); return adj[h%adj.length]+" "+noun[((h>>>4)%noun.length)]+" "+String(a).slice(2,6).toUpperCase(); }
 function identicon(a,size){ size=size||32; if(!a||a===ethers.ZeroAddress) return "";
   const h=hashAddr(a), hue=h%360, hue2=(hue+70)%360; let cells="";
   for(let y=0;y<5;y++) for(let x=0;x<3;x++){ const bit=(h>>(y*3+x))&1; if(!bit) continue;
@@ -1998,6 +2002,7 @@ const paletteCmds=[
  ["Marketplace — Buy","1",()=>{openApp("market");}],
  ["Sell — list an item","2",()=>{openApp("sell");}],
  ["My deals & history","3",()=>{openApp("mine");}],
+ ["Live on Arc","4",()=>{openApp("live");}],
  ["Toggle dark / light mode","D",()=>toggleTheme()],
  ["Home / App","H",()=>toggleNav()],
  ["Connect wallet","",()=>{ if(!account) connect(); }],
@@ -2029,7 +2034,7 @@ document.addEventListener("keydown",e=>{
   if(e.key==="Escape"){ closePalette(); closeQR(); return; }
   if(typing||e.ctrlKey||e.metaKey||e.altKey) return;
   if(e.key==="1") openApp("market"); else if(e.key==="2") openApp("sell");
-  else if(e.key==="3") openApp("mine"); else if(e.key.toLowerCase()==="d") toggleTheme();
+  else if(e.key==="3") openApp("mine"); else if(e.key==="4") openApp("live"); else if(e.key.toLowerCase()==="d") toggleTheme();
   else if(e.key.toLowerCase()==="h") toggleNav();
 });
 // PWA install prompt
