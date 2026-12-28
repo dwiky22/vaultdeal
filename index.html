@@ -630,6 +630,7 @@ header .wrap.nav{position:relative;display:flex;flex-wrap:nowrap;align-items:cen
 /* Floating official USDC coins in the page background */
 .usdcBg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .usdcBgCoin{position:absolute;perspective:600px;animation:usdcBgDrift var(--d,18s) ease-in-out infinite alternate;will-change:transform}
+.usdcBgCoin .coinSpin{display:block;width:100%;height:100%;transform-style:preserve-3d;will-change:transform}
 .usdcBgCoin img{width:100%;height:100%;display:block;border-radius:50%;opacity:var(--o,.16);filter:drop-shadow(0 0 18px rgba(39,117,202,.75)) drop-shadow(0 14px 28px rgba(0,0,0,.45));animation:usdcBgFlip var(--f,6s) ease-in-out infinite;transform-style:preserve-3d}
 .usdcBgCoin::after{content:"";position:absolute;inset:-22%;border-radius:50%;border:1px dashed rgba(125,211,252,.28);animation:usdcBgRing 12s linear infinite}
 @keyframes usdcBgDrift{0%{transform:translate3d(0,0,0) rotate(-6deg)}50%{transform:translate3d(var(--x,26px),var(--y,-42px),0) rotate(7deg)}100%{transform:translate3d(calc(var(--x,26px)*-.6),calc(var(--y,-42px)*.55),0) rotate(-3deg)}}
@@ -2776,6 +2777,14 @@ else if(location.hash === "#app" || new URLSearchParams(location.search).has("ta
    across the lower horizon. Subtle by design; off for reduced-motion. */
 (function(){var c=document.getElementById('starCanvas');if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var x=c.getContext('2d'),w,h,nodes=[],pulses=[],blocks=[],stars=[],LINK=185,t0=0;
+/* SCROLL BOOST: scrolling spins the USDC coins fast and speeds the network
+   light-trails up in proportion to scroll velocity; both ease back to normal. */
+var boost=1,lastY=scrollY,lastT=performance.now(),dashPhase=0,coinSpins=[];
+document.querySelectorAll('.usdcBgCoin').forEach(function(el,i){var img=el.querySelector('img');if(!img)return;var s=document.createElement('span');s.className='coinSpin';el.insertBefore(s,img);s.appendChild(img);coinSpins.push({el:s,dir:i%2?-1:1,ph:i*47})});
+addEventListener('scroll',function(){var now=performance.now(),dy=Math.abs(scrollY-lastY),dt=Math.max(16,now-lastT);lastY=scrollY;lastT=now;
+boost=Math.min(9,1+dy/dt*2.6); /* fast flick => up to 9x light speed */
+var ang=scrollY*.85; /* coins rotate with scroll position: ~1 turn per 424px */
+for(var i=0;i<coinSpins.length;i++){var cs=coinSpins[i];cs.el.style.transform='perspective(600px) rotateY('+(cs.dir*ang+cs.ph)+'deg) rotate('+(cs.dir*ang*.28)+'deg)'}},{passive:true});
 function size(){var d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(d,0,0,d,0,0);
 var n=Math.max(34,Math.min(90,Math.round(w*h/19000)));
 nodes=Array.from({length:n},function(){return{x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.34,vy:(Math.random()-.5)*.34,r:Math.random()*2.3+1.4,ph:Math.random()*6.283,big:Math.random()<.18}});
@@ -2788,18 +2797,19 @@ function spawnPulse(from,hops){if(pulses.length>34||nodes.length<2)return;var a=
 for(var i=0;i<nodes.length;i++){var b=nodes[i];if(b===a)continue;var dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2<bd&&Math.random()<.85){bd=d2;best=b}}
 if(best)pulses.push({a:a,b:best,t:0,v:.008+Math.random()*.012,hops:hops||0,trail:.22+Math.random()*.18,silver:Math.random()<.3});}
 function tick(ts){requestAnimationFrame(tick);if(document.hidden)return;var t=ts/1000,L=document.documentElement.dataset.theme==='light';x.clearRect(0,0,w,h);
+boost+=(1-boost)*.045;var spd=boost; /* decay scroll boost back to 1x */
 /* stars */
 for(var i=0;i<stars.length;i++){var st=stars[i];st.y-=st.s;if(st.y<-3){st.y=h+3;st.x=Math.random()*w}x.globalAlpha=L?st.o*.45:st.o;x.fillStyle=L?'#2563eb':'#bae6fd';x.beginPath();x.arc(st.x,st.y,st.r,0,6.283);x.fill()}
 /* move nodes */
-for(i=0;i<nodes.length;i++){var nd=nodes[i];nd.x+=nd.vx;nd.y+=nd.vy;if(nd.x<-20)nd.x=w+20;if(nd.x>w+20)nd.x=-20;if(nd.y<-20)nd.y=h+20;if(nd.y>h+20)nd.y=-20}
+for(i=0;i<nodes.length;i++){var nd=nodes[i];nd.x+=nd.vx*(0.6+spd*.7);nd.y+=nd.vy*(0.6+spd*.7);if(nd.x<-20)nd.x=w+20;if(nd.x>w+20)nd.x=-20;if(nd.y<-20)nd.y=h+20;if(nd.y>h+20)nd.y=-20}
 /* links */
 x.lineWidth=1.25;
 for(i=0;i<nodes.length;i++)for(var j=i+1;j<nodes.length;j++){var a=nodes[i],b=nodes[j],dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;
 if(d2<LINK*LINK){var al=(1-Math.sqrt(d2)/LINK)*.58*(.75+.25*Math.sin(t*1.6+a.ph));
 x.strokeStyle=(L?'rgba(37,99,235,':'rgba(96,165,250,')+(L?al*.8:al).toFixed(3)+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
 /* light trails running along links, hopping across the network */
-if(Math.random()<.8)spawnPulse();
-for(i=pulses.length-1;i>=0;i--){var p=pulses[i];p.t+=p.v;
+for(var sp=0;sp<Math.min(6,spd);sp++)if(Math.random()<.8)spawnPulse();
+for(i=pulses.length-1;i>=0;i--){var p=pulses[i];p.t+=p.v*spd;
 if(p.t>=1){pulses.splice(i,1);if(p.hops<4&&Math.random()<.75)spawnPulse(p.b,p.hops+1);continue}
 var px=p.a.x+(p.b.x-p.a.x)*p.t,py=p.a.y+(p.b.y-p.a.y)*p.t;
 var tt=Math.max(0,p.t-p.trail),tx=p.a.x+(p.b.x-p.a.x)*tt,ty=p.a.y+(p.b.y-p.a.y)*tt;
@@ -2826,9 +2836,9 @@ x.beginPath();x.arc(nd.x,nd.y,nd.r*(nd.big?1.5:1),0,6.283);x.fill();x.shadowBlur
 if(nd.big){x.globalAlpha=.45*glow;x.strokeStyle='#93c5fd';x.beginPath();x.arc(nd.x,nd.y,nd.r*3.4+2*Math.sin(t*2+nd.ph),0,6.283);x.stroke()}}
 /* chain of blocks flowing along the lower horizon */
 var baseY=h-Math.max(56,h*.09),span=w+160;
-x.globalAlpha=.5;x.strokeStyle='rgba(125,211,252,.35)';x.setLineDash([5,7]);x.lineDashOffset=-t*22;
+x.globalAlpha=.5;x.strokeStyle='rgba(125,211,252,.35)';x.setLineDash([5,7]);dashPhase+=spd*.37;x.lineDashOffset=-dashPhase;
 x.beginPath();x.moveTo(-40,baseY);x.quadraticCurveTo(w/2,baseY-46,w+40,baseY);x.stroke();x.setLineDash([]);
-for(i=0;i<blocks.length;i++){var bl=blocks[i];bl.p+=.00042;if(bl.p>1.06)bl.p=-.06;
+for(i=0;i<blocks.length;i++){var bl=blocks[i];bl.p+=.00042*spd;if(bl.p>1.06)bl.p=-.06;
 var bx=-80+bl.p*span,by=baseY-Math.sin(Math.max(0,Math.min(1,bl.p))*Math.PI)*23+Math.sin(t*1.8+i)*2.5,s=bl.s;
 x.globalAlpha=.16+.5*Math.sin(Math.max(0,Math.min(1,bl.p))*Math.PI);
 x.save();x.translate(bx,by);x.rotate(Math.sin(t*.7+i*1.3)*.14);
