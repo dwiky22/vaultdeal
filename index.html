@@ -572,6 +572,39 @@ html[data-theme="light"] .usdcBgCoin img{opacity:calc(var(--o,.16)*.75);filter:d
 html[data-theme="light"] .usdcBgCoin::after{border-color:rgba(37,99,235,.28)}
 @media(max-width:700px){.usdcBgCoin:nth-child(n+5){display:none}}
 @media(prefers-reduced-motion:reduce){.usdcBgCoin,.usdcBgCoin img,.usdcBgCoin::after{animation:none!important}}
+
+/* ===== Wallet-status responsive UI ===== */
+.walletStatus{margin:16px 0 4px;border:1px solid rgba(125,211,252,.35);border-radius:20px;padding:18px 20px;background:linear-gradient(135deg,rgba(37,99,235,.22),rgba(14,165,233,.08));backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.08)}
+.walletStatus.warn{border-color:rgba(251,191,36,.6);background:linear-gradient(135deg,rgba(69,26,3,.72),rgba(59,18,32,.5))}
+.walletStatus.action{border-color:rgba(52,211,153,.55);background:linear-gradient(135deg,rgba(6,60,40,.55),rgba(37,99,235,.22))}
+.walletStatus.arbiter{border-color:rgba(203,213,225,.6)}
+.wsTop{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.wsMain{flex:1 1 320px;min-width:0}
+.wsTitle{font-size:clamp(19px,3vw,25px);font-weight:900;color:#fff;line-height:1.2;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wsSub{color:#c3d2e8;font-size:14px;line-height:1.6;margin-top:6px}
+.wsChips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.wsChip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid rgba(148,184,230,.35);background:rgba(4,10,22,.45);color:#dbeafe;font-size:12.5px;font-weight:800}
+.wsChip.hot{border-color:rgba(52,211,153,.6);color:#a7f3d0}
+.wsChip.wait{border-color:rgba(251,191,36,.55);color:#fde68a}
+.wsActions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wsActions .btn,.wsActions .btn2{border-radius:999px;padding:12px 20px;white-space:nowrap}
+.wsUrgent{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.wsUrgent a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 15px;border-radius:14px;border:1px solid rgba(52,211,153,.4);background:rgba(4,20,14,.5);color:#eef3fb;text-decoration:none;font-size:14px}
+.wsUrgent a:hover{border-color:#34d399}
+.wsUrgent a b{white-space:nowrap;color:#a7f3d0}
+.tabBadge{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;margin-left:8px;border-radius:999px;background:#f43f5e;color:#fff;font-size:12.5px;font-weight:900;vertical-align:2px;box-shadow:0 0 0 3px rgba(244,63,94,.22);animation:pulseGlow 1.8s ease-in-out infinite}
+.tabBadge.hidden{display:none!important}
+html[data-theme="light"] .walletStatus{background:linear-gradient(135deg,rgba(191,219,254,.85),rgba(255,255,255,.9));border-color:rgba(37,99,235,.35);box-shadow:0 18px 44px rgba(30,64,175,.14)}
+html[data-theme="light"] .walletStatus.warn{background:linear-gradient(135deg,#fff7e0,#ffe4e6);border-color:#f0d9a8}
+html[data-theme="light"] .walletStatus.action{background:linear-gradient(135deg,#dcfce7,#dbeafe);border-color:rgba(5,150,105,.45)}
+html[data-theme="light"] .wsTitle{color:#0b1b33}
+html[data-theme="light"] .wsSub{color:#3d5878}
+html[data-theme="light"] .wsChip{background:rgba(255,255,255,.85);color:#1e3a5f;border-color:#b9cfea}
+html[data-theme="light"] .wsChip.hot{color:#065f46;border-color:rgba(5,150,105,.5)}
+html[data-theme="light"] .wsChip.wait{color:#92400e;border-color:#f0d9a8}
+html[data-theme="light"] .wsUrgent a{background:rgba(255,255,255,.88);color:#0b1b33;border-color:rgba(5,150,105,.4)}
+html[data-theme="light"] .wsUrgent a b{color:#065f46}
+@media(max-width:640px){.walletStatus{padding:16px}.wsActions{width:100%}.wsActions .btn,.wsActions .btn2{flex:1 1 44%}.wsUrgent a{flex-direction:column;align-items:flex-start}}
 </style>
 </head>
 <body>
@@ -670,10 +703,11 @@ html[data-theme="light"] .usdcBgCoin::after{border-color:rgba(37,99,235,.28)}
 <div id="appView" class="hidden">
 <div class="appHead"><h2>VaultDeal App</h2><span class="badge">ARC TESTNET</span></div>
 <p class="sub"><b>Buyers:</b> browse the Marketplace and click <b>Buy</b> — your USDC locks in escrow, never sent to the seller upfront. <b>Sellers:</b> use the Sell menu to list an account or digital good. Funds stay locked in the contract until both sides confirm.</p>
+<div id="walletStatus" class="walletStatus" role="status" aria-live="polite"></div>
 <nav class="appTabs" role="tablist" aria-label="VaultDeal menus">
-<button id="tabMarket" role="tab" aria-selected="true" aria-controls="tabPanelMarket" class="active" onclick="showTab('market')"><svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Marketplace — Buy</button>
-<button id="tabSell" role="tab" aria-selected="false" aria-controls="tabPanelSell" onclick="showTab('sell')"><svg class="vdIcon" aria-hidden="true"><use href="#i-tag"/></svg> Sell — list an item</button>
-<button id="tabMine" role="tab" aria-selected="false" aria-controls="tabPanelMine" onclick="showTab('mine')"><svg class="vdIcon" aria-hidden="true"><use href="#i-list"/></svg> My deals &amp; history</button>
+<button id="tabMarket" role="tab" aria-selected="true" aria-controls="tabPanelMarket" class="active" onclick="showTab('market')"><svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Marketplace — Buy<span class="tabBadge hidden" id="marketBadge" aria-label="buyer actions waiting"></span></button>
+<button id="tabSell" role="tab" aria-selected="false" aria-controls="tabPanelSell" onclick="showTab('sell')"><svg class="vdIcon" aria-hidden="true"><use href="#i-tag"/></svg> Sell — list an item<span class="tabBadge hidden" id="sellBadge" aria-label="seller actions waiting"></span></button>
+<button id="tabMine" role="tab" aria-selected="false" aria-controls="tabPanelMine" onclick="showTab('mine')"><svg class="vdIcon" aria-hidden="true"><use href="#i-list"/></svg> My deals &amp; history<span class="tabBadge hidden" id="mineBadge" aria-label="actions waiting"></span></button>
 <button id="tabLive" role="tab" aria-selected="false" aria-controls="tabPanelLive" onclick="showTab('live')"><svg class="vdIcon" aria-hidden="true"><use href="#i-activity"/></svg> Live on Arc</button>
 </nav>
 <div id="dealView"></div>
@@ -953,13 +987,13 @@ async function shareDeal(id){ const url=location.origin+location.pathname+"?deal
 function addrHtml(a){ if(!a||a===ethers.ZeroAddress) return "—";
   return `${identicon(a,22)} <span class="walletName">${walletName(a)}</span> <a class="addrLink mono" href="${EXPLORER}/address/${a}" target="_blank" rel="noopener" title="View on Arc explorer">${short(a)} ↗</a><button class="copyBtn" onclick="copyText('${a}','Address copied')" aria-label="Copy address ${short(a)}">Copy</button>`; }
 async function switchToArc(){ if(!window.ethereum){ toast("No wallet found.","err"); return; }
-  try{ await ensureArcNetwork(new ethers.BrowserProvider(window.ethereum)); checkNetwork(); toast("Switched to Arc Testnet ✓","ok"); }
+  try{ await ensureArcNetwork(new ethers.BrowserProvider(window.ethereum)); checkNetwork(); refreshWalletStatus(); toast("Switched to Arc Testnet ✓","ok"); }
   catch(e){ toast(friendlyError(e),"err"); } }
 async function checkNetwork(){ const b=$("netBanner"); if(!b||!window.ethereum){ if(b)b.classList.remove("show"); return; }
   try{ const cid=await window.ethereum.request({method:"eth_chainId"});
     b.classList.toggle("show", !!account && parseInt(cid,16)!==CHAIN_ID);
   }catch{ b.classList.remove("show"); } }
-if(window.ethereum?.on) window.ethereum.on("chainChanged", ()=>{ checkNetwork(); refreshBalance(); });
+if(window.ethereum?.on) window.ethereum.on("chainChanged", ()=>{ checkNetwork(); refreshBalance(); refreshWalletStatus(); });
 setInterval(()=>{ document.querySelectorAll("[data-countdown]").forEach(el=>{
   const left=Number(el.dataset.countdown)-Math.floor(Date.now()/1000);
   el.textContent = left<=0 ? "expired" : timeLeft(Number(el.dataset.countdown)); }); },1000);
@@ -1058,7 +1092,7 @@ async function connect(){
   signer = await provider.getSigner();
   account = await signer.getAddress();
   try{ localStorage.setItem("vaultdeal-wallet-connected","1"); }catch{}
-  updateWalletUI(); checkNetwork();
+  updateWalletUI(); checkNetwork(); refreshWalletStatus();
   refreshBalance();
   loadMyDeals(); loadTxHistory();
   const id = new URLSearchParams(location.search).get("deal");
@@ -1106,7 +1140,7 @@ async function disconnect(){
   try{ localStorage.removeItem("vaultdeal-wallet-connected"); }catch{}
   try{ await window.ethereum?.request({method:"wallet_revokePermissions", params:[{eth_accounts:{}}]}); }catch{}
   signer = null; account = null;
-  updateWalletUI(); checkNetwork();
+  updateWalletUI(); checkNetwork(); refreshWalletStatus();
   const id = new URLSearchParams(location.search).get("deal");
   if(id !== null) showDeal(BigInt(id));
 }
@@ -1134,7 +1168,7 @@ function restoreWallet(){
       signer = await new ethers.BrowserProvider(window.ethereum).getSigner(accs[0]);
       account = await signer.getAddress();
       try{ localStorage.setItem("vaultdeal-wallet-connected","1"); }catch{}
-      updateWalletUI(); checkNetwork(); refreshBalance();
+      updateWalletUI(); checkNetwork(); refreshBalance(); refreshWalletStatus();
       loadMyDeals(); loadTxHistory();
       return account;
     }catch{ return null; }
@@ -1149,19 +1183,161 @@ if(window.ethereum?.on) window.ethereum.on("accountsChanged", async accs => {
     await new Promise(r => setTimeout(r, 900));
     const again = await window.ethereum.request({method:"eth_accounts"}).catch(() => []);
     if(again && again.length){ accs = again; }
-    else { signer = null; account = null; updateWalletUI(); checkNetwork(); return; }
+    else { signer = null; account = null; updateWalletUI(); checkNetwork(); refreshWalletStatus(); return; }
   }
   if(!account || accs[0].toLowerCase() !== account.toLowerCase()){
     try{
       signer = await new ethers.BrowserProvider(window.ethereum).getSigner(accs[0]);
       account = await signer.getAddress();
       try{ localStorage.setItem("vaultdeal-wallet-connected","1"); }catch{}
-      updateWalletUI(); checkNetwork(); refreshBalance(); loadMyDeals(); loadTxHistory();
+      updateWalletUI(); checkNetwork(); refreshBalance(); refreshWalletStatus(); loadMyDeals(); loadTxHistory();
       const id = new URLSearchParams(location.search).get("deal");
       if(id !== null) showDeal(BigInt(id));
     }catch{}
   }
 });
+
+// ===== Wallet-status responsive UI =====
+// The app adapts to whoever is connected: not connected -> connect prompt;
+// brand-new wallet -> empty status + sell/buy invitation; active seller /
+// buyer -> their waiting actions front and centre; arbiter -> disputes
+// waiting for a ruling; wrong network -> switch warning. Recomputed on
+// connect, account switch, chain switch, disconnect and every 30s.
+let walletStatusToken = 0;
+function setTabBadge(id, n){
+  const el = $(id); if(!el) return;
+  el.textContent = n > 9 ? "9+" : String(n);
+  el.classList.toggle("hidden", !n);
+}
+function wsChips(list){
+  return list.length ? '<div class="wsChips">' + list.map(([t,cls]) =>
+    `<span class="wsChip ${cls||""}">${esc(t)}</span>`).join("") + "</div>" : "";
+}
+async function refreshWalletStatus(){
+  const box = $("walletStatus"); if(!box) return;
+  const token = ++walletStatusToken;
+  const setBadges = (mine, sell, market) => { setTabBadge("mineBadge",mine); setTabBadge("sellBadge",sell); setTabBadge("marketBadge",market); };
+  if(!account){
+    setBadges(0,0,0);
+    box.className = "walletStatus";
+    box.innerHTML = `<div class="wsTop"><div class="wsMain">
+      <div class="wsTitle"><svg class="vdIcon" aria-hidden="true"><use href="#i-eye"/></svg> Wallet not connected</div>
+      <div class="wsSub">Connect your wallet and VaultDeal reads it automatically: if you already sold or locked USDC, your seller/buyer status and next actions appear here. A brand-new wallet starts empty.</div>
+      </div><div class="wsActions"><button class="btn" onclick="connect().catch(e=>alert(friendlyError(e)))">Connect wallet</button></div></div>`;
+    return;
+  }
+  // Wrong network beats everything else.
+  let chainId = null;
+  try{ chainId = parseInt(await window.ethereum.request({method:"eth_chainId"}), 16); }catch{}
+  if(token !== walletStatusToken) return;
+  if(chainId !== null && chainId !== CHAIN_ID){
+    setBadges(0,0,0);
+    box.className = "walletStatus warn";
+    box.innerHTML = `<div class="wsTop"><div class="wsMain">
+      <div class="wsTitle"><svg class="vdIcon" aria-hidden="true"><use href="#i-alert"/></svg> Wrong network</div>
+      <div class="wsSub">Wallet <span class="mono">${short(account)}</span> is connected, but not on Arc Testnet (chain 5042002). Switch network to see your seller/buyer status and act on deals.</div>
+      </div><div class="wsActions"><button class="btn" onclick="switchToArc()">Switch to Arc Testnet</button></div></div>`;
+    return;
+  }
+  box.className = "walletStatus";
+  box.innerHTML = `<div class="wsTop"><div class="wsMain">
+    <div class="wsTitle"><span class="spinner"></span> Reading your wallet…</div>
+    <div class="wsSub">Checking onchain whether <span class="mono">${short(account)}</span> is a seller, buyer, or arbiter.</div></div></div>`;
+  try{
+    const me = account.toLowerCase();
+    const [ids, arbiterAddr] = await Promise.all([
+      readCall(c => c.dealsOf(account)).then(x => x.map(Number)),
+      readCall(c => c.arbiter()).catch(() => ethers.ZeroAddress)]);
+    const isArbiter = arbiterAddr && arbiterAddr !== ethers.ZeroAddress && arbiterAddr.toLowerCase() === me;
+    const deals = await Promise.all(ids.map(async id =>
+      ({id, d: await readCall(c => c.getDeal(id)).catch(() => null)})));
+    let arbiterDisputes = [];
+    if(isArbiter){
+      const total = Number(await readCall(c => c.dealsCount()).catch(() => 0));
+      const scan = [];
+      for(let i = total - 1; i >= Math.max(0, total - 100); i--) scan.push(i);
+      const found = await Promise.all(scan.map(async id =>
+        ({id, d: await readCall(c => c.getDeal(id)).catch(() => null)})));
+      arbiterDisputes = found.filter(x => x.d && Number(x.d.status) === 3);
+    }
+    if(token !== walletStatusToken || !account || account.toLowerCase() !== me) return;
+    const sellerDeals = deals.filter(x => x.d && x.d.seller.toLowerCase() === me);
+    const buyerDeals  = deals.filter(x => x.d && x.d.buyer !== ethers.ZeroAddress && x.d.buyer.toLowerCase() === me);
+    const urgent = [];   // {id, label} — action needed from THIS wallet now
+    let sellActions = 0, buyActions = 0, openListings = 0, waitingOther = 0;
+    for(const {id, d} of deals){
+      if(!d) continue;
+      const st = Number(d.status), seller = d.seller.toLowerCase() === me;
+      if(seller && st === 0) openListings++;
+      if(seller && st === 1){ urgent.push({id, label:`Deliver the secret details for “${d.title}” — buyer already locked ${fmt(d.price)} USDC`}); sellActions++; }
+      else if(seller && st === 2 && !d.sellerConfirmed){ urgent.push({id, label:`Confirm deal “${d.title}” to release your ${fmt(BigInt(d.price) - BigInt(d.price)/100n)} USDC`}); sellActions++; }
+      else if(!seller && st === 2 && !d.buyerConfirmed){ urgent.push({id, label:`Check delivery and confirm “${d.title}” — or open a dispute`}); buyActions++; }
+      else if(st === 3){ urgent.push({id, label:`Dispute open on “${d.title}” — argue with evidence (48h deadline)`}); seller ? sellActions++ : buyActions++; }
+      else if(st === 1 && !seller) waitingOther++;            // buyer waiting for delivery
+      else if(st === 2) waitingOther++;                        // waiting for the other side to confirm
+    }
+    for(const {id, d} of arbiterDisputes)
+      if(!urgent.some(u => u.id === id))
+        urgent.push({id, label:`Arbiter ruling needed on disputed deal “${d.title}” (${fmt(d.price)} USDC frozen)`});
+    const totalActions = urgent.length;
+    setBadges(totalActions, sellActions, buyActions);
+    const roles = [];
+    if(sellerDeals.length) roles.push(`Seller · ${sellerDeals.length} deal${sellerDeals.length>1?"s":""}`);
+    if(buyerDeals.length) roles.push(`Buyer · ${buyerDeals.length} deal${buyerDeals.length>1?"s":""}`);
+    if(isArbiter) roles.push("Arbiter");
+    const chips = [];
+    if(totalActions) chips.push([`${totalActions} action${totalActions>1?"s":""} waiting for you`, "hot"]);
+    if(openListings) chips.push([`${openListings} open listing${openListings>1?"s":""} waiting for a buyer`, "wait"]);
+    if(waitingOther) chips.push([`${waitingOther} deal${waitingOther>1?"s":""} waiting on the other side`, "wait"]);
+    if(arbiterDisputes.length) chips.push([`${arbiterDisputes.length} dispute${arbiterDisputes.length>1?"s":""} to rule`, "hot"]);
+    let title, sub, actions;
+    if(isArbiter && arbiterDisputes.length){
+      box.className = "walletStatus arbiter action";
+      title = "You are the ARBITER — disputes waiting";
+      sub = "Read the encrypted argument chat and evidence, then rule with a written reason. You only direct the frozen USDC, you can never take it.";
+      actions = `<button class="btn" onclick="showTab('mine')">Open arbiter panel</button>`;
+    }else if(totalActions){
+      box.className = "walletStatus action";
+      title = `Action needed — you are ${roles.join(" + ") || "connected"}`;
+      sub = "Your connected wallet has a next step waiting below. Open the deal and finish it — funds stay locked until both sides confirm.";
+      actions = `<button class="btn" onclick="showTab('mine')">My deals (${totalActions})</button>`;
+    }else if(!deals.length && !isArbiter){
+      box.className = "walletStatus";
+      title = "New wallet — no deals yet";
+      sub = `Wallet ${short(account)} has never sold or locked USDC here, so there is no status yet. List something to become a seller, or buy from the Marketplace to become a buyer — your status then appears automatically.`;
+      actions = `<button class="btn" onclick="showTab('sell')">Sell — list an item</button><button class="btn2" onclick="showTab('market')">Browse Marketplace</button>`;
+    }else{
+      box.className = "walletStatus" + (isArbiter ? " arbiter" : "");
+      title = `Connected as ${roles.join(" + ") || "viewer"}`;
+      sub = openListings
+        ? "Your listing is live in the Marketplace. When a buyer locks USDC, the secret delivery form appears here automatically."
+        : waitingOther
+          ? "Nothing for you to do right now — your deal is waiting on the other side. This status updates automatically."
+          : "All your deals are settled. Sell again or browse the Marketplace for the next one.";
+      actions = `<button class="btn" onclick="showTab('mine')">My deals &amp; history</button><button class="btn2" onclick="showTab('sell')">Sell another item</button>`;
+    }
+    const urgentHtml = urgent.length
+      ? '<div class="wsUrgent">' + urgent.slice(0,4).map(u =>
+          `<a href="?deal=${u.id}#app"><span>${esc(u.label)}</span><b>Open deal #${u.id} →</b></a>`).join("") +
+        (urgent.length > 4 ? `<a href="#" onclick="showTab('mine');return false"><span>…and ${urgent.length-4} more waiting</span><b>My deals →</b></a>` : "") + "</div>"
+      : "";
+    box.innerHTML = `<div class="wsTop"><div class="wsMain">
+      <div class="wsTitle">${identicon(account,30)} ${esc(title)}</div>
+      <div class="wsSub">${esc(sub)} <span class="mono">${short(account)}</span></div>
+      ${wsChips(chips)}</div>
+      <div class="wsActions">${actions}</div></div>${urgentHtml}`;
+  }catch(e){
+    if(token !== walletStatusToken) return;
+    box.className = "walletStatus warn";
+    box.innerHTML = `<div class="wsTop"><div class="wsMain">
+      <div class="wsTitle">Wallet connected — status unavailable</div>
+      <div class="wsSub">Could not read your deals from Arc Testnet right now. Your funds and deals are safe onchain; retry in a moment.</div></div>
+      <div class="wsActions"><button class="btn2" onclick="refreshWalletStatus()">Retry</button></div></div>`;
+  }
+}
+setInterval(() => { if(!document.hidden) refreshWalletStatus(); }, 30000);
+
+refreshWalletStatus();
 restoreWallet();
 async function needSigner(){
   if(!signer) await connect();
@@ -1179,7 +1355,7 @@ async function send(txPromise, msgId, okText){
   msg(msgId, "Transaction sent, waiting for confirmation…\n" + EXPLORER + "/tx/" + tx.hash);
   await tx.wait();
   msg(msgId, okText + "\n" + EXPLORER + "/tx/" + tx.hash, "ok");
-  refreshStats(); refreshBalance();
+  refreshStats(); refreshBalance(); refreshWalletStatus();
   return tx;
 }
 
