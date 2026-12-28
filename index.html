@@ -402,7 +402,9 @@ html[data-theme="light"] .sellerVolume{color:#42597a}
 .stepper div.on i{box-shadow:0 0 14px rgba(56,189,248,.45)}
 .stepper div.cur{color:#e0f2fe}
 .stepper div.cur i::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 15%,rgba(255,255,255,.75) 50%,transparent 85%);animation:shimmer 1.6s ease-in-out infinite}
-.stepper div.done{color:#86efac}.stepper div.done i{background:linear-gradient(90deg,#059669,#34d399)}
+.stepper div.done{color:#86efac}.stepper div.done i{background:linear-gradient(90deg,#059669,#34d399);box-shadow:0 0 12px rgba(52,211,153,.35)}
+.stepper div.todo{color:#6b7280;opacity:.8}.stepper div.todo i{background:#3a3f4a;box-shadow:none}
+.stepper div.finalDone{color:#4ade80}.stepper div.finalDone i{background:linear-gradient(90deg,#16a34a,#4ade80);box-shadow:0 0 16px rgba(74,222,128,.55)}
 @media(max-width:640px){.marketTools{align-items:flex-start}.toasts{right:12px;bottom:12px}.emptyState,.errorState{padding:40px 18px}}
 
 /* Menu navigation: unmistakable active tab + panel entrance + scroll offset */
@@ -516,6 +518,8 @@ html[data-theme="light"] .stepper i{background:#c9dcf2}
 html[data-theme="light"] .stepper div.on{color:#1d4ed8}
 html[data-theme="light"] .stepper div.cur{color:#0b1b33}
 html[data-theme="light"] .stepper div.done{color:#15803d}
+html[data-theme="light"] .stepper div.todo{color:#94a3b8}html[data-theme="light"] .stepper div.todo i{background:#dbe4f0}
+html[data-theme="light"] .stepper div.finalDone{color:#15803d}
 html[data-theme="light"] .copyBtn{background:#fff;border-color:#b9cfea;color:#3d5878}
 html[data-theme="light"] .copyBtn:hover{color:#0b1b33;border-color:#2563eb}
 html[data-theme="light"] .addrLink{color:#3d5878}
@@ -1985,9 +1989,9 @@ async function showDeal(id){
   else if((st === 2 || st === 3 || st === 4) && isBuyer) actions += `<button class="btn" id="aReveal"><svg class="vdIcon" aria-hidden="true"><use href="#i-key"/></svg> Reveal delivery details</button><div id="credsOut" style="margin-top:12px"></div>`;
   if(st === 2 && isSeller && !d.sellerConfirmed) actions += `<button class="btn" id="aSellerConfirm">✓ Confirm deal (seller)</button>`;
   if(st === 2 && isSeller && !d.sellerConfirmed) notes += `<p class="sub" style="margin:14px 0 0"><b>Seller:</b> you may confirm any time after delivery. Funds still release only when the buyer also confirms — the buyer must reveal and check the delivery first, so their Confirm may come after yours.</p>`;
-  if(st === 2 && isSeller && !d.buyerConfirmed && nowSec > confirmDeadline) actions += `<button class="btnDanger" id="aDispute">Appeal / open dispute (buyer silent past confirm window)</button>`;
-  if(st === 2 && isSeller && !d.buyerConfirmed && nowSec <= confirmDeadline)
-    notes += `<p class="sub" style="margin:14px 0 0">If the buyer stays silent past the confirm window (<span class="countdown" data-countdown="${confirmDeadline}">${timeLeft(confirmDeadline)}</span>), an <b>Appeal / open dispute</b> button appears here automatically on refresh.</p>`;
+  if(st === 2 && isSeller && !d.buyerConfirmed && nowSec > confirmDeadline) actions += `<button class="btnDanger" id="aDispute">Open dispute — appeal (buyer silent past confirm window)</button>`;
+  if(st === 2 && isSeller && !d.buyerConfirmed && nowSec <= confirmDeadline) actions += `<button class="btnDanger" id="aDisputeLocked" aria-disabled="true" title="Unlocks when the confirm window ends">Open dispute (unlocks after confirm window)</button>`;
+  if(st === 2 && isSeller) notes += `<p class="sub" style="margin:14px 0 0"><b>Open dispute (seller):</b> if the buyer will not confirm, dispute freezes the USDC, both sides debate with evidence in the dispute chat, and the AI arbiter decides. To protect the buyer\'s checking time, the contract unlocks a seller dispute when the confirm window ends${!d.buyerConfirmed && nowSec <= confirmDeadline ? ` (<span class="countdown" data-countdown="${confirmDeadline}">${timeLeft(confirmDeadline)}</span> left)` : ""}${d.buyerConfirmed ? " — the buyer already confirmed, so just press Confirm deal to release your payment" : ""}.</p>`;
   if(st === 2) notes += `<div class="confirmSummary" role="status"><span><svg class="vdIcon" aria-hidden="true"><use href="#i-lock"/></svg> <b>Two-confirmation:</b> funds release only when <b>both</b> sides confirm.</span><span class="csItem ${d.buyerConfirmed ? "yes" : "no"}"><svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Buyer: ${d.buyerConfirmed ? "✓ confirmed" : "✗ not yet"}</span><span class="csItem ${d.sellerConfirmed ? "yes" : "no"}"><svg class="vdIcon" aria-hidden="true"><use href="#i-tag"/></svg> Seller: ${d.sellerConfirmed ? "✓ confirmed" : "✗ not yet"}</span></div>
   <details class="accordion"><summary><svg class="vdIcon" aria-hidden="true"><use href="#i-lock"/></svg> Two-confirmation rule — how funds release</summary><div class="accBody">
   <p>Funds release only when <b>both</b> buyer and seller press <b>Confirm deal</b>. Until both have confirmed, the USDC stays locked in the contract and nobody can move it alone.</p>
@@ -2034,7 +2038,7 @@ async function showDeal(id){
       ${d.description ? `<p class="dealDesc">${esc(d.description)}</p>` : `<p class="dealDesc dealDescEmpty">The seller did not add a description for this listing.</p>`}
     </div>
     ${parties}
-    <div class="stepper" aria-label="Deal progress: ${STATUS[st]}">${steps.map((s,i)=>`<div class="${st===5||st===6?'':i<stepIdx?'done':i===stepIdx?'on cur':''}"><i></i>${i<stepIdx&&st!==5&&st!==6?'✓ ':''}${s}</div>`).join("")}</div>
+    <div class="stepper" aria-label="Deal progress: ${STATUS[st]}">${steps.map((s,i)=>`<div class="${st===4?(i===3?'done finalDone':'done'):st===5||st===6?'todo':i<stepIdx?'done':i===stepIdx?'on cur':'todo'}"><i></i>${(st===4||(i<stepIdx&&st!==5&&st!==6))?'✓ ':''}${s}</div>`).join("")}</div>
     <div class="kv"><span>Price (locked in escrow)</span><b class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(d.price)} USDC</b></div>
     <div class="kv"><span>Seller receives on success</span><b class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(d.price - d.price/100n)} USDC (1% fee)</b></div>
     ${rep?`<div class="kv"><span>Seller reputation</span><b><svg class="vdIcon" aria-hidden="true"><use href="#i-star"/></svg> ${rep.successes} completed · ${fmt(rep.volume)} USDC volume · ${rep.disputesLost} disputes lost</b></div>`:""}
@@ -2120,10 +2124,11 @@ async function showDeal(id){
   on("aCancelBefore", async () => { await send((await needRoleSigner(d.buyer,"buyer")).cancelBeforeDelivery(id), "dealMsg", "Cancelled — refunded in full."); showDeal(id); });
   on("aRefundNoDel", async () => { await send((await needRoleSigner(d.buyer,"buyer")).claimRefundNoDelivery(id), "dealMsg", "Refunded in full."); showDeal(id); });
   on("aSellerRefund", async () => { if(!confirm("Refund the buyer 100% voluntarily? This ends the deal and cannot be undone.")) return; await send((await needRoleSigner(d.seller,"seller")).sellerRefund(id), "dealMsg", "Buyer refunded in full."); showDeal(id); });
+  on("aDisputeLocked", async () => { msg("dealMsg", "Seller dispute unlocks when the confirm window ends if the buyer has not confirmed. Until then the buyer is still checking the delivery; funds stay locked in escrow.", "err"); });
   on("aDispute", async () => {
     $("disputeForm").innerHTML = `<div class="chatBox"><h3 style="margin:0 0 8px"><svg class="vdIcon" aria-hidden="true"><use href="#i-scale"/></svg> Open a dispute</h3>
       <p class="sub" style="margin-bottom:4px">Funds freeze immediately. Explain the problem and attach evidence below.</p>
-      <details class="accordion"><summary><svg class="vdIcon" aria-hidden="true"><use href="#i-scale"/></svg> How opening a dispute works</summary><div class="accBody"><p>This becomes the first message in the dispute chat — the seller can reply with their argument and evidence, and the arbiter decides from both sides. Screen-recording video is the main evidence. Never include plaintext passwords.</p></div></details>
+      <details class="accordion"><summary><svg class="vdIcon" aria-hidden="true"><use href="#i-scale"/></svg> How opening a dispute works</summary><div class="accBody"><p>This becomes the first message in the dispute chat — the other side can reply with their argument and evidence, and the arbiter decides from both sides. Screen-recording video is the main evidence. Never include plaintext passwords.</p></div></details>
       <p class="sub"><b>Evidence checklist (required):</b></p>
       <label style="display:block;font-weight:600"><input type="checkbox" id="chkShot" style="width:auto"> Screen-recording video of the login attempt attached below (strongest evidence — screenshots are easy to edit), or screenshot if video is impossible</label>
       <label style="display:block;font-weight:600"><input type="checkbox" id="chkTime" style="width:auto"> I state when I tried (date/time) in my argument</label>
