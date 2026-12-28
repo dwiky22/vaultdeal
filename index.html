@@ -971,7 +971,7 @@ const ABI = [
  "event DealDisputed(uint256 indexed id,bytes32 evidenceHash)"
 ];
 const STATUS = ["Open — waiting for buyer","Funded — payment locked","Delivered — check & confirm","Disputed — funds frozen","Completed ✓","Refunded","Cancelled"];
-let account = null, signer = null;
+let account = null, signer = null, openDealId = null;
 // Read-only calls use a pool of official Arc Testnet RPCs (Circle primary +
 // Blockdaemon / dRPC / QuickNode backups from docs.arc.io). One slow or
 // rate-limited endpoint must never blank the Marketplace: every read races a
@@ -1025,6 +1025,16 @@ function clearPrivatePanels(){
   const md = $("myDeals"), tx = $("txHistory");
   if(md) md.innerHTML = '<p class="sub">Connect your wallet to see your deals.</p>';
   if(tx) tx.innerHTML = '<p class="sub">Connect your wallet to see your transaction history.</p>';
+}
+// Re-render the deal currently on screen for whoever is connected NOW.
+// The open deal is tracked in openDealId, not only in the URL: switching
+// tabs strips ?deal= from the URL, so reading the URL alone missed the
+// open panel and left the previous wallet's role/menu (e.g. BUYER +
+// Reveal) on screen after switching to the seller wallet.
+function rerenderOpenDeal(){
+  const id = openDealId !== null ? openDealId
+    : parseDealId(new URLSearchParams(location.search).get("deal"));
+  if(id !== null) showDeal(id);
 }
 function toast(text, kind = "info"){
   const box = document.getElementById("toasts"); if(!box) return;
@@ -1181,13 +1191,12 @@ async function connect(){
   await ensureArcNetwork(provider);
   signer = await provider.getSigner();
   account = await signer.getAddress();
-  try{ localStorage.setItem("vaultdeal-wallet-connected","1"); }catch{}
+  try{ localStorage.setItem("vaultdeal-wallet-connected","1"); localStorage.removeItem("vaultdeal-wallet-disconnected"); }catch{}
   updateWalletUI(); checkNetwork(); refreshWalletStatus();
   refreshBalance();
   loadMyDeals(); loadTxHistory();
   renderMarketCards();
-  const id = parseDealId(new URLSearchParams(location.search).get("deal"));
-  if(id !== null) showDeal(id);
+  rerenderOpenDeal();
   return signer;
 }
 $("connectBtn").onclick = async () => {
@@ -1228,12 +1237,11 @@ async function refreshBalance(){
   }catch{ b.textContent = "— USDC"; }
 }
 async function disconnect(){
-  try{ localStorage.removeItem("vaultdeal-wallet-connected"); }catch{}
+  try{ localStorage.removeItem("vaultdeal-wallet-connected"); localStorage.setItem("vaultdeal-wallet-disconnected","1"); }catch{}
   try{ await window.ethereum?.request({method:"wallet_revokePermissions", params:[{eth_accounts:{}}]}); }catch{}
   signer = null; account = null;
   updateWalletUI(); checkNetwork(); refreshWalletStatus(); clearPrivatePanels(); renderMarketCards();
-  const id = parseDealId(new URLSearchParams(location.search).get("deal"));
-  if(id !== null) showDeal(id);
+  rerenderOpenDeal();
 }
 $("disconnectBtn").onclick = () => disconnect();
 // Silent reconnect: opening a deal link reloads the page, and some wallets
@@ -1249,7 +1257,12 @@ function restoreWallet(){
     try{
       if(!window.ethereum) return null;
       let wanted = false;
-      try{ wanted = localStorage.getItem("vaultdeal-wallet-connected") === "1"; }catch{}
+      try{
+        // Explicit logout sticks: never silently reconnect after it,
+        // even if the wallet ignored wallet_revokePermissions.
+        if(localStorage.getItem("vaultdeal-wallet-disconnected") === "1") return null;
+        wanted = localStorage.getItem("vaultdeal-wallet-connected") === "1";
+      }catch{}
       const accs = await Promise.race([
         window.ethereum.request({method:"eth_accounts"}),
         new Promise(res => setTimeout(() => res(null), 3500))]);
@@ -1267,26 +1280,68 @@ function restoreWallet(){
   })();
   return walletRestorePromise;
 }
+// Account switch = full role re-render. The previous wallet's panel
+// (role banner, Reveal/Confirm buttons, revealed secrets) must never
+// survive a switch: wipe it immediately, then render the open deal
+// fresh for the new wallet (seller sees Confirm seller and no Reveal;
+// buyer sees the reveal flow and no seller Confirm).
+let accountSyncBusy = false, accountSyncPending;
+async function applyAccountChange(addr){
+  if(accountSyncBusy){ accountSyncPending = addr; return; }
+  accountSyncBusy = true;
+  try{
+    if(addr && account && addr.toLowerCase() === account.toLowerCase()){
+      rerenderOpenDeal(); // same account: self-heal any stale panel
+      return;
+    }
+    showDealToken++; // kill any in-flight render for the old wallet
+    const dv = $("dealView");
+    if(dv && openDealId !== null)
+      dv.innerHTML = '<div class="card" style="margin:26px 0" role="status"><p class="sub" style="margin:0"><span class="spinner"></span>Wallet switched — re-reading your role on this deal…</p></div>';
+    if(!addr){
+      signer = null; account = null;
+      updateWalletUI(); checkNetwork(); refreshWalletStatus(); clearPrivatePanels(); renderMarketCards();
+      rerenderOpenDeal();
+      return;
+    }
+    signer = await new ethers.BrowserProvider(window.ethereum).getSigner(addr);
+    account = await signer.getAddress();
+    try{ localStorage.setItem("vaultdeal-wallet-connected","1"); localStorage.removeItem("vaultdeal-wallet-disconnected"); }catch{}
+    updateWalletUI(); checkNetwork(); refreshBalance(); refreshWalletStatus(); clearPrivatePanels(); renderMarketCards(); loadMyDeals(); loadTxHistory();
+    rerenderOpenDeal();
+  }catch{ rerenderOpenDeal(); }
+  finally{
+    accountSyncBusy = false;
+    if(accountSyncPending !== undefined){
+      const pending = accountSyncPending; accountSyncPending = undefined;
+      applyAccountChange(pending);
+    }
+  }
+}
 if(window.ethereum?.on) window.ethereum.on("accountsChanged", async accs => {
   if(!accs.length){
     // Some wallets emit [] transiently (lock / chain switch). Re-check
     // silently before dropping the role; only a real disconnect clears it.
     await new Promise(r => setTimeout(r, 900));
     const again = await window.ethereum.request({method:"eth_accounts"}).catch(() => []);
-    if(again && again.length){ accs = again; }
-    else { signer = null; account = null; updateWalletUI(); checkNetwork(); refreshWalletStatus(); clearPrivatePanels(); renderMarketCards(); return; }
+    if(again && again.length) applyAccountChange(again[0]);
+    else applyAccountChange(null);
+    return;
   }
-  if(!account || accs[0].toLowerCase() !== account.toLowerCase()){
-    try{
-      signer = await new ethers.BrowserProvider(window.ethereum).getSigner(accs[0]);
-      account = await signer.getAddress();
-      try{ localStorage.setItem("vaultdeal-wallet-connected","1"); }catch{}
-      updateWalletUI(); checkNetwork(); refreshBalance(); refreshWalletStatus(); clearPrivatePanels(); renderMarketCards(); loadMyDeals(); loadTxHistory();
-      const id = parseDealId(new URLSearchParams(location.search).get("deal"));
-      if(id !== null) showDeal(id);
-    }catch{}
-  }
+  applyAccountChange(accs[0]);
 });
+// Watchdog: some wallets switch accounts without reliably emitting
+// accountsChanged (or the event is missed), which left the old role on
+// screen indefinitely. While connected, silently compare eth_accounts
+// (never a popup) and apply any switch the event missed.
+setInterval(async () => {
+  if(!window.ethereum || !account || document.hidden) return;
+  try{
+    const accs = await window.ethereum.request({method:"eth_accounts"});
+    if(accs && accs.length && accs[0].toLowerCase() !== account.toLowerCase())
+      applyAccountChange(accs[0]);
+  }catch{}
+}, 4000);
 
 // ===== Wallet-status responsive UI =====
 // The app adapts to whoever is connected: not connected -> connect prompt;
@@ -1761,12 +1816,14 @@ function timeLeft(ts){ const s = ts - Math.floor(Date.now()/1000);
 
 let showDealToken = 0;
 async function showDeal(id){
+  openDealId = id;
   const token = ++showDealToken;
   // Role (seller/buyer) decides which actions render — wait for the silent
   // wallet restore so a Funded deal opened via link shows the seller's
   // delivery form instead of a viewer page.
   if(!account) await restoreWallet();
   if(token !== showDealToken) return;
+  const renderAccount = account ? account.toLowerCase() : null;
   const box = $("dealView");
   box.innerHTML = '<div class="card" style="margin:26px 0" role="status"><p class="sub" style="margin:0"><span class="spinner"></span>Loading deal #'+id+' from Arc Testnet…</p></div>';
   let d;
@@ -1861,6 +1918,11 @@ async function showDeal(id){
   else if(!account) notes += `<p class="sub" style="margin:14px 0 0">Connect your wallet to act on this deal.</p><button class="btn" id="aConnectDeal" style="margin-top:10px">Connect wallet</button>`;
   if(st === 1 && account && !isSeller && !isBuyer) notes += `<p class="sub" style="margin:14px 0 0">You are connected as <span class="mono">${short(account)}</span>, which is not this deal's seller (<span class="mono">${short(d.seller)}</span>) — switch to the seller wallet in your wallet app and the delivery form will appear here automatically.</p>`;
 
+  // Wallet switched while reads were in flight: this render belongs to
+  // the old wallet — discard it and render fresh for the new one, so a
+  // slow stale render can never overwrite the correct role/menu.
+  if(token !== showDealToken) return;
+  if((account ? account.toLowerCase() : null) !== renderAccount){ showDeal(id); return; }
   box.innerHTML = `<div class="card" style="margin:26px 0">
     <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:start">
       <div><h2 style="font-size:24px">${esc(d.title)}</h2><p class="sub" style="margin:4px 0 0">Deal #${id} · ${esc(d.description||"")}</p></div>
@@ -2048,6 +2110,7 @@ async function renderDisputeChat(id, d, arbiterAddr){
     <button class="btn" id="chatSend" style="margin-top:12px">Send argument</button>`;
   else if(st === 3) html += `<p class="sub">Connect the buyer, seller, or arbiter wallet to take part.</p>`;
   html += `</div>`;
+  if(!box.isConnected) return; // panel re-rendered (e.g. wallet switch)
   box.innerHTML = html;
   const msgs = count ? await readCall(c => c.disputeMessagesOf(id)).catch(()=>[]) : [];
   let out = msgs.length ? "" : '<p class="sub">No arguments yet. Both sides should present their case and evidence here.</p>';
@@ -2072,6 +2135,7 @@ async function renderDisputeChat(id, d, arbiterAddr){
       <div class="who">${role} · <span class="mono">${short(m.sender)}</span></div>${body}
       <div class="when">${when}</div></div>`;
   }
+  if(!box.isConnected) return;
   const cm = $("chatMsgs"); if(cm) cm.innerHTML = out;
   const sendBtn = $("chatSend");
   if(sendBtn) sendBtn.onclick = async () => {
@@ -2224,6 +2288,7 @@ function showTab(name, opts = {}){
   // Switching menus always leaves any open deal behind — otherwise the same
   // deal card stays on top and every menu looks identical.
   if(!opts.keepDeal){
+    openDealId = null; showDealToken++;
     $("dealView").innerHTML = "";
     const params = new URLSearchParams(location.search);
     if(params.has("deal") || params.get("tab") !== name){
