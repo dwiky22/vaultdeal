@@ -352,6 +352,32 @@ section>h2,.secT,.secS{text-align:left}
 .repBadge.warn{color:#fda4af;border-color:rgba(251,113,133,.5);background:rgba(59,18,32,.45)}
 .repBadge.unknown{color:#cbd5e1;border-color:rgba(148,184,230,.35);background:rgba(15,23,42,.5)}
 .listingFoot{display:flex;justify-content:space-between;gap:10px;color:#8496b3;font-size:12px;font-weight:700}
+/* Marketplace card redesign: proof cover shown whole, seller stats never overlap */
+.listing{border-radius:22px}
+.listingImgWrap{aspect-ratio:16/10;background:radial-gradient(420px 200px at 50% 0,rgba(56,150,255,.22),transparent 70%),linear-gradient(160deg,#0a1628,#04070f)}
+.listingImgWrap img{width:100%;height:100%;object-fit:contain;object-position:center;padding:10px;box-sizing:border-box}
+.listing:hover .listingImgWrap img{transform:scale(1.02)}
+.listingImgWrap::after{height:34%}
+.listingBody{gap:10px;padding:18px}
+.listingBody h3{font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+.listingPrice{font-size:27px;letter-spacing:-.01em}
+.sellerRow{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;gap:12px;padding:13px}
+.sellerAvatar{width:44px;height:44px}
+.sellerRow .sellerMain{display:flex;flex-direction:column;gap:7px;min-width:0}
+.sellerRow .sellerAddr{display:flex;align-items:center;flex-wrap:wrap;gap:4px 7px;white-space:normal;overflow:visible;font-size:13.5px;line-height:1.4}
+.sellerRow .sellerAddr .walletName{font-weight:900}
+.sellerRow .copyBtn{margin-left:0}
+.sellerBadges{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sellerBadges .repBadge,.sellerBadges .levelBadge{margin:0;white-space:normal;line-height:1.35}
+.sellerVolume{display:flex;align-items:center;gap:7px;color:#9fb0c9;font-size:12.5px;font-weight:800}
+.listingFoot{flex-wrap:wrap;line-height:1.45}
+.listingFoot span{display:inline-flex;align-items:center;gap:5px}
+.listingActions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:auto;padding-top:4px}
+.listingActions .buyBtn{grid-column:1/-1;width:100%;min-height:52px;font-size:15.5px}
+.listingActions .btn2{width:100%;min-height:44px}
+@media(max-width:640px){.listingBody{padding:16px}.listingPrice{font-size:25px}.sellerRow{grid-template-columns:40px minmax(0,1fr);padding:12px}.sellerAvatar{width:40px;height:40px}}
+html[data-theme="light"] .listingImgWrap{background:radial-gradient(420px 200px at 50% 0,rgba(37,99,235,.14),transparent 70%),linear-gradient(160deg,#eaf2fd,#f7fbff)}
+html[data-theme="light"] .sellerVolume{color:#42597a}
 .emptyState,.errorState{grid-column:1/-1;text-align:center;padding:52px 26px;border:1px dashed rgba(125,211,252,.38);border-radius:22px;background:radial-gradient(520px 220px at 50% 0,rgba(56,150,255,.14),transparent 70%),linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));animation:fadeUp .5s ease both}
 .errorState{border-color:rgba(251,113,133,.45);background:radial-gradient(520px 220px at 50% 0,rgba(251,113,133,.12),transparent 70%),linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02))}
 .emptyIcon{width:76px;height:76px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:linear-gradient(135deg,rgba(56,189,248,.28),rgba(37,99,235,.14));border:1px solid rgba(125,211,252,.5);box-shadow:0 0 0 8px rgba(56,150,255,.07),0 18px 42px rgba(14,165,233,.2);animation:floaty 5s ease-in-out infinite}
@@ -2433,13 +2459,14 @@ function renderMarketCards(){
     <div class="listingBody"><h3>${esc(d.title)}</h3>
     <div class="listingPrice"><img class="usdcIcon lg" src="usdc.png" alt="USDC">${fmt(d.price)} USDC</div>
     <p class="listingMeta listingDesc">${esc(d.description || "Digital delivery online — details are encrypted for the buyer after payment locks in escrow.")}</p>
-    <div class="sellerRow"><span class="sellerAvatar" aria-hidden="true">${identicon(d.seller,38)}</span>
-      <div class="sellerMain"><div class="sellerAddr" title="${esc(d.seller)}"><span class="walletName">${walletName(d.seller)}</span> ${short(d.seller)}${mine ? ' <span class="youTag">YOUR LISTING</span>' : ""}<button class="copyBtn" onclick="copyText('${d.seller}','Seller address copied')" aria-label="Copy seller address">Copy</button></div>${repBadge}${repLevelBadge(rep)}</div>
-      <span class="listingMeta">${repMeta}</span>
+    <div class="sellerRow"><span class="sellerAvatar" aria-hidden="true">${identicon(d.seller,44)}</span>
+      <div class="sellerMain"><div class="sellerAddr" title="${esc(d.seller)}"><span class="walletName">${walletName(d.seller)}</span><span>${short(d.seller)}</span>${mine ? '<span class="youTag">YOUR LISTING</span>' : ""}<button class="copyBtn" onclick="copyText('${d.seller}','Seller address copied')" aria-label="Copy seller address">Copy</button></div>
+      <div class="sellerBadges">${repBadge}${repLevelBadge(rep)}</div>
+      <div class="sellerVolume">${repMeta}</div></div>
     </div>
     <div class="listingFoot"><span><svg class="vdIcon" aria-hidden="true"><use href="#i-lock"/></svg> Escrow · two-confirmation release</span><span>1% fee on success</span></div>
-    <div class="row"><button class="btn" onclick="buyListing(${id})">${mine ? "View my listing" : '<svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Buy — lock ' + fmt(d.price) + " USDC"}</button>
-    <button class="btn2" style="flex:0 0 auto" onclick="shareDeal(${id})" aria-label="Share deal ${id}">Share</button><button class="btn2" style="flex:0 0 auto" onclick="showQR(${id})" aria-label="QR code for deal ${id}">QR</button></div>
+    <div class="listingActions"><button class="btn buyBtn" onclick="buyListing(${id})">${mine ? "View my listing" : '<svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Buy — lock ' + fmt(d.price) + " USDC"}</button>
+    <button class="btn2" onclick="shareDeal(${id})" aria-label="Share deal ${id}">Share</button><button class="btn2" onclick="showQR(${id})" aria-label="QR code for deal ${id}">QR</button></div>
     </div></article>`;
   }).join("");
 }
