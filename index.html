@@ -149,6 +149,18 @@ details[open] summary::after{content:"–"}
 .confirmState.no{color:#fde68a;border-color:#854d0e;background:#2a1a05}
 .vsBadge{align-self:center;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#e2ecf8,#93b8e6);color:#07111f;font-weight:900;font-size:13px;box-shadow:0 8px 22px rgba(148,184,230,.25)}
 @media(max-width:640px){.parties{grid-template-columns:1fr}.vsBadge{margin:0 auto;width:36px;height:36px}.roleBanner{padding:16px}}
+.appTabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.appTabs button{padding:13px 22px;border-radius:999px;font-weight:900;font-size:15px;cursor:pointer;border:1px solid #2b3d5f;background:#0e1524;color:#cbd5e1}
+.appTabs button.active{background:linear-gradient(135deg,#38bdf8,#2563eb 55%,#1d4ed8);color:#fff;border-color:#38bdf8;box-shadow:0 8px 24px rgba(14,165,233,.3)}
+.listings{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
+@media(max-width:980px){.listings{grid-template-columns:1fr 1fr}}@media(max-width:640px){.listings{grid-template-columns:1fr}}
+.listing{border:1px solid #22314f;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#0a101d,#05080f);display:flex;flex-direction:column}
+.listing img{width:100%;height:170px;object-fit:cover;background:#0b1220;display:block}
+.listingBody{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.listingBody h3{margin:0;font-size:18px;color:#eef3fb}
+.listingPrice{font-size:24px;font-weight:900;color:#7dd3fc}
+.listingMeta{color:#9fb0c9;font-size:13px;line-height:1.55}
+.listing .btn{margin-top:auto;width:100%}
 </style>
 </head>
 <body>
@@ -194,13 +206,26 @@ details[open] summary::after{content:"–"}
 <div id="appView" class="hidden">
 <div class="appHead"><h2>VaultDeal App</h2><span class="badge">ARC TESTNET</span><div class="sp" style="flex:1"></div>
 <button class="btn2" onclick="showLanding()">← Back to home</button></div>
-<p class="sub">Create a deal as a seller, or open a deal link as a buyer. Funds stay locked in the contract until delivery is confirmed.</p>
+<p class="sub"><b>Buyers:</b> browse the Marketplace and click <b>Buy</b> — your USDC locks in escrow, never sent to the seller upfront. <b>Sellers:</b> use the Sell menu to list an account or digital good. Funds stay locked in the contract until both sides confirm.</p>
+<nav class="appTabs" aria-label="VaultDeal menus">
+<button id="tabMarket" class="active" onclick="showTab('market')">🛒 Marketplace — Buy</button>
+<button id="tabSell" onclick="showTab('sell')">🏷️ Sell — list an item</button>
+<button id="tabMine" onclick="showTab('mine')">📋 My deals</button>
+</nav>
 <div id="dealView"></div>
 
+<section id="tabPanelMarket">
+<h2 style="margin:20px 0 4px">🛒 Marketplace</h2>
+<p class="sub">Accounts &amp; digital goods for sale right now, delivered online — no shipping, no COD. Click <b>Buy</b>, check the seller proof and reputation, then lock USDC in escrow. Only you can open the delivery details after locking.</p>
+<button class="btn2" onclick="loadMarketplace()">↻ Refresh listings</button>
+<div id="marketList" class="listings"><p class="sub">Loading listings from Arc Testnet…</p></div>
+</section>
+
+<section id="tabPanelSell" class="hidden">
 <div class="grid" id="create">
 <div class="card">
-<h2>🛡️ Create a deal (seller)</h2>
-<p class="sub">List any digital deal delivered online: an account or in-game item, a digital file, a license or key, a domain, or a digital service. No shipping and no COD — delivery happens online. You get one link to share with your buyer, and no funds move until the buyer locks payment in escrow.</p>
+<h2>🏷️ Sell — create a listing</h2>
+<p class="sub">List any digital deal delivered online: an account or in-game item, a digital file, a license or key, a domain, or a digital service. No shipping and no COD — delivery happens online. Your listing appears in the Marketplace for buyers to click Buy, and you also get one link to share. No funds move until the buyer locks payment in escrow.</p>
 <label for="fTitle">Title</label><input id="fTitle" maxlength="120" placeholder="e.g. Logo design service — 3 concepts + source files">
 <label for="fDesc">Description</label><textarea id="fDesc" rows="3" maxlength="600" placeholder="What's included, and how will you deliver it online? Login, license key, file link, finished work…"></textarea>
 <div class="row">
@@ -219,7 +244,11 @@ details[open] summary::after{content:"–"}
 <button class="btn" id="createBtn" style="width:100%">Create deal &amp; get link</button>
 <div class="msg" id="createMsg" role="status" aria-live="polite"></div>
 </div>
+</div>
+</section>
 
+<section id="tabPanelMine" class="hidden">
+<div class="grid">
 <div class="card">
 <h2>🔎 Open a deal / check a seller</h2>
 <p class="sub">Got a deal link? It opens automatically. You can also enter a deal ID, or paste a seller wallet to see their onchain reputation — it can't be faked.</p>
@@ -240,6 +269,7 @@ details[open] summary::after{content:"–"}
 <div class="msg" id="arbMsg" role="status" aria-live="polite"></div>
 </div>
 </div>
+</section>
 </div><!-- /appView -->
 
 <div id="landingView">
@@ -858,6 +888,50 @@ $("repBtn").onclick = async () => {
   }catch(e){ msg("repMsg", e.message, "err"); }
 };
 
+// ---- marketplace / menus ----
+function showTab(name){
+  for(const [key,panel,tab] of [["market","tabPanelMarket","tabMarket"],["sell","tabPanelSell","tabSell"],["mine","tabPanelMine","tabMine"]]){
+    $(panel).classList.toggle("hidden", key!==name);
+    $(tab).classList.toggle("active", key===name);
+  }
+  if(name==="market") loadMarketplace();
+  if(name==="mine" && account) loadMyDeals();
+}
+function proofImgSrc(bytes){
+  try{ return "data:image/jpeg;base64," + btoa(Array.from(ethers.getBytes(bytes),b=>String.fromCharCode(b)).join("")); }catch{ return ""; }
+}
+async function loadMarketplace(){
+  const box=$("marketList");
+  box.innerHTML='<p class="sub" role="status"><span class="spinner"></span>Loading listings from Arc Testnet…</p>';
+  try{
+    const total=Number(await read.dealsCount());
+    const ids=[]; for(let i=total-1;i>=Math.max(0,total-100);i--) ids.push(i);
+    const deals=await Promise.all(ids.map(async id=>({id,d:await read.getDeal(id)}).catch(()=>null)));
+    const open=deals.filter(x=>x && Number(x.d.status)===0);
+    if(!open.length){ box.innerHTML='<p class="sub">No listings for sale right now. Sellers: open the <b>Sell</b> menu to list the first one.</p>'; return; }
+    const cards=await Promise.all(open.map(async ({id,d})=>{
+      const rep=await read.reputationOf(d.seller).catch(()=>null);
+      const mine=account && account.toLowerCase()===d.seller.toLowerCase();
+      const img=proofImgSrc(d.sellerProof);
+      return `<article class="listing">${img?`<img src="${img}" alt="Seller proof for ${esc(d.title)}">`:""}
+      <div class="listingBody"><h3>${esc(d.title)}</h3>
+      <div class="listingPrice">${fmt(d.price)} USDC</div>
+      <p class="listingMeta">${esc((d.description||"").slice(0,180))}</p>
+      <p class="listingMeta">Seller <span class="mono">${short(d.seller)}</span>${mine?' <span class="youTag">YOUR LISTING</span>':""}<br>
+      ${rep?`⭐ ${rep.successes} completed · ${fmt(rep.volume)} USDC volume · ${rep.disputesLost} disputes lost`:"Reputation unavailable"}<br>
+      Deal #${id} · proof hashed onchain ✓</p>
+      <button class="btn" onclick="buyListing(${id})">${mine?"View my listing":"🛒 Buy — lock "+fmt(d.price)+" USDC"}</button>
+      </div></article>`;
+    }));
+    box.innerHTML=cards.join("");
+  }catch(e){ box.innerHTML='<p class="sub">Could not load listings. Check your connection and refresh.</p>'; }
+}
+function buyListing(id){
+  history.replaceState(null,"","?deal="+id+"#app");
+  showDeal(BigInt(id));
+  $("dealView").scrollIntoView({behavior:"smooth"});
+}
+
 // ---- landing / app views ----
 function openApp(){
   $("landingHero").classList.add("hidden");
@@ -865,6 +939,7 @@ function openApp(){
   $("appView").classList.remove("hidden");
   if(location.hash !== "#app") history.replaceState(null,"",location.pathname+location.search+"#app");
   window.scrollTo({top:0,behavior:"smooth"});
+  loadMarketplace();
 }
 function showLanding(sectionId){
   $("appView").classList.add("hidden");
