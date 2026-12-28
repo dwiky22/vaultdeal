@@ -217,6 +217,18 @@ header{background:transparent;border-bottom:0;backdrop-filter:none}
 .vaultRing{transform-origin:100px 100px;animation:ringSpin 18s linear infinite}
 .vaultRingRev{transform-origin:100px 100px;animation:ringSpin 26s linear infinite reverse}
 .shackle{animation:shackleBob 5s ease-in-out infinite}
+/* Official USDC coin (Circle logo: blue disc, white $ in parentheses) orbiting the vault */
+.usdcOrbitPath{position:absolute;width:268px;height:268px;left:50%;top:50%;margin:-134px 0 0 -134px;border-radius:50%;border:1.5px dashed rgba(125,211,252,.35);z-index:1;pointer-events:none}
+.usdcOrbit{position:absolute;width:268px;height:268px;left:50%;top:50%;margin:-134px 0 0 -134px;z-index:3;pointer-events:none;animation:usdcOrbitSpin 9s linear infinite}
+.usdcCoinWrap{position:absolute;top:-29px;left:50%;width:58px;height:58px;margin-left:-29px;animation:usdcCounterSpin 9s linear infinite}
+.usdcCoin{width:58px;height:58px;border-radius:50%;display:block;filter:drop-shadow(0 0 16px rgba(39,117,202,.95)) drop-shadow(0 10px 22px rgba(0,0,0,.5));animation:usdcCoinFlip 3s ease-in-out infinite;transform-style:preserve-3d}
+.usdcCoinTrail{position:absolute;bottom:-15px;left:50%;width:30px;height:30px;margin-left:-15px;opacity:.55;animation:usdcCounterSpin 9s linear infinite}
+.usdcCoinTrail img{width:30px;height:30px;border-radius:50%;display:block;filter:drop-shadow(0 0 10px rgba(39,117,202,.8))}
+@keyframes usdcOrbitSpin{to{transform:rotate(360deg)}}
+@keyframes usdcCounterSpin{to{transform:rotate(-360deg)}}
+@keyframes usdcCoinFlip{0%,100%{transform:perspective(300px) rotateY(0deg) scale(1)}50%{transform:perspective(300px) rotateY(180deg) scale(1.08)}}
+@media(max-width:640px){.usdcOrbitPath,.usdcOrbit{width:212px;height:212px;margin:-106px 0 0 -106px}.usdcCoinWrap{width:46px;height:46px;margin-left:-23px;top:-23px}.usdcCoin{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){.usdcOrbit,.usdcCoinWrap,.usdcCoin{animation:none!important}}
 @keyframes portalSpin{to{transform:rotate(360deg)}}
 @keyframes ringSpin{to{transform:rotate(360deg)}}
 @keyframes pulseGlow{0%,100%{opacity:.72;transform:scale(1)}50%{opacity:1;transform:scale(1.035)}}
@@ -383,8 +395,10 @@ section>h2,.secT,.secS{text-align:left}
 <g class="shackle"><path d="M78 92V72a22 22 0 0 1 44 0v20" fill="none" stroke="url(#vg)" stroke-width="11" stroke-linecap="round"/></g>
 <rect x="64" y="90" width="72" height="56" rx="14" fill="url(#vg)"/>
 <circle cx="100" cy="112" r="11" fill="#04101f"/><rect x="96" y="112" width="8" height="20" rx="4" fill="#04101f"/>
-<circle cx="100" cy="52" r="15" fill="#2775ca" stroke="#e2ecf8" stroke-width="2"/><text x="100" y="58" text-anchor="middle" font-family="Inter,sans-serif" font-size="16" font-weight="900" fill="#fff">$</text>
-</svg></div>
+</svg>
+<div class="usdcOrbitPath"></div>
+<div class="usdcOrbit"><div class="usdcCoinWrap"><img class="usdcCoin" src="usdc.png" alt="USDC"></div><div class="usdcCoinTrail"><img src="usdc.png" alt=""></div></div>
+</div>
 <div class="heroPill"><i></i> LIVE ON ARC TESTNET · ESCROW LOCKED ONCHAIN</div>
 <h1>Buy &amp; sell accounts &amp; digital goods<br><span class="grad">without trusting anyone.</span></h1>
 <p>VaultDeal is onchain escrow for digital deals delivered online — game and other accounts, in-game items, digital files, licenses and keys, domains, and digital services. <b>No shipping, no COD, no meetups:</b> everything is handed over online. The buyer's USDC stays locked in a smart contract — not with the seller, not with an admin — until delivery is confirmed, and delivery details are encrypted so only the buyer can open them.</p>
