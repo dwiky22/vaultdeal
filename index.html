@@ -671,6 +671,22 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
  .chatMsg{max-width:100%}
  .feedItem{flex-wrap:wrap}
 }
+
+/* Created-deal banner: only the creating seller, briefly, dismissible */
+.createdBanner{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.createdBanner .cbText{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+.createdBanner .cbBtns{display:flex;gap:8px;flex-wrap:wrap}
+.createdBanner button{min-height:38px}
+/* Marketplace card v3: never crop proof, never overlap seller stats */
+.listingImgWrap{aspect-ratio:16/9}
+.listingImgWrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:12px 12px 46px}
+.listing:hover .listingImgWrap img{transform:none}
+.sellerBadges{flex-direction:column;align-items:flex-start;gap:6px}
+.sellerBadges .repBadge,.sellerBadges .levelBadge{max-width:100%;overflow-wrap:anywhere}
+.sellerVolume{display:block;line-height:1.45;overflow-wrap:anywhere}
+.listingPrice{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:7px 13px;border-radius:999px;border:1px solid rgba(125,211,252,.4);background:rgba(14,116,233,.14)}
+.listingDesc{line-height:1.55;color:#a9bcd6}
+html[data-theme="light"] .listingDesc{color:#42597a}
 </style>
 </head>
 <body>
@@ -1047,7 +1063,15 @@ function parseDealId(v){
   if(v === null || v === undefined || !/^\d+$/.test(String(v).trim())) return null;
   try{ return BigInt(String(v).trim()); }catch{ return null; }
 }
+let createdBannerFor = null, createdBannerTimer = null;
+function clearCreatedBanner(){
+  createdBannerFor = null;
+  if(createdBannerTimer){ clearTimeout(createdBannerTimer); createdBannerTimer = null; }
+  const e = $("createMsg");
+  if(e){ e.className = "msg"; e.innerHTML = ""; }
+}
 function clearPrivatePanels(){
+  clearCreatedBanner();
   const md = $("myDeals"), tx = $("txHistory");
   if(md) md.innerHTML = '<p class="sub">Connect your wallet to see your deals.</p>';
   if(tx) tx.innerHTML = '<p class="sub">Connect your wallet to see your transaction history.</p>';
@@ -1624,7 +1648,18 @@ $("createBtn").onclick = async () => {
     }
     if(id !== null && id !== undefined){
       const link = location.origin + location.pathname + "?deal=" + id + "#app";
-      msg("createMsg", "Deal #" + id + " created! Share this link with your buyer:\n" + link, "ok");
+      createdBannerFor = account ? account.toLowerCase() : null;
+      const cm = $("createMsg");
+      cm.className = "msg ok createdBanner";
+      cm.innerHTML = '<span class="cbText"></span><span class="cbBtns">' +
+        '<button type="button" class="btn2" id="cbCopy">Copy link</button>' +
+        '<button type="button" class="btn2" id="cbClose" aria-label="Dismiss">✕ Close</button></span>';
+      cm.querySelector(".cbText").textContent = "Deal #" + id + " created! Share this link with your buyer: " + link;
+      $("cbCopy").onclick = () => copyText(link, "Deal link copied");
+      $("cbClose").onclick = clearCreatedBanner;
+      if(createdBannerTimer) clearTimeout(createdBannerTimer);
+      createdBannerTimer = setTimeout(clearCreatedBanner, 90000);
+      toast("Deal #" + id + " created!", "ok");
       history.replaceState(null,"","?deal="+id+"#app"); showDeal(id); loadMyDeals();
     }
   }catch(e){ msg("createMsg", friendlyError(e), "err"); }
@@ -2303,6 +2338,7 @@ $("repBtn").onclick = async () => {
 // ---- marketplace / menus ----
 let currentTab = "market";
 function showTab(name, opts = {}){
+  clearCreatedBanner();
   // Switching menus must NEVER disconnect the wallet. If the in-page
   // account was lost (reload / wallet hiccup), silently restore the
   // already-approved account and re-read role/status automatically.
