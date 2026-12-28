@@ -23,7 +23,7 @@
 <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#03060c;color:#eef3fb}
-a{color:#7dd3fc}.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+a{color:#7dd3fc}.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
 header{position:sticky;top:0;backdrop-filter:blur(14px);background:rgba(5,7,13,.78);border-bottom:1px solid #1c2942;z-index:10}
 .nav{display:flex;align-items:center;gap:14px;padding:14px 0}.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;color:#fff;text-decoration:none}
 .logo svg{width:34px;height:34px}.nav .sp{flex:1}.badge{font-size:12px;font-weight:700;color:#fbbf24;border:1px solid #57451a;background:#221a08;padding:5px 10px;border-radius:999px}
@@ -149,16 +149,41 @@ details[open] summary::after{content:"–"}
 .confirmState.no{color:#fde68a;border-color:#854d0e;background:#2a1a05}
 .vsBadge{align-self:center;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#e2ecf8,#93b8e6);color:#07111f;font-weight:900;font-size:13px;box-shadow:0 8px 22px rgba(148,184,230,.25)}
 @media(max-width:640px){.parties{grid-template-columns:1fr}.vsBadge{margin:0 auto;width:36px;height:36px}.roleBanner{padding:16px}}
-.appTabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
-.appTabs button{padding:13px 22px;border-radius:999px;font-weight:900;font-size:15px;cursor:pointer;border:1px solid #2b3d5f;background:#0e1524;color:#cbd5e1}
+.appTabs{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px;width:100%}
+.appTabs button{flex:1 1 220px;padding:16px 22px;border-radius:16px;font-weight:900;font-size:16px;cursor:pointer;border:1px solid #2b3d5f;background:linear-gradient(180deg,#0e1524,#070c16);color:#cbd5e1}
 .appTabs button.active{background:linear-gradient(135deg,#38bdf8,#2563eb 55%,#1d4ed8);color:#fff;border-color:#38bdf8;box-shadow:0 8px 24px rgba(14,165,233,.3)}
-.listings{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}
-@media(max-width:980px){.listings{grid-template-columns:1fr 1fr}}@media(max-width:640px){.listings{grid-template-columns:1fr}}
+.listings{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;margin:18px 0;width:100%}
+@media(max-width:640px){.listings{grid-template-columns:1fr}}
+.panel{background:linear-gradient(180deg,#0a101d,#05080f);border:1px solid #22314f;border-radius:22px;padding:28px;box-shadow:0 18px 40px rgba(0,0,0,.35);margin:18px 0;width:100%}
+.panel>h2{margin:0 0 6px;font-size:26px}
+.sellCard{width:100%;padding:30px}
+.sellGrid{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:start}
+@media(max-width:900px){.sellGrid{grid-template-columns:1fr}}
+.sellSide{background:#070c16;border:1px solid #22314f;border-radius:18px;padding:22px}
+.sellSide h3{margin:0 0 6px;font-size:17px}
+.mineGrid{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;margin:18px 0;width:100%}
+@media(max-width:900px){.mineGrid{grid-template-columns:1fr}}
+.usdcIcon{width:20px;height:20px;border-radius:50%;vertical-align:-4px;display:inline-block}
+.usdcIcon.sm{width:16px;height:16px;vertical-align:-3px}
+.usdcIcon.lg{width:30px;height:30px;vertical-align:-8px}
+.amt{display:inline-flex;align-items:center;gap:7px}
+.priceWrap{position:relative}
+.priceWrap img{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:24px;height:24px;border-radius:50%;pointer-events:none}
+.priceWrap input{padding-left:48px;padding-right:74px;font-weight:800;font-size:17px}
+.priceWrap .priceSuffix{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-weight:900;color:#7dd3fc;font-size:14px;pointer-events:none}
+.walletWrap{position:relative}
+.walletMenu{position:absolute;right:0;top:calc(100% + 10px);width:320px;max-width:92vw;background:linear-gradient(180deg,#0c1424,#060a13);border:1px solid #2b3d5f;border-radius:18px;padding:18px;box-shadow:0 24px 60px rgba(0,0,0,.55);z-index:30}
+.walletMenu .walletAddr{font-family:ui-monospace,monospace;font-size:13px;color:#c3d2e8;word-break:break-all;background:#04070e;border:1px solid #22314f;border-radius:12px;padding:11px 13px}
+.walletBal{display:flex;align-items:center;gap:13px;margin:16px 0;padding:14px;background:#071426;border:1px solid #1d3a5f;border-radius:14px}
+.walletBal b{font-size:21px;color:#fff;display:block;line-height:1.15}
+.walletBal small{color:#93a5c0;font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.walletMenuBtn{width:100%;margin-top:10px}
+.walletDot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#34d399;margin-right:8px;box-shadow:0 0 0 3px rgba(52,211,153,.18)}
 .listing{border:1px solid #22314f;border-radius:20px;overflow:hidden;background:linear-gradient(180deg,#0a101d,#05080f);display:flex;flex-direction:column}
-.listing img{width:100%;height:170px;object-fit:cover;background:#0b1220;display:block}
+.listing img{width:100%;height:200px;object-fit:cover;background:#0b1220;display:block}
 .listingBody{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
 .listingBody h3{margin:0;font-size:18px;color:#eef3fb}
-.listingPrice{font-size:24px;font-weight:900;color:#7dd3fc}
+.listingPrice{font-size:26px;font-weight:900;color:#7dd3fc;display:flex;align-items:center;gap:9px}
 .listingMeta{color:#9fb0c9;font-size:13px;line-height:1.55}
 .listing .btn{margin-top:auto;width:100%}
 </style>
@@ -182,9 +207,15 @@ details[open] summary::after{content:"–"}
 <span class="badge">ARC TESTNET</span><div class="sp"></div>
 <nav class="navlinks"><a href="#how" onclick="showLanding('how');return false">How it works</a><a href="#disputes" onclick="showLanding('disputes');return false">Disputes</a><a href="#security" onclick="showLanding('security');return false">Security</a><a href="#faq" onclick="showLanding('faq');return false">FAQ</a></nav>
 <button class="btn" onclick="openApp()">Open App</button>
-<span class="badge" id="balanceBadge" style="display:none" title="Your Arc Testnet USDC balance"></span>
-<button class="btn2" id="connectBtn">Connect wallet</button>
-<button class="btn2" id="disconnectBtn" style="display:none">Disconnect</button>
+<div class="walletWrap">
+<button class="btn2" id="connectBtn" aria-haspopup="true" aria-expanded="false">Connect wallet</button>
+<div class="walletMenu hidden" id="walletMenu" role="menu" aria-label="Wallet">
+<div class="walletAddr" id="walletAddr"></div>
+<div class="walletBal"><img class="usdcIcon lg" src="usdc.png" alt="USDC"><div><b id="walletBalance">— USDC</b><small>Arc Testnet balance</small></div></div>
+<button class="btn2 walletMenuBtn" id="fixNetworkBtn">Fix Arc network (RPC)</button>
+<button class="btnDanger walletMenuBtn" id="disconnectBtn">Disconnect</button>
+</div>
+</div>
 </div></header>
 
 <div class="hero" id="landingHero"><div class="wrap">
@@ -217,21 +248,24 @@ details[open] summary::after{content:"–"}
 <div id="dealView"></div>
 
 <section id="tabPanelMarket">
-<h2 style="margin:20px 0 4px">🛒 Marketplace</h2>
+<div class="panel">
+<h2>🛒 Marketplace</h2>
 <p class="sub">Accounts &amp; digital goods for sale right now, delivered online — no shipping, no COD. Click <b>Buy</b>, check the seller proof and reputation, then lock USDC in escrow. Only you can open the delivery details after locking.</p>
 <button class="btn2" onclick="loadMarketplace()">↻ Refresh listings</button>
 <div id="marketList" class="listings"><p class="sub">Loading listings from Arc Testnet…</p></div>
+</div>
 </section>
 
 <section id="tabPanelSell" class="hidden">
-<div class="grid" id="create">
-<div class="card">
-<h2>🏷️ Sell — create a listing</h2>
-<p class="sub">List any digital deal delivered online: an account or in-game item, a digital file, a license or key, a domain, or a digital service. No shipping and no COD — delivery happens online. Your listing appears in the Marketplace for buyers to click Buy, and you also get one link to share. No funds move until the buyer locks payment in escrow.</p>
-<label for="fTitle">Title</label><input id="fTitle" maxlength="120" placeholder="e.g. Logo design service — 3 concepts + source files">
-<label for="fDesc">Description</label><textarea id="fDesc" rows="3" maxlength="600" placeholder="What's included, and how will you deliver it online? Login, license key, file link, finished work…"></textarea>
+<div class="card sellCard" id="create">
+<h2 style="font-size:26px">🏷️ Sell — create a listing</h2>
+<p class="sub" style="max-width:820px">List any digital deal delivered online: an account or in-game item, a digital file, a license or key, a domain, or a digital service. No shipping and no COD — delivery happens online. Your listing appears in the Marketplace for buyers to click Buy, and you also get one link to share. No funds move until the buyer locks payment in escrow.</p>
+<div class="sellGrid">
+<div>
+<label for="fTitle">Title</label><input id="fTitle" maxlength="120" placeholder="e.g. ML account — Mythical Glory, 120 skins">
+<label for="fDesc">Description</label><textarea id="fDesc" rows="5" maxlength="600" placeholder="What's included, and how will you deliver it online? Login, license key, file link, finished work…"></textarea>
 <div class="row">
-<div><label for="fPrice">Price (USDC)</label><input id="fPrice" type="number" min="0" step="any" placeholder="25"></div>
+<div><label for="fPrice">Price (USDC)</label><div class="priceWrap"><img src="usdc.png" alt="USDC"><input id="fPrice" type="number" min="0" step="any" placeholder="25"><span class="priceSuffix">USDC</span></div></div>
 <div><label for="fConfirm">Buyer confirm window</label><select id="fConfirm">
 <option value="3600">1 hour</option><option value="21600">6 hours</option>
 <option value="86400" selected>24 hours</option><option value="259200">3 days</option></select></div>
@@ -239,18 +273,23 @@ details[open] summary::after{content:"–"}
 <option value="3600">1 hour</option><option value="21600">6 hours</option>
 <option value="86400" selected>24 hours</option><option value="259200">3 days</option></select></div>
 </div>
-<label for="fProof">Proof the account/item is active (screenshot, required)</label>
-<input id="fProof" type="file" accept="image/*">
-<p class="sub">Evidence is mandatory: your proof screenshot is compressed, hashed, and stored onchain so the buyer can verify before funding and the arbiter can compare it in a dispute. Blur anything private — never show passwords.</p>
-<p class="sub" id="feePreview" style="margin-top:12px"></p>
-<button class="btn" id="createBtn" style="width:100%">Create deal &amp; get link</button>
-<div class="msg" id="createMsg" role="status" aria-live="polite"></div>
+<p class="sub" id="feePreview" style="margin-top:16px"></p>
 </div>
+<div class="sellSide">
+<h3>🖼️ Proof the account/item is active</h3>
+<p class="sub">Evidence is mandatory: your proof screenshot is compressed, hashed, and stored onchain so the buyer can verify before funding and the arbiter can compare it in a dispute. Blur anything private — never show passwords.</p>
+<label for="fProof">Proof screenshot (required)</label>
+<input id="fProof" type="file" accept="image/*">
+<p class="sub" style="margin-top:16px">🔒 Buyer's <span class="amt"><img class="usdcIcon sm" src="usdc.png" alt="">USDC</span> locks in the contract — you deliver after it is locked, funds release only when both sides confirm. Fee 1% on success, refunds 100%.</p>
+<button class="btn" id="createBtn" style="width:100%;padding:16px;font-size:16px">Create deal &amp; get link</button>
+</div>
+</div>
+<div class="msg" id="createMsg" role="status" aria-live="polite"></div>
 </div>
 </section>
 
 <section id="tabPanelMine" class="hidden">
-<div class="grid">
+<div class="mineGrid">
 <div class="card">
 <h2>🔎 Open a deal / check a seller</h2>
 <p class="sub">Got a deal link? It opens automatically. You can also enter a deal ID, or paste a seller wallet to see their onchain reputation — it can't be faked.</p>
@@ -424,7 +463,7 @@ function friendlyError(e){
   if(/^description$/i.test(raw)) return "Description is longer than 600 characters. Shorten it and try again.";
   if(/confirmWindow|deliverWindow/i.test(raw)) return "Time window out of range (10 minutes to 30 days). Pick another window and try again.";
   if(/network|chain|disconnected|timeout|fetch|HTTP request failed/i.test(raw))
-    return "Network problem talking to Arc Testnet — your wallet may have a wrong RPC saved for this network. Press Connect again: VaultDeal automatically switches/adds Arc Testnet with the correct RPC (" + RPC + "). Then retry.";
+    return "Your wallet's saved Arc Testnet RPC is not responding (an old/wrong RPC URL is saved in the wallet, and wallets do not always replace it automatically). Fix it once: open your wallet → Settings → Networks → Arc Testnet → set RPC URL to " + RPC + " (Chain ID 5042002) → Save. Then press Create again. You can also click your wallet address (top right) → Fix Arc network.";
   if(/could not coalesce|missing revert data/i.test(raw))
     return "Your wallet/RPC rejected the transaction without giving a reason. Make sure your wallet is on Arc Testnet, has test USDC for gas, and try again — a smaller proof screenshot also helps.";
   return raw;
@@ -442,6 +481,12 @@ const ARC_CHAIN_PARAMS = {chainId: ethers.toBeHex(CHAIN_ID), chainName:"Arc Test
 // switching alone keeps the bad RPC — probe it and re-add the chain with the
 // correct RPC so the wallet updates it.
 async function ensureArcNetwork(provider){
+  // Already on Arc Testnet? Proceed immediately — a probe must never block a
+  // transaction (some wallets answer eth_blockNumber slowly or not at all).
+  try{
+    const cid = await provider.send("eth_chainId", []);
+    if(parseInt(cid, 16) === CHAIN_ID) return;
+  }catch{}
   const switchChain = () => provider.send("wallet_switchEthereumChain", [{chainId: ethers.toBeHex(CHAIN_ID)}]);
   const addChain = () => provider.send("wallet_addEthereumChain", [ARC_CHAIN_PARAMS]);
   try{ await switchChain(); }
@@ -450,16 +495,36 @@ async function ensureArcNetwork(provider){
     if(e.code === 4902 || /Unrecognized|not added/i.test(e.message||"")){ await addChain(); await switchChain(); }
     else throw e;
   }
+}
+// Best-effort repair of a broken saved RPC: re-adding the chain prompts some
+// wallets to update the RPC. Returns true only if the wallet RPC then answers.
+async function repairArcNetwork(){
+  if(!window.ethereum) return false;
+  const provider = new ethers.BrowserProvider(window.ethereum);
+  try{ await provider.send("wallet_addEthereumChain", [ARC_CHAIN_PARAMS]); }catch{}
+  try{ await provider.send("wallet_switchEthereumChain", [{chainId: ethers.toBeHex(CHAIN_ID)}]); }catch{}
   try{
     await Promise.race([provider.send("eth_blockNumber", []),
       new Promise((_,rej)=>setTimeout(()=>rej(new Error("rpc timeout")), 6000))]);
-  }catch{
-    // Wallet RPC for Arc Testnet is broken — re-adding updates it to ours.
-    try{ await addChain(); await switchChain(); }
-    catch(e){
-      if(e.code === 4001) throw new Error("Your wallet has a broken RPC saved for Arc Testnet. Approve adding/updating Arc Testnet (RPC " + RPC + ") in your wallet, then try again.");
-      throw e;
-    }
+    return true;
+  }catch{ return false; }
+}
+function isNetworkError(e){
+  if(e?.code === "ACTION_REJECTED" || e?.code === 4001) return false;
+  const raw = [e?.info?.error?.message, e?.error?.message, e?.reason, e?.shortMessage, e?.message]
+    .filter(x => typeof x === "string").join(" ");
+  return /HTTP request failed|fetch failed|network|timeout|arc\.network|disconnected|ECONN|socket/i.test(raw)
+    && !/user (rejected|denied)/i.test(raw);
+}
+function updateWalletUI(){
+  const btn = $("connectBtn");
+  if(account){
+    btn.innerHTML = '<span class="walletDot"></span>' + esc(short(account)) + " ▾";
+    $("walletAddr").textContent = account;
+  }else{
+    btn.textContent = "Connect wallet";
+    $("walletMenu").classList.add("hidden");
+    btn.setAttribute("aria-expanded", "false");
   }
 }
 async function connect(){
@@ -469,35 +534,66 @@ async function connect(){
   await ensureArcNetwork(provider);
   signer = await provider.getSigner();
   account = await signer.getAddress();
-  $("connectBtn").textContent = short(account);
-  $("disconnectBtn").style.display = "";
+  updateWalletUI();
   refreshBalance();
   loadMyDeals(); loadTxHistory();
   const id = new URLSearchParams(location.search).get("deal");
   if(id !== null) showDeal(BigInt(id));
   return signer;
 }
-$("connectBtn").onclick = () => connect().catch(e => alert(friendlyError(e)));
+$("connectBtn").onclick = async () => {
+  if(account){
+    const menu = $("walletMenu");
+    const open = menu.classList.toggle("hidden") === false;
+    $("connectBtn").setAttribute("aria-expanded", String(open));
+    if(open) refreshBalance();
+    return;
+  }
+  try{ await connect(); }catch(e){ alert(friendlyError(e)); }
+};
+document.addEventListener("click", e => {
+  if(account && !e.target.closest(".walletWrap")){
+    $("walletMenu").classList.add("hidden");
+    $("connectBtn").setAttribute("aria-expanded", "false");
+  }
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape"){ $("walletMenu").classList.add("hidden"); $("connectBtn").setAttribute("aria-expanded", "false"); }
+});
+$("fixNetworkBtn").onclick = async () => {
+  const btn = $("fixNetworkBtn"); btn.disabled = true; btn.textContent = "Fixing… approve in wallet";
+  const ok = await repairArcNetwork();
+  btn.disabled = false; btn.textContent = "Fix Arc network (RPC)";
+  alert(ok ? "Arc Testnet RPC in your wallet is responding now. You can create deals again."
+    : "Your wallet still cannot reach its saved Arc Testnet RPC, and it did not accept the automatic update. Fix it once manually: wallet → Settings → Networks → Arc Testnet → RPC URL: " + RPC + " (Chain ID 5042002) → Save. Then retry.");
+  refreshBalance();
+};
 // Native balance on Arc is USDC (18 decimals). Read via public RPC so a
 // broken wallet RPC cannot hide it.
 async function refreshBalance(){
-  const b = $("balanceBadge");
-  if(!account){ b.style.display = "none"; return; }
+  const b = $("walletBalance");
+  if(!account){ b.textContent = "— USDC"; return; }
   try{
     const bal = await new ethers.JsonRpcProvider(RPC).getBalance(account);
     b.textContent = Number(ethers.formatEther(bal)).toLocaleString("en-US",{maximumFractionDigits:4}) + " USDC";
-    b.style.display = "";
-  }catch{ b.style.display = "none"; }
+  }catch{ b.textContent = "— USDC"; }
 }
 async function disconnect(){
   try{ await window.ethereum?.request({method:"wallet_revokePermissions", params:[{eth_accounts:{}}]}); }catch{}
   signer = null; account = null;
-  $("connectBtn").textContent = "Connect wallet";
-  $("disconnectBtn").style.display = "none";
-  $("balanceBadge").style.display = "none";
+  updateWalletUI();
 }
 $("disconnectBtn").onclick = () => disconnect();
-if(window.ethereum?.on) window.ethereum.on("accountsChanged", accs => { if(!accs.length) disconnect(); });
+if(window.ethereum?.on) window.ethereum.on("accountsChanged", async accs => {
+  if(!accs.length){ signer = null; account = null; updateWalletUI(); return; }
+  if(account && accs[0].toLowerCase() !== account.toLowerCase()){
+    try{
+      signer = await new ethers.BrowserProvider(window.ethereum).getSigner();
+      account = await signer.getAddress();
+      updateWalletUI(); refreshBalance(); loadMyDeals(); loadTxHistory();
+    }catch{}
+  }
+});
 async function needSigner(){
   if(!signer) await connect();
   if(!signer) throw new Error("Connect your wallet first.");
@@ -519,11 +615,13 @@ async function send(txPromise, msgId, okText){
 // ---- create ----
 function feePreview(){
   const p = parseFloat($("fPrice").value);
-  $("feePreview").textContent = p > 0 ? `Buyer locks ${p} USDC. On success you receive ${(p*0.99).toFixed(4)} USDC (1% fee = ${(p*0.01).toFixed(4)}). Refunds are 100%.` : "";
+  $("feePreview").innerHTML = p > 0 ? `<span class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">Buyer locks <b>${p} USDC</b>. On success you receive <b>${(p*0.99).toFixed(4)} USDC</b> (1% fee = ${(p*0.01).toFixed(4)}). Refunds are 100%.</span>` : "";
 }
 $("fPrice").oninput = feePreview;
 $("createBtn").onclick = async () => {
+  const btn = $("createBtn");
   try{
+    btn.disabled = true;
     const title = $("fTitle").value.trim(); if(!title) throw new Error("Enter a title.");
     if(title.length > 120) throw new Error("Title is longer than 120 characters. Shorten it and try again.");
     const desc = $("fDesc").value.trim();
@@ -531,29 +629,80 @@ $("createBtn").onclick = async () => {
     const price = ethers.parseEther($("fPrice").value || "0"); if(price <= 0n) throw new Error("Enter a price above 0.");
     const proofFile = $("fProof").files[0];
     if(!proofFile) throw new Error("Attach proof the account/item is active (screenshot) — evidence is mandatory.");
-    // Small budget: proof bytes live in contract storage (~715 gas/byte).
-    // ~6 KB proof ≈ 4.5M gas; the old ~15 KB target needed >11M gas and
-    // wallet sends failed with an opaque "could not coalesce error".
-    const proofImg = await compressEvidence(proofFile, 8500);
+    // Small proof budget: bytes live in contract storage (~715 gas/byte).
+    const proofImg = await compressEvidence(proofFile, 7000);
     const proofBytes = dataUrlBytes(proofImg);
     const c = await needSigner();
     const args = [title, desc, price, BigInt($("fConfirm").value), BigInt($("fDeliver").value), proofBytes];
-    // Preflight: surface the real revert reason / gas need before the wallet
-    // prompt, instead of an opaque send failure.
-    msg("createMsg", "Checking the deal on Arc Testnet…");
-    await read.createDeal.staticCall(...args, {from: account});
-    const estGas = await read.createDeal.estimateGas(...args, {from: account});
-    const tx = await send(c.createDeal(...args, {gasLimit: estGas * 120n / 100n}), "createMsg", "Deal created!");
-    const rc = await tx.wait();
-    let id = null;
-    for(const log of rc.logs){ try{ const p = c.interface.parseLog(log); if(p && p.name==="DealCreated") id = p.args.id; }catch{} }
-    if(id !== null){
+    // Preflight via public RPC is advisory only: if it fails for any network
+    // reason we still send with a computed gas limit instead of blocking.
+    msg("createMsg", "Preparing your listing on Arc Testnet…");
+    let gasLimit = 350000n + BigInt(proofBytes.length) * 850n;
+    let feeParams = {};
+    try{
+      const estGas = await read.createDeal.estimateGas(...args, {from: account});
+      gasLimit = estGas * 125n / 100n;
+    }catch(e){
+      // A real revert reason (bad title/proof/window) should stop us; a
+      // network failure of the public RPC should not.
+      if(!isNetworkError(e) && /title|description|seller proof|confirmWindow|deliverWindow|price/i.test(e?.reason || e?.shortMessage || e?.message || "")) throw e;
+    }
+    try{
+      const fee = await read.runner.getFeeData();
+      if(fee.maxFeePerGas) feeParams = {maxFeePerGas: fee.maxFeePerGas, maxPriorityFeePerGas: fee.maxPriorityFeePerGas ?? 0n};
+    }catch{}
+    const beforeIds = new Set((await read.dealsOf(account).catch(()=>[])).map(x=>x.toString()));
+    const attempt = () => send(c.createDeal(...args, {gasLimit, ...feeParams}), "createMsg", "Deal created!");
+    let tx;
+    try{ tx = await attempt(); }
+    catch(e){
+      if(!isNetworkError(e)) throw e;
+      // The wallet RPC may be broken — but the tx might still have landed.
+      // Check onchain before retrying so we never create a duplicate.
+      msg("createMsg", "Wallet network hiccup — checking onchain whether your listing already landed…");
+      const landed = await findNewDeal(account, beforeIds, title, price);
+      if(landed !== null){ tx = null; var recoveredId = landed; }
+      else{
+        msg("createMsg", "Trying to repair Arc Testnet in your wallet — approve the prompt, then confirm the transaction…");
+        await repairArcNetwork();
+        const c2 = await needSigner();
+        try{ tx = await send(c2.createDeal(...args, {gasLimit, ...feeParams}), "createMsg", "Deal created!"); }
+        catch(e2){
+          const landed2 = await findNewDeal(account, beforeIds, title, price);
+          if(landed2 === null) throw e2;
+          tx = null; var recoveredId = landed2;
+        }
+      }
+    }
+    let id = (typeof recoveredId !== "undefined") ? recoveredId : null;
+    if(tx){
+      const rc = await tx.wait();
+      for(const log of rc.logs){ try{ const p = c.interface.parseLog(log); if(p && p.name==="DealCreated") id = p.args.id; }catch{} }
+    }
+    if(id !== null && id !== undefined){
       const link = location.origin + location.pathname + "?deal=" + id + "#app";
       msg("createMsg", "Deal #" + id + " created! Share this link with your buyer:\n" + link, "ok");
       history.replaceState(null,"","?deal="+id+"#app"); showDeal(id); loadMyDeals();
     }
   }catch(e){ msg("createMsg", friendlyError(e), "err"); }
+  finally{ btn.disabled = false; }
 };
+// After a network failure, look for a just-created identical deal so a retry
+// never duplicates a listing that actually landed.
+async function findNewDeal(addr, beforeIds, title, price){
+  for(let i=0;i<6;i++){
+    try{
+      const ids = await read.dealsOf(addr);
+      for(const id of ids){
+        if(beforeIds.has(id.toString())) continue;
+        const d = await read.getDeal(id);
+        if(d.title === title && d.price === price) return id;
+      }
+    }catch{}
+    await new Promise(r=>setTimeout(r,2500));
+  }
+  return null;
+}
 
 // ---- crypto (ECDH P-256 + AES-GCM, browser only) ----
 const subtle = crypto.subtle;
@@ -794,8 +943,8 @@ async function showDeal(id){
     ${roleBanner}
     ${parties}
     <div class="stepper">${steps.map((s,i)=>`<div class="${i<=stepIdx&&st!==5&&st!==6?'on':''}"><i></i>${s}</div>`).join("")}</div>
-    <div class="kv"><span>Price (locked in escrow)</span><b>${fmt(d.price)} USDC</b></div>
-    <div class="kv"><span>Seller receives on success</span><b>${fmt(d.price - d.price/100n)} USDC (1% fee)</b></div>
+    <div class="kv"><span>Price (locked in escrow)</span><b class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(d.price)} USDC</b></div>
+    <div class="kv"><span>Seller receives on success</span><b class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(d.price - d.price/100n)} USDC (1% fee)</b></div>
     ${rep?`<div class="kv"><span>Seller reputation</span><b>⭐ ${rep.successes} completed · ${fmt(rep.volume)} USDC volume · ${rep.disputesLost} disputes lost</b></div>`:""}
     ${st===1?`<div class="kv"><span>Seller delivery deadline</span><b>${timeLeft(Number(d.fundedAt)+Number(d.deliverWindow))}</b></div>`:""}
     ${st===2?`<div class="kv"><span>Confirm window ends (then seller may appeal)</span><b>${timeLeft(Number(d.deliveredAt)+Number(d.confirmWindow))}</b></div>`:""}
@@ -1042,13 +1191,13 @@ async function loadTxHistory(){
       const txLog = ev.completed||ev.refunded||ev.disputed||ev.funded;
       const txLink = txLog ? ` · <a href="${EXPLORER}/tx/${txLog.transactionHash}" target="_blank" rel="noopener">tx ↗</a>` : "";
       rows.push(`<a class="dealItem" href="?deal=${id}#app"><div><b>${esc(d.title)}</b><small>#${id} · You: ${isSeller?"🏷️ Seller":"🛒 Buyer"} · ${when}${txLink}<br>
-        Buyer paid: <b>${fmt(paid)} USDC</b> · Seller received: <b>${fmt(received)} USDC</b> · Fee 1%: ${fmt(st===4?fee:0n)} USDC${refund?` · Refund to buyer: <b>${fmt(refund)} USDC</b>`:""}</small></div>
+        <img class="usdcIcon sm" src="usdc.png" alt=""> Buyer paid: <b>${fmt(paid)} USDC</b> · Seller received: <b>${fmt(received)} USDC</b> · Fee 1%: ${fmt(st===4?fee:0n)} USDC${refund?` · Refund to buyer: <b>${fmt(refund)} USDC</b>`:""}</small></div>
         <span class="pill st${st}">${STATUS[st]}</span></a>`);
     }
-    box.innerHTML=`<div class="kv"><span>Total you paid (as buyer)</span><b>${fmt(totPaid)} USDC</b></div>
-      <div class="kv"><span>Total you received (as seller, after 1% fee)</span><b>${fmt(totReceived)} USDC</b></div>
-      <div class="kv"><span>Total refunds back to you</span><b>${fmt(totRefund)} USDC</b></div>
-      <div class="kv"><span>Total 1% fees on your completed deals</span><b>${fmt(totFee)} USDC</b></div>
+    box.innerHTML=`<div class="kv"><span>Total you paid (as buyer)</span><b class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(totPaid)} USDC</b></div>
+      <div class="kv"><span>Total you received (as seller, after 1% fee)</span><b class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(totReceived)} USDC</b></div>
+      <div class="kv"><span>Total refunds back to you</span><b class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(totRefund)} USDC</b></div>
+      <div class="kv"><span>Total 1% fees on your completed deals</span><b class="amt"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(totFee)} USDC</b></div>
       <div style="margin-top:12px">${rows.join("")}</div>`;
   }catch(e){ box.innerHTML='<p class="sub">Could not load transaction history. '+esc(friendlyError(e))+'</p>'; }
 }
@@ -1063,7 +1212,7 @@ async function loadMyDeals(){
     for(const id of [...ids].reverse()){
       const d = await read.getDeal(id);
       const role = d.seller.toLowerCase() === account.toLowerCase() ? "Seller" : "Buyer";
-      html += `<a class="dealItem" href="?deal=${id}#app"><div><b>${esc(d.title)}</b><small>#${id} · ${role} · ${fmt(d.price)} USDC</small></div><span class="pill st${Number(d.status)}">${STATUS[Number(d.status)]}</span></a>`;
+      html += `<a class="dealItem" href="?deal=${id}#app"><div><b>${esc(d.title)}</b><small>#${id} · ${role} · <img class="usdcIcon sm" src="usdc.png" alt=""> ${fmt(d.price)} USDC</small></div><span class="pill st${Number(d.status)}">${STATUS[Number(d.status)]}</span></a>`;
     }
     $("myDeals").innerHTML = html;
   }catch(e){ $("myDeals").innerHTML = '<p class="sub">Could not load deals.</p>'; }
@@ -1105,10 +1254,10 @@ async function loadMarketplace(){
       const img=proofImgSrc(d.sellerProof);
       return `<article class="listing">${img?`<img src="${img}" alt="Seller proof for ${esc(d.title)}">`:""}
       <div class="listingBody"><h3>${esc(d.title)}</h3>
-      <div class="listingPrice">${fmt(d.price)} USDC</div>
+      <div class="listingPrice"><img class="usdcIcon lg" src="usdc.png" alt="USDC">${fmt(d.price)} USDC</div>
       <p class="listingMeta">${esc((d.description||"").slice(0,180))}</p>
       <p class="listingMeta">Seller <span class="mono">${short(d.seller)}</span>${mine?' <span class="youTag">YOUR LISTING</span>':""}<br>
-      ${rep?`⭐ ${rep.successes} completed · ${fmt(rep.volume)} USDC volume · ${rep.disputesLost} disputes lost`:"Reputation unavailable"}<br>
+      ${rep?`⭐ ${rep.successes} completed · <img class="usdcIcon sm" src="usdc.png" alt=""> ${fmt(rep.volume)} USDC volume · ${rep.disputesLost} disputes lost`:"Reputation unavailable"}<br>
       Deal #${id} · proof hashed onchain ✓</p>
       <button class="btn" onclick="buyListing(${id})">${mine?"View my listing":"🛒 Buy — lock "+fmt(d.price)+" USDC"}</button>
       </div></article>`;
@@ -1142,7 +1291,6 @@ function showLanding(sectionId){
 const startId = new URLSearchParams(location.search).get("deal");
 if(startId !== null){ openApp(); showDeal(BigInt(startId)); }
 else if(location.hash === "#app") openApp();
-if(window.ethereum) window.ethereum.on?.("accountsChanged", () => location.reload());
 </script>
 </body>
 </html>
