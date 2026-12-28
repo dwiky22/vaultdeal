@@ -182,7 +182,9 @@ details[open] summary::after{content:"–"}
 <span class="badge">ARC TESTNET</span><div class="sp"></div>
 <nav class="navlinks"><a href="#how" onclick="showLanding('how');return false">How it works</a><a href="#disputes" onclick="showLanding('disputes');return false">Disputes</a><a href="#security" onclick="showLanding('security');return false">Security</a><a href="#faq" onclick="showLanding('faq');return false">FAQ</a></nav>
 <button class="btn" onclick="openApp()">Open App</button>
+<span class="badge" id="balanceBadge" style="display:none" title="Your Arc Testnet USDC balance"></span>
 <button class="btn2" id="connectBtn">Connect wallet</button>
+<button class="btn2" id="disconnectBtn" style="display:none">Disconnect</button>
 </div></header>
 
 <div class="hero" id="landingHero"><div class="wrap">
@@ -458,12 +460,34 @@ async function connect(){
   signer = await provider.getSigner();
   account = await signer.getAddress();
   $("connectBtn").textContent = short(account);
+  $("disconnectBtn").style.display = "";
+  refreshBalance();
   loadMyDeals();
   const id = new URLSearchParams(location.search).get("deal");
   if(id !== null) showDeal(BigInt(id));
   return signer;
 }
 $("connectBtn").onclick = () => connect().catch(e => alert(friendlyError(e)));
+// Native balance on Arc is USDC (18 decimals). Read via public RPC so a
+// broken wallet RPC cannot hide it.
+async function refreshBalance(){
+  const b = $("balanceBadge");
+  if(!account){ b.style.display = "none"; return; }
+  try{
+    const bal = await new ethers.JsonRpcProvider(RPC).getBalance(account);
+    b.textContent = Number(ethers.formatEther(bal)).toLocaleString("en-US",{maximumFractionDigits:4}) + " USDC";
+    b.style.display = "";
+  }catch{ b.style.display = "none"; }
+}
+async function disconnect(){
+  try{ await window.ethereum?.request({method:"wallet_revokePermissions", params:[{eth_accounts:{}}]}); }catch{}
+  signer = null; account = null;
+  $("connectBtn").textContent = "Connect wallet";
+  $("disconnectBtn").style.display = "none";
+  $("balanceBadge").style.display = "none";
+}
+$("disconnectBtn").onclick = () => disconnect();
+if(window.ethereum?.on) window.ethereum.on("accountsChanged", accs => { if(!accs.length) disconnect(); });
 async function needSigner(){
   if(!signer) await connect();
   if(!signer) throw new Error("Connect your wallet first.");
@@ -478,7 +502,7 @@ async function send(txPromise, msgId, okText){
   msg(msgId, "Transaction sent, waiting for confirmation…\n" + EXPLORER + "/tx/" + tx.hash);
   await tx.wait();
   msg(msgId, okText + "\n" + EXPLORER + "/tx/" + tx.hash, "ok");
-  refreshStats();
+  refreshStats(); refreshBalance();
   return tx;
 }
 
