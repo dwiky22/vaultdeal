@@ -687,6 +687,35 @@ button:disabled{opacity:.55;cursor:not-allowed;transform:none!important}
 .listingPrice{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;padding:7px 13px;border-radius:999px;border:1px solid rgba(125,211,252,.4);background:rgba(14,116,233,.14)}
 .listingDesc{line-height:1.55;color:#a9bcd6}
 html[data-theme="light"] .listingDesc{color:#42597a}
+/* Marketplace scale: thousands of listings stay light — dense responsive
+   grid (cards shrink/fill rows automatically), offscreen cards skipped by
+   content-visibility, and only one page of cards is in the DOM at a time
+   (the Load more button appends the next page). */
+.listings{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));align-items:stretch}
+@media(max-width:640px){.listings{grid-template-columns:1fr}}
+.listing{content-visibility:auto;contain-intrinsic-size:auto 460px}
+.marketPager{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:8px 0 4px;text-align:center}
+.marketPager .pagerCount{color:#93a7c4;font-size:14px;font-weight:700}
+.marketPager button{min-height:46px;padding:12px 26px}
+html[data-theme="light"] .marketPager .pagerCount{color:#52698c}
+/* NFT-market style card: cover, title + price, compact seller, Buy. Simple. */
+.listing{border-radius:18px;overflow:hidden}
+.listingImgWrap{aspect-ratio:4/3}
+.listingImgWrap img{padding:8px 8px 40px}
+.listingBody{gap:8px;padding:14px 16px 16px}
+.nftTitle{font-size:17px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.nftPrice{display:flex;align-items:center;gap:7px;font-size:21px;font-weight:900;letter-spacing:-.01em}
+.nftPrice .usdcIcon{width:22px;height:22px}
+.nftSeller{display:flex;align-items:center;gap:8px;min-width:0;color:#93a7c4;font-size:13px;font-weight:700}
+.nftSeller .sellerAvatar{width:26px;height:26px;flex:0 0 auto}
+.nftSeller .who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dbeafe}
+.nftSeller .rep{margin-left:auto;flex:0 0 auto;font-size:12px;color:#fcd34d}
+.nftSeller .rep.new{color:#7dd3fc}.nftSeller .rep.warn{color:#fda4af}
+.nftActions{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-top:6px}
+.nftActions .buyBtn{min-height:46px;font-size:15px;border-radius:12px}
+.nftActions .iconBtn{min-width:46px;min-height:46px;padding:0 12px;border-radius:12px;font-weight:800}
+html[data-theme="light"] .nftSeller{color:#52698c}
+html[data-theme="light"] .nftSeller .who{color:#17325c}
 </style>
 </head>
 <body>
@@ -816,6 +845,7 @@ html[data-theme="light"] .listingDesc{color:#42597a}
 <option value="new">New sellers only</option><option value="mine">My listings only</option></select>
 </div>
 <div id="marketList" class="listings" aria-live="polite"></div>
+<div id="marketPager" class="marketPager hidden"><span class="pagerCount" id="marketPagerCount" role="status"></span><button class="btn2" id="marketLoadMoreBtn" onclick="loadMoreMarket()">Load more listings</button></div>
 </div>
 </section>
 
@@ -1034,11 +1064,12 @@ function withTimeout(promise, ms){
 // Run fn(contract) against the RPC pool until one endpoint answers.
 async function readCall(fn, timeoutMs = 9000){
   let lastErr;
+  const start = rpcIdx;
+  rpcIdx = (rpcIdx + 1) % readContracts.length; // spread concurrent reads over the pool
   for(let k = 0; k < readContracts.length; k++){
-    const i = (rpcIdx + k) % readContracts.length;
+    const i = (start + k) % readContracts.length;
     try{
       const value = await withTimeout(fn(readContracts[i]), timeoutMs);
-      rpcIdx = i;
       return value;
     }catch(e){ lastErr = e; }
   }
@@ -2390,6 +2421,7 @@ function proofImgSrc(bytes){
 }
 let marketLoading = false;
 let marketCache = [];
+const repCache = new Map();
 function marketSkeleton(){
   return Array.from({length:3}, () =>
     '<div class="skeletonCard" aria-hidden="true"><div class="sk skImg"></div><div class="skBody">' +
@@ -2421,7 +2453,7 @@ async function loadMarketplace(manual){
     const open = deals.filter(x => x && Number(x.d.status) === 0);
     const stamp = new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"});
     if(!open.length){
-      marketCache = [];
+      marketCache = []; marketFiltered = []; updateMarketPager();
       setMarketStatus("Live · 0 open listings · " + stamp, "live");
       box.innerHTML = `<div class="emptyState">
         <div class="emptyIcon" aria-hidden="true"><svg class="vdIcon" aria-hidden="true"><use href="#i-shield"/></svg></div>
@@ -2434,15 +2466,23 @@ async function loadMarketplace(manual){
       if(manual) toast("Marketplace refreshed — no open listings right now.", "info");
       return;
     }
-    marketCache = await Promise.all(open.map(async ({id, d}) => {
-      const rep = await readCall(c => c.reputationOf(d.seller)).catch(() => null);
-      return {id, d, rep};
+    // Reputation once per unique seller (thousands of listings may share
+    // sellers), bounded concurrency, cached across refreshes.
+    const sellers = [...new Set(open.map(x => x.d.seller.toLowerCase()))]
+      .filter(a => !repCache.has(a));
+    let repCursor = 0;
+    await Promise.all(Array.from({length: Math.min(6, sellers.length || 1)}, async () => {
+      while(repCursor < sellers.length){
+        const a = sellers[repCursor++];
+        repCache.set(a, await readCall(c => c.reputationOf(a)).catch(() => null));
+      }
     }));
-    renderMarketCards();
+    marketCache = open.map(({id, d}) => ({id, d, rep: repCache.get(d.seller.toLowerCase()) || null}));
+    renderMarketCards(true);
     setMarketStatus(`Live · ${open.length} open listing${open.length === 1 ? "" : "s"} · via ${RPC_NAMES[rpcIdx]} RPC · ${stamp}`, "live");
     if(manual) toast(`Marketplace refreshed — ${open.length} open listing${open.length === 1 ? "" : "s"}.`, "ok");
   }catch(e){
-    marketCache = [];
+    marketCache = []; marketFiltered = []; updateMarketPager();
     setMarketStatus("Could not reach Arc Testnet RPC", "err");
     box.innerHTML = `<div class="errorState">
       <div class="emptyIcon" aria-hidden="true"><svg class="vdIcon" aria-hidden="true"><use href="#i-signal"/></svg></div>
@@ -2456,8 +2496,29 @@ async function loadMarketplace(manual){
     if(btn){ btn.disabled = false; btn.classList.remove("spinning"); }
   }
 }
-function renderMarketCards(){
+// Simple scale: grid of cards, 24 at a time, Load more appends the next 24.
+const MARKET_PAGE = 24;
+let marketFiltered = [], marketVisible = MARKET_PAGE;
+function updateMarketPager(){
+  const pager = $("marketPager"); if(!pager) return;
+  const total = marketFiltered.length, shown = Math.min(marketVisible, total);
+  pager.classList.toggle("hidden", total <= MARKET_PAGE);
+  $("marketPagerCount").textContent = `Showing ${shown} of ${total} listings`;
+  const btn = $("marketLoadMoreBtn");
+  btn.classList.toggle("hidden", shown >= total);
+  btn.textContent = `Load more listings (${total - shown} remaining)`;
+}
+function loadMoreMarket(){
   const box = $("marketList"); if(!box) return;
+  const from = marketVisible;
+  marketVisible += MARKET_PAGE;
+  box.insertAdjacentHTML("beforeend",
+    marketFiltered.slice(from, marketVisible).map(marketCardHtml).join(""));
+  updateMarketPager();
+}
+function renderMarketCards(reset){
+  const box = $("marketList"); if(!box) return;
+  if(reset) marketVisible = MARKET_PAGE;
   const q = ($("marketSearch")?.value || "").trim().toLowerCase();
   const sort = $("marketSort")?.value || "new";
   const filter = $("marketFilter")?.value || "all";
@@ -2472,42 +2533,41 @@ function renderMarketCards(){
   else if(sort==="priceDesc") items.sort((a,b)=> a.d.price>b.d.price?-1:1);
   else if(sort==="trusted") items.sort((a,b)=> Number(b.rep?.successes||0)-Number(a.rep?.successes||0));
   else items.sort((a,b)=> b.id-a.id);
+  marketFiltered = items;
   if(!items.length){
     box.innerHTML = `<div class="emptyState"><h3>No listings match</h3>
     <p>Try a different search or filter — or clear them to see every open listing.</p>
-    <div class="emptyActions"><button class="btn2" onclick="document.getElementById('marketSearch').value='';document.getElementById('marketFilter').value='all';renderMarketCards()">Clear search &amp; filter</button></div></div>`;
+    <div class="emptyActions"><button class="btn2" onclick="document.getElementById('marketSearch').value='';document.getElementById('marketFilter').value='all';renderMarketCards(true)">Clear search &amp; filter</button></div></div>`;
+    updateMarketPager();
     return;
   }
-  box.innerHTML = items.map(({id, d, rep}, idx) => {
+  box.innerHTML = items.slice(0, marketVisible).map(marketCardHtml).join("");
+  updateMarketPager();
+}
+function marketCardHtml({id, d, rep}, idx){
     const mine = account && account.toLowerCase() === d.seller.toLowerCase();
     const img = proofImgSrc(d.sellerProof);
-    let repBadge;
-    if(!rep) repBadge = '<span class="repBadge unknown">Reputation unavailable</span>';
-    else if(Number(rep.disputesLost) > 0) repBadge = `<span class="repBadge warn"><svg class="vdIcon" aria-hidden="true"><use href="#i-alert"/></svg> ${rep.successes} completed · ${rep.disputesLost} dispute${Number(rep.disputesLost) === 1 ? "" : "s"} lost</span>`;
-    else if(Number(rep.successes) > 0) repBadge = `<span class="repBadge trusted"><svg class="vdIcon" aria-hidden="true"><use href="#i-star"/></svg> Trusted seller · ${rep.successes} completed</span>`;
-    else repBadge = '<span class="repBadge new"><svg class="vdIcon" aria-hidden="true"><use href="#i-spark"/></svg> New seller · no completed deals yet</span>';
-    const repMeta = rep ? `<img class="usdcIcon sm" src="usdc.png" alt=""> ${fmt(rep.volume)} USDC volume` : "—";
-    return `<article class="listing" style="--d:${idx * 80}ms">
+    let repHtml;
+    if(!rep) repHtml = '<span class="rep new">Seller</span>';
+    else if(Number(rep.disputesLost) > 0) repHtml = `<span class="rep warn">⚠ ${rep.disputesLost} dispute${Number(rep.disputesLost) === 1 ? "" : "s"} lost</span>`;
+    else if(Number(rep.successes) > 0) repHtml = `<span class="rep">★ ${rep.successes} completed</span>`;
+    else repHtml = '<span class="rep new">New seller</span>';
+    return `<article class="listing" style="--d:${(idx % MARKET_PAGE) * 40}ms">
     <div class="listingImgWrap">${img ? `<img src="${img}" alt="Seller proof for ${esc(d.title)}" loading="lazy">` : ""}
-      <div class="listingBadges"><span class="openBadge"><i></i>OPEN</span><span class="dealNoBadge">Deal #${id}</span></div>
-      <span class="proofBadge">✓ Proof hashed onchain</span>
+      <div class="listingBadges"><span class="openBadge"><i></i>OPEN</span><span class="dealNoBadge">#${id}</span></div>
+      <span class="proofBadge">✓ Proof onchain</span>
     </div>
-    <div class="listingBody"><h3>${esc(d.title)}</h3>
-    <div class="listingPrice"><img class="usdcIcon lg" src="usdc.png" alt="USDC">${fmt(d.price)} USDC</div>
-    <p class="listingMeta listingDesc">${esc(d.description || "Digital delivery online — details are encrypted for the buyer after payment locks in escrow.")}</p>
-    <div class="sellerRow"><span class="sellerAvatar" aria-hidden="true">${identicon(d.seller,44)}</span>
-      <div class="sellerMain"><div class="sellerAddr" title="${esc(d.seller)}"><span class="walletName">${walletName(d.seller)}</span><span>${short(d.seller)}</span>${mine ? '<span class="youTag">YOUR LISTING</span>' : ""}<button class="copyBtn" onclick="copyText('${d.seller}','Seller address copied')" aria-label="Copy seller address">Copy</button></div>
-      <div class="sellerBadges">${repBadge}${repLevelBadge(rep)}</div>
-      <div class="sellerVolume">${repMeta}</div></div>
-    </div>
-    <div class="listingFoot"><span><svg class="vdIcon" aria-hidden="true"><use href="#i-lock"/></svg> Escrow · two-confirmation release</span><span>1% fee on success</span></div>
-    <div class="listingActions"><button class="btn buyBtn" onclick="buyListing(${id})">${mine ? "View my listing" : '<svg class="vdIcon" aria-hidden="true"><use href="#i-cart"/></svg> Buy — lock ' + fmt(d.price) + " USDC"}</button>
-    <button class="btn2" onclick="shareDeal(${id})" aria-label="Share deal ${id}">Share</button><button class="btn2" onclick="showQR(${id})" aria-label="QR code for deal ${id}">QR</button></div>
+    <div class="listingBody">
+    <h3 class="nftTitle" title="${esc(d.title)}">${esc(d.title)}</h3>
+    <div class="nftPrice"><img class="usdcIcon" src="usdc.png" alt="USDC">${fmt(d.price)} USDC</div>
+    <div class="nftSeller"><span class="sellerAvatar" aria-hidden="true">${identicon(d.seller,26)}</span><span class="who" title="${esc(d.seller)}">${walletName(d.seller)} · ${short(d.seller)}${mine ? " · YOU" : ""}</span>${repHtml}</div>
+    <div class="nftActions"><button class="btn buyBtn" onclick="buyListing(${id})">${mine ? "View my listing" : "Buy now"}</button>
+    <button class="btn2 iconBtn" onclick="shareDeal(${id})" aria-label="Share deal ${id}" title="Share">Share</button><button class="btn2 iconBtn" onclick="showQR(${id})" aria-label="QR code for deal ${id}" title="QR code">QR</button></div>
     </div></article>`;
-  }).join("");
 }
 ["marketSearch","marketSort","marketFilter"].forEach(id=>{
-  const el=$(id); if(el){ el.addEventListener("input", renderMarketCards); el.addEventListener("change", renderMarketCards); }
+  const el=$(id); if(el){ const rerender = () => renderMarketCards(true);
+    el.addEventListener("input", rerender); el.addEventListener("change", rerender); }
 });
 function buyListing(id){
   history.replaceState(null,"","?deal="+id+"#app");
