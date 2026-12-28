@@ -2969,8 +2969,8 @@ function toggleNav(){
   else showLanding();
 }
 function openApp(tab){
-  if(!account) restoreWallet().then(() => refreshWalletStatus());
-  else refreshWalletStatus();
+  // Wallet status is refreshed once by showTab below; doing it here too
+  // fired two full onchain status reads on every Open App click.
   $("landingHero").classList.add("hidden");
   $("landingView").classList.add("hidden");
   $("appView").classList.remove("hidden");
@@ -3134,14 +3134,19 @@ window.addEventListener('resize',()=>{if(window.innerWidth>1120)closeMobileNav()
     },{passive:true});
   }
 
-  /* Smooth landing <-> app transitions: replay entrance on the shown view */
+  /* Smooth landing <-> app transitions: replay entrance ONLY on a real
+     hidden -> visible change. The old observer replayed on every class
+     mutation, and replay() itself mutates class (remove/add viewIn), so
+     clicking Open App looped forever and froze the page (stuck). Tracking
+     the previous hidden state makes replay's own mutations no-ops. */
   function replay(el){if(!el)return;el.classList.remove('viewIn');void el.offsetWidth;el.classList.add('viewIn');}
   ['appView','landingHero','landingView'].forEach(function(id){
     var el=document.getElementById(id); if(!el) return;
-    new MutationObserver(function(muts){
-      muts.forEach(function(m){
-        if(m.attributeName==='class'&&!el.classList.contains('hidden')) replay(el);
-      });
+    var wasHidden=el.classList.contains('hidden');
+    new MutationObserver(function(){
+      var hidden=el.classList.contains('hidden');
+      if(wasHidden&&!hidden) replay(el);
+      wasHidden=el.classList.contains('hidden');
     }).observe(el,{attributes:true,attributeFilter:['class']});
   });
 })();
