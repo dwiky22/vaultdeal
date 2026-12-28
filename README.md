@@ -1,0 +1,54 @@
+# VaultDeal
+
+**Onchain escrow for buying & selling game accounts, items, and digital goods — built on Arc.**
+
+Live app (Arc Testnet): see deployment link in repo description.
+Contract (Arc Testnet): `0x8dD660dBCc968CdCd2668Cb1046e75a984a132fA`
+Explorer: https://explorer.testnet.arc.io/address/0x8dD660dBCc968CdCd2668Cb1046e75a984a132fA
+
+> ⚠️ Currently on **Arc Testnet** — test USDC has no real value. Mainnet launches only after further review and explicit budget approval.
+
+## How it works
+
+1. **Seller creates a deal** — title, price in USDC, delivery deadline, buyer confirm window. Gets one shareable link.
+2. **Buyer locks payment** — USDC goes into the smart contract, not to the seller. The buyer also registers an encryption public key (generated in their browser).
+3. **Seller delivers, encrypted** — login details are encrypted in the seller's browser (ECDH P-256 + AES-GCM) for the buyer only. Only ciphertext is stored onchain; plaintext passwords never touch the chain or any server.
+4. **Confirm & get paid** — buyer confirms receipt → seller is paid instantly minus a transparent **1% fee**. Buyer silent past the confirm window → payment auto-releases to the seller.
+
+Protections:
+
+- Seller never delivers → buyer claims a **100% refund** after the delivery deadline.
+- Buyer can **cancel before delivery** for a full refund.
+- Something wrong → buyer opens a **dispute**; funds freeze until the seller refunds voluntarily or the named arbiter decides (pay seller *or* refund buyer — the arbiter can never take funds).
+- **Onchain seller reputation**: completed deals, volume, lost disputes — check any seller before paying.
+
+## Security model
+
+- **No owner/admin withdrawal.** The contract has no function that lets anyone — including us — take user funds. Money moves only by deal rules: confirm, timeout, refund, dispute resolution.
+- Checks-effects-interactions + reentrancy guard on every fund-moving function.
+- Push payments with pull fallback (`pendingWithdrawals` + `withdraw()`) so a rejecting receiver can never trap funds.
+- Fee is a fixed 1% constant in code, charged only on success. Refunds are always 100%.
+- Credentials: ECDH P-256 key agreement + AES-256-GCM, entirely client-side. The buyer's private key never leaves their browser (back it up when funding).
+
+### Honest limits
+
+- Escrow can't stop a dishonest seller from attempting account recovery after the sale. Buyers must change password/email/recovery immediately; seller reputation is the long-term deterrent.
+- Dispute resolution requires a human arbiter (address fixed in the contract at deploy). That's a trust point, limited to choosing buyer vs seller on disputed deals only.
+- If the buyer loses their browser decryption key, delivered credentials can't be opened — the UI shows a backup at funding time.
+
+## Develop
+
+```bash
+npm install
+npm test              # 10 Hardhat tests: happy path, timeout, disputes, refunds, guards
+npm run deploy:testnet
+npm run prove:testnet # end-to-end proof with two fresh wallets + real encryption round-trip
+```
+
+## Stack
+
+- `contracts/ArcEscrow.sol` — Solidity 0.8.28, no external dependencies
+- `index.html` — single-file app (ethers.js + WebCrypto), hosted on Vercel
+- Arc Testnet: chain ID `5042002`, RPC `https://rpc.testnet.arc.io`, gas in native USDC
+
+By [dwiky22](https://github.com/dwiky22).
