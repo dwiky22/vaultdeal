@@ -390,6 +390,30 @@ const esc = s => String(s).replace(/[&<>"']/g, m => ({"&":"&amp;","<":"&lt;",">"
 const short = a => a && a !== ethers.ZeroAddress ? a.slice(0,6)+"…"+a.slice(-4) : "—";
 const fmt = v => ethers.formatEther(v);
 function msg(id, text, kind="info"){ const e=$(id); e.className="msg "+kind; e.textContent=text; }
+// Turn wallet/RPC errors into a human reason. ethers wraps unknown wallet
+// errors as "could not coalesce error" — the real message is nested inside.
+function friendlyError(e){
+  const nested = [e?.info?.error?.message, e?.error?.message, e?.info?.error?.data?.message,
+    e?.reason, e?.shortMessage, e?.message].filter(x => typeof x === "string" && x);
+  let raw = nested.find(x => !/could not coalesce|missing revert data/i.test(x)) || nested[0] || String(e);
+  raw = raw.replace(/^execution reverted:\s*/i, "").replace(/^Error:\s*/i, "").trim();
+  if(/user (rejected|denied)|ACTION_REJECTED/i.test(raw) || e?.code === "ACTION_REJECTED")
+    return "You rejected the transaction in your wallet. Nothing was sent — press the button again when ready.";
+  if(/insufficient funds/i.test(raw))
+    return "Not enough Arc Testnet USDC in your wallet to pay the network fee (gas). Get free test USDC from the Circle faucet (link in footer), then try again.";
+  if(/out of gas|gas required exceeds|exceeds.*gas|intrinsic gas/i.test(raw))
+    return "The transaction needs more gas than the network allows — usually because the proof image is too large to store onchain. Use a smaller/simpler screenshot and try again.";
+  if(/seller proof required/i.test(raw))
+    return "Proof screenshot is missing or too large. Attach a clear screenshot of the active account/item (it is compressed automatically) and try again.";
+  if(/^title$/i.test(raw)) return "Title is missing or longer than 120 characters. Shorten it and try again.";
+  if(/^description$/i.test(raw)) return "Description is longer than 600 characters. Shorten it and try again.";
+  if(/confirmWindow|deliverWindow/i.test(raw)) return "Time window out of range (10 minutes to 30 days). Pick another window and try again.";
+  if(/network|chain|disconnected|timeout|fetch/i.test(raw))
+    return "Network problem talking to Arc Testnet (" + raw + "). Check your wallet is on Arc Testnet and your connection, then try again.";
+  if(/could not coalesce|missing revert data/i.test(raw))
+    return "Your wallet/RPC rejected the transaction without giving a reason. Make sure your wallet is on Arc Testnet, has test USDC for gas, and try again — a smaller proof screenshot also helps.";
+  return raw;
+}
 $("contractLink").textContent = CONTRACT;
 $("contractLink").href = EXPLORER + "/address/" + CONTRACT;
 
@@ -417,7 +441,7 @@ async function connect(){
   if(id !== null) showDeal(BigInt(id));
   return signer;
 }
-$("connectBtn").onclick = () => connect().catch(e => alert(e.shortMessage || e.message));
+$("connectBtn").onclick = () => connect().catch(e => alert(friendlyError(e)));
 async function needSigner(){ if(!signer) await connect(); if(!signer) throw new Error("Connect your wallet first."); return new ethers.Contract(CONTRACT, ABI, signer); }
 async function send(txPromise, msgId, okText){
   msg(msgId, "Confirm in your wallet…");
@@ -438,13 +462,25 @@ $("fPrice").oninput = feePreview;
 $("createBtn").onclick = async () => {
   try{
     const title = $("fTitle").value.trim(); if(!title) throw new Error("Enter a title.");
+    if(title.length > 120) throw new Error("Title is longer than 120 characters. Shorten it and try again.");
+    const desc = $("fDesc").value.trim();
+    if(desc.length > 600) throw new Error("Description is longer than 600 characters. Shorten it and try again.");
     const price = ethers.parseEther($("fPrice").value || "0"); if(price <= 0n) throw new Error("Enter a price above 0.");
     const proofFile = $("fProof").files[0];
     if(!proofFile) throw new Error("Attach proof the account/item is active (screenshot) — evidence is mandatory.");
-    const proofImg = await compressEvidence(proofFile);
+    // Small budget: proof bytes live in contract storage (~715 gas/byte).
+    // ~6 KB proof ≈ 4.5M gas; the old ~15 KB target needed >11M gas and
+    // wallet sends failed with an opaque "could not coalesce error".
+    const proofImg = await compressEvidence(proofFile, 8500);
+    const proofBytes = dataUrlBytes(proofImg);
     const c = await needSigner();
-    const tx = await send(c.createDeal(title, $("fDesc").value.trim(), price,
-      BigInt($("fConfirm").value), BigInt($("fDeliver").value), dataUrlBytes(proofImg)), "createMsg", "Deal created!");
+    const args = [title, desc, price, BigInt($("fConfirm").value), BigInt($("fDeliver").value), proofBytes];
+    // Preflight: surface the real revert reason / gas need before the wallet
+    // prompt, instead of an opaque send failure.
+    msg("createMsg", "Checking the deal on Arc Testnet…");
+    await c.createDeal.staticCall(...args);
+    const estGas = await c.createDeal.estimateGas(...args);
+    const tx = await send(c.createDeal(...args, {gasLimit: estGas * 120n / 100n}), "createMsg", "Deal created!");
     const rc = await tx.wait();
     let id = null;
     for(const log of rc.logs){ try{ const p = c.interface.parseLog(log); if(p && p.name==="DealCreated") id = p.args.id; }catch{} }
@@ -453,7 +489,7 @@ $("createBtn").onclick = async () => {
       msg("createMsg", "Deal #" + id + " created! Share this link with your buyer:\n" + link, "ok");
       history.replaceState(null,"","?deal="+id+"#app"); showDeal(id); loadMyDeals();
     }
-  }catch(e){ msg("createMsg", e.shortMessage || e.message, "err"); }
+  }catch(e){ msg("createMsg", friendlyError(e), "err"); }
 };
 
 // ---- crypto (ECDH P-256 + AES-GCM, browser only) ----
@@ -560,18 +596,26 @@ async function decryptChat(cipherBytes){
   const pt = await subtle.decrypt({name:"AES-GCM",iv:cipherBytes.slice(ivOff,ivOff+12)}, aes, cipherBytes.slice(ivOff+12));
   return JSON.parse(new TextDecoder().decode(pt));
 }
-async function compressEvidence(file){
-  // resize/compress screenshot so encrypted bundle fits the onchain cap
+async function compressEvidence(file, maxChars = 21000){
+  // Resize/compress screenshot so it fits the onchain cap. Storing bytes in
+  // contract storage costs ~715 gas/byte, so the seller proof (stored raw
+  // onchain) uses a much smaller budget than encrypted dispute evidence:
+  // a ~15 KB proof needs >11M gas and wallets/RPCs reject that send with an
+  // opaque error. NEVER return an oversize image — keep shrinking instead.
   const bmp = await createImageBitmap(file);
-  let w = Math.min(bmp.width, 1000), h = Math.round(bmp.height * w / bmp.width);
-  for(let attempt=0; attempt<6; attempt++){
+  let w = Math.min(bmp.width, maxChars <= 9000 ? 720 : 1000);
+  for(let attempt=0; attempt<14; attempt++){
+    const h = Math.max(1, Math.round(bmp.height * w / bmp.width));
     const cv = document.createElement("canvas"); cv.width=w; cv.height=h;
     cv.getContext("2d").drawImage(bmp,0,0,w,h);
-    const dataUrl = cv.toDataURL("image/jpeg", 0.72);
-    if(dataUrl.length < 21000 || w < 320) return dataUrl;
-    w = Math.round(w*0.75); h = Math.round(h*0.75);
+    for(const q of [0.72, 0.6, 0.48, 0.38]){
+      const dataUrl = cv.toDataURL("image/jpeg", q);
+      if(dataUrl.length <= maxChars) return dataUrl;
+    }
+    if(w <= 200) break;
+    w = Math.max(200, Math.round(w*0.78));
   }
-  throw new Error("Evidence image too large even after compression.");
+  throw new Error("This image is too detailed to compress small enough for onchain storage. Crop it to the important part or use a simpler screenshot.");
 }
 
 async function processEvidence(file){
@@ -707,7 +751,7 @@ async function showDeal(id){
   </div>`;
   box.scrollIntoView({behavior:"smooth"});
 
-  const on = (eid, fn) => { const e = $(eid); if(e) e.onclick = () => fn().catch(err => msg("dealMsg", err.shortMessage || err.message, "err")); };
+  const on = (eid, fn) => { const e = $(eid); if(e) e.onclick = () => fn().catch(err => msg("dealMsg", friendlyError(err), "err")); };
   on("aFund", async () => {
     const c = await needSigner();
     const {pubRaw, backup} = await buyerKeypair(id);
@@ -757,7 +801,7 @@ async function showDeal(id){
         await send(c.dispute(id, attHash), "dealMsg", "Dispute opened — funds frozen.");
         await postChatMessage(id, d, arbiterAddr, text + (ev.note ? "\n" + ev.note : ""), img, file ? file.name : null, attHash);
         showDeal(id);
-      }catch(e){ msg("dealMsg", e.shortMessage || e.message, "err"); }
+      }catch(e){ msg("dealMsg", friendlyError(e), "err"); }
     };
   });
   on("aResolveRelease", async () => {
@@ -856,7 +900,7 @@ async function renderDisputeChat(id, d, arbiterAddr){
       const ev = file ? await processEvidence(file) : null;
       await postChatMessage(id, d, arbiterAddr, text + (ev && ev.note ? "\n" + ev.note : ""), ev ? ev.img : null, file ? file.name : null, ev ? ev.attHash : null);
       showDeal(id);
-    }catch(e){ msg("dealMsg", e.shortMessage || e.message, "err"); }
+    }catch(e){ msg("dealMsg", friendlyError(e), "err"); }
   };
 }
 
@@ -877,7 +921,7 @@ $("arbBtn").onclick = async () => {
     msg("arbMsg", account && account.toLowerCase() === arbiterAddr.toLowerCase()
       ? "You are connected as the arbiter. Open a disputed deal to read evidence and rule."
       : "Arbiter wallet: " + arbiterAddr + " — connect it to rule on disputes.", "info");
-  }catch(e){ msg("arbMsg", e.shortMessage || e.message, "err"); }
+  }catch(e){ msg("arbMsg", friendlyError(e), "err"); }
 };
 
 async function loadMyDeals(){
@@ -902,7 +946,7 @@ $("repBtn").onclick = async () => {
     const a = $("repAddr").value.trim(); if(!ethers.isAddress(a)) throw new Error("Enter a valid wallet address.");
     const r = await read.reputationOf(a);
     msg("repMsg", `⭐ ${r.successes} completed deals · ${fmt(r.volume)} USDC volume · ${r.disputesLost} disputes lost as seller · ${r.disputesLostAsBuyer} fake disputes lost as buyer · ${r.refunds} refunds`, "ok");
-  }catch(e){ msg("repMsg", e.message, "err"); }
+  }catch(e){ msg("repMsg", friendlyError(e), "err"); }
 };
 
 // ---- marketplace / menus ----
