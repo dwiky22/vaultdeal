@@ -904,6 +904,51 @@ html[data-theme="light"] .sk::after{background:linear-gradient(100deg,transparen
   .viewIn,.tabPanelIn,.countPop{animation:none!important}
   .sk::after{animation:none!important}
 }
+
+/* ===== vdPerfLite: same look, far less paint. User hit Page Unresponsive
+   after border-light on ~every element + backdrop-blur on every card +
+   full-screen canvas. Keep the travelling light only on key elements
+   (hero CTAs, nav toggle/connect, active tab, stat cards, CTA band,
+   wallet status, deal head, toast, hovered Buy now); glass blur only on
+   the sticky nav; no drop-shadow filters on animated layers. ===== */
+:is(.btn,.hero .btn2,.nav button,.appTabs button,.listing .buyBtn,
+    .nav,.heroPill,.badge,.panel,.card,.step,.liveStat,
+    .listing,.dealItem,.roleBanner,.party.me,.confirmSummary,.chatBox,
+    details.accordion,.emptyState,.palette,.qrCard)::before{content:none!important;animation:none!important}
+/* re-enable kept beams (later + more specific than the kill list above) */
+:is(.hero .btn,.hero .btn2,#navToggleBtn,#connectBtn,.appTabs button.active,
+    .stat,.ctaBand,.walletStatus,.dealHead,.toast,.listing:hover .buyBtn)::before{
+  content:""!important;position:absolute;inset:-2px;border-radius:inherit;padding:2.5px;pointer-events:none;z-index:2;opacity:var(--beamOp,1);
+  background:conic-gradient(from var(--vdBeam),transparent 0deg,transparent 215deg,rgba(56,189,248,0) 238deg,rgba(56,189,248,.55) 278deg,rgba(125,211,252,.95) 318deg,#ffffff 340deg,#ffffff 352deg,rgba(186,230,253,.95) 358deg,transparent 360deg);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+  filter:none;animation:vdBeamSpin var(--beamDur,5s) linear infinite!important;will-change:auto}
+html[data-theme="light"] :is(.hero .btn,.hero .btn2,#navToggleBtn,#connectBtn,.appTabs button.active,
+    .stat,.ctaBand,.walletStatus,.dealHead,.toast,.listing:hover .buyBtn)::before{
+  background:conic-gradient(from var(--vdBeam),transparent 0deg,transparent 215deg,rgba(37,99,235,0) 238deg,rgba(37,99,235,.55) 278deg,rgba(14,165,233,.95) 318deg,#1d4ed8 340deg,#1d4ed8 352deg,rgba(56,189,248,.95) 358deg,transparent 360deg)}
+@media(prefers-reduced-motion:reduce){
+  :is(.hero .btn,.hero .btn2,#navToggleBtn,#connectBtn,.appTabs button.active,
+    .stat,.ctaBand,.walletStatus,.dealHead,.toast,.listing:hover .buyBtn)::before{animation:none!important}}
+/* glass blur: sticky nav only (was on every card/panel/listing = repaint storm) */
+.card,.step,.panel,.listing,.party,.sellSide,details,.stat,.appTabs button,
+.liveStat,.walletStatus,.hero .btn2,.openBadge,.dealNoBadge,.proofBadge,.toast{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.nav{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+/* title shine without animated drop-shadow filter */
+@keyframes vdTitleShine{0%{background-position:110% 50%}100%{background-position:-110% 50%}}
+/* view transition without blur filter */
+@keyframes vdViewIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* cursor glow: smaller, no blend mode (blend forces full-screen composite) */
+#cursorGlow{width:380px;height:380px;margin:-190px 0 0 -190px;mix-blend-mode:normal}
+html[data-theme="light"] #cursorGlow{mix-blend-mode:normal}
+#cursorDot{box-shadow:0 0 10px rgba(56,189,248,.4)}
+/* marketplace tilt: no permanent 3D layers on every card */
+.listing{transform-style:flat;will-change:auto}
+.listing .listingBody,.listing .listingImgWrap{transform:none}
+.listing.tilting{will-change:transform}
+/* background USDC coins: one soft shadow, no permanent will-change */
+.usdcBgCoin,.usdcBgCoin .coinSpin{will-change:auto}
+.usdcBgCoin img{filter:drop-shadow(0 0 12px rgba(39,117,202,.55))}
+html[data-theme="light"] .usdcBgCoin img{filter:drop-shadow(0 0 10px rgba(37,99,235,.4))}
 </style>
 </head>
 <body>
@@ -2954,28 +2999,28 @@ else if(location.hash === "#app" || new URLSearchParams(location.search).has("ta
    data pulses travelling along connections, and a chain of blocks flowing
    across the lower horizon. Subtle by design; off for reduced-motion. */
 (function(){var c=document.getElementById('starCanvas');if(!c||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-var x=c.getContext('2d'),w,h,nodes=[],pulses=[],blocks=[],stars=[],LINK=185,t0=0;
+var x=c.getContext('2d'),w,h,nodes=[],pulses=[],blocks=[],stars=[],LINK=165,t0=0,lastFrame=0;
 /* SCROLL BOOST: scrolling spins the USDC coins fast and speeds the network
    light-trails up in proportion to scroll velocity; both ease back to normal. */
 var boost=1,lastY=scrollY,lastT=performance.now(),dashPhase=0,coinSpins=[];
 document.querySelectorAll('.usdcBgCoin').forEach(function(el,i){var img=el.querySelector('img');if(!img)return;var s=document.createElement('span');s.className='coinSpin';el.insertBefore(s,img);s.appendChild(img);coinSpins.push({el:s,dir:i%2?-1:1,ph:i*47})});
-addEventListener('scroll',function(){var now=performance.now(),dy=Math.abs(scrollY-lastY),dt=Math.max(16,now-lastT);lastY=scrollY;lastT=now;
-boost=Math.min(9,1+dy/dt*2.6); /* fast flick => up to 9x light speed */
+var scrollRaf=0;addEventListener('scroll',function(){var now=performance.now(),dy=Math.abs(scrollY-lastY),dt=Math.max(16,now-lastT);lastY=scrollY;lastT=now;if(scrollRaf)return;scrollRaf=requestAnimationFrame(function(){scrollRaf=0;
+boost=Math.min(4.5,1+dy/dt*1.6); /* fast flick => up to 4.5x light speed */
 var ang=scrollY*.85; /* coins rotate with scroll position: ~1 turn per 424px */
 document.documentElement.style.setProperty('--logo-scroll',(scrollY*1.35)+'deg'); /* navbar USDC orbit spins fast with scroll */
-for(var i=0;i<coinSpins.length;i++){var cs=coinSpins[i];cs.el.style.transform='perspective(600px) rotateY('+(cs.dir*ang+cs.ph)+'deg) rotate('+(cs.dir*ang*.28)+'deg)'}},{passive:true});
-function size(){var d=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(d,0,0,d,0,0);
-var n=Math.max(34,Math.min(90,Math.round(w*h/19000)));
+for(var i=0;i<coinSpins.length;i++){var cs=coinSpins[i];cs.el.style.transform='perspective(600px) rotateY('+(cs.dir*ang+cs.ph)+'deg) rotate('+(cs.dir*ang*.28)+'deg)'}});},{passive:true});
+function size(){var d=1;w=innerWidth;h=innerHeight;c.width=w*d;c.height=h*d;c.style.width=w+'px';c.style.height=h+'px';x.setTransform(d,0,0,d,0,0);
+var n=Math.max(24,Math.min(44,Math.round(w*h/34000)));
 nodes=Array.from({length:n},function(){return{x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.34,vy:(Math.random()-.5)*.34,r:Math.random()*2.3+1.4,ph:Math.random()*6.283,big:Math.random()<.18}});
-stars=Array.from({length:Math.min(110,w/11)},function(){return{x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.2+.3,s:Math.random()*.16+.03,o:Math.random()*.55+.2}});
+stars=Array.from({length:Math.min(55,w/22)},function(){return{x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.2+.3,s:Math.random()*.16+.03,o:Math.random()*.55+.2}});
 blocks=Array.from({length:9},function(_,i){return{p:i/9,s:11+Math.random()*7}});
 pulses=[];}
 size();var rz;addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(size,180)});
 /* LIGHT-TRAILS: bright light running along network links, hopping node to node */
-function spawnPulse(from,hops){if(pulses.length>34||nodes.length<2)return;var a=from||nodes[Math.random()*nodes.length|0],best=null,bd=LINK*LINK;
+function spawnPulse(from,hops){if(pulses.length>14||nodes.length<2)return;var a=from||nodes[Math.random()*nodes.length|0],best=null,bd=LINK*LINK;
 for(var i=0;i<nodes.length;i++){var b=nodes[i];if(b===a)continue;var dx=b.x-a.x,dy=b.y-a.y,d2=dx*dx+dy*dy;if(d2<bd&&Math.random()<.85){bd=d2;best=b}}
 if(best)pulses.push({a:a,b:best,t:0,v:.008+Math.random()*.012,hops:hops||0,trail:.22+Math.random()*.18,silver:Math.random()<.3});}
-function tick(ts){requestAnimationFrame(tick);if(document.hidden)return;var t=ts/1000,L=document.documentElement.dataset.theme==='light';x.clearRect(0,0,w,h);
+function tick(ts){requestAnimationFrame(tick);if(document.hidden||ts-lastFrame<33)return;lastFrame=ts;var t=ts/1000,L=document.documentElement.dataset.theme==='light';x.clearRect(0,0,w,h);
 boost+=(1-boost)*.045;var spd=boost; /* decay scroll boost back to 1x */
 /* stars */
 for(var i=0;i<stars.length;i++){var st=stars[i];st.y-=st.s;if(st.y<-3){st.y=h+3;st.x=Math.random()*w}x.globalAlpha=L?st.o*.45:st.o;x.fillStyle=L?'#2563eb':'#bae6fd';x.beginPath();x.arc(st.x,st.y,st.r,0,6.283);x.fill()}
@@ -2987,7 +3032,7 @@ for(i=0;i<nodes.length;i++)for(var j=i+1;j<nodes.length;j++){var a=nodes[i],b=no
 if(d2<LINK*LINK){var al=(1-Math.sqrt(d2)/LINK)*.58*(.75+.25*Math.sin(t*1.6+a.ph));
 x.strokeStyle=(L?'rgba(37,99,235,':'rgba(96,165,250,')+(L?al*.8:al).toFixed(3)+')';x.beginPath();x.moveTo(a.x,a.y);x.lineTo(b.x,b.y);x.stroke()}}
 /* light trails running along links, hopping across the network */
-for(var sp=0;sp<Math.min(6,spd);sp++)if(Math.random()<.8)spawnPulse();
+for(var sp=0;sp<Math.min(2,spd);sp++)if(Math.random()<.55)spawnPulse();
 for(i=pulses.length-1;i>=0;i--){var p=pulses[i];p.t+=p.v*spd;
 if(p.t>=1){pulses.splice(i,1);if(p.hops<4&&Math.random()<.75)spawnPulse(p.b,p.hops+1);continue}
 var px=p.a.x+(p.b.x-p.a.x)*p.t,py=p.a.y+(p.b.y-p.a.y)*p.t;
@@ -2998,7 +3043,6 @@ grad.addColorStop(0,'rgba(56,150,255,0)');
 grad.addColorStop(.65,p.silver?'rgba(226,236,248,.35)':'rgba(125,211,252,.45)');
 grad.addColorStop(1,p.silver?'rgba(255,255,255,.95)':'rgba(186,230,253,.98)');
 x.globalAlpha=fade;x.strokeStyle=grad;x.lineWidth=2.4;x.lineCap='round';
-x.shadowColor=p.silver?'#e2ecf8':'#38bdf8';x.shadowBlur=12;
 x.beginPath();x.moveTo(tx,ty);x.lineTo(px,py);x.stroke();
 /* glowing light head */
 var halo=x.createRadialGradient(px,py,0,px,py,11);
@@ -3006,12 +3050,11 @@ halo.addColorStop(0,'rgba(255,255,255,.95)');
 halo.addColorStop(.35,p.silver?'rgba(226,236,248,.55)':'rgba(125,211,252,.6)');
 halo.addColorStop(1,'rgba(56,150,255,0)');
 x.fillStyle=halo;x.beginPath();x.arc(px,py,11,0,6.283);x.fill();
-x.fillStyle='#ffffff';x.beginPath();x.arc(px,py,2.6,0,6.283);x.fill();x.shadowBlur=0}
+x.fillStyle='#ffffff';x.beginPath();x.arc(px,py,2.6,0,6.283);x.fill()}
 /* nodes */
 for(i=0;i<nodes.length;i++){nd=nodes[i];var glow=.55+.45*Math.sin(t*2+nd.ph);
 x.globalAlpha=.65+.35*glow;x.fillStyle=L?(nd.big?'#1d4ed8':'#2563eb'):(nd.big?'#e2ecf8':'#7dd3fc');
-if(nd.big){x.shadowColor='#3896ff';x.shadowBlur=14}
-x.beginPath();x.arc(nd.x,nd.y,nd.r*(nd.big?1.5:1),0,6.283);x.fill();x.shadowBlur=0;
+x.beginPath();x.arc(nd.x,nd.y,nd.r*(nd.big?1.5:1),0,6.283);x.fill();
 if(nd.big){x.globalAlpha=.45*glow;x.strokeStyle='#93c5fd';x.beginPath();x.arc(nd.x,nd.y,nd.r*3.4+2*Math.sin(t*2+nd.ph),0,6.283);x.stroke()}}
 /* chain of blocks flowing along the lower horizon */
 var baseY=h-Math.max(56,h*.09),span=w+160;
@@ -3067,18 +3110,23 @@ window.addEventListener('resize',()=>{if(window.innerWidth>1120)closeMobileNav()
   /* 3D tilt on marketplace cards */
   var list=document.getElementById('marketList'), cur=null;
   if(list){
+    var tiltRaf=0,tiltEv=null,tiltRect=null;
     list.addEventListener('pointermove',function(e){
+      tiltEv=e; if(tiltRaf) return;
+      tiltRaf=requestAnimationFrame(function(){ tiltRaf=0; var e=tiltEv; if(!e) return;
       var card=e.target.closest('.listing'); if(!card) return;
-      var r=card.getBoundingClientRect();
+      if(cur&&cur!==card){ reset(cur); tiltRect=null; }
+      if(cur!==card||!tiltRect) tiltRect=card.getBoundingClientRect();
+      var r=tiltRect;
       var px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
-      if(cur&&cur!==card) reset(cur);
       cur=card; card.classList.add('tilting');
       card.style.transform='perspective(900px) rotateX('+((.5-py)*9).toFixed(2)+'deg) rotateY('+((px-.5)*11).toFixed(2)+'deg) translateY(-6px) scale(1.015)';
       card.style.setProperty('--mx',(px*100)+'%');
       card.style.setProperty('--my',(py*100)+'%');
       card.style.setProperty('--glare','1');
+      });
     },{passive:true});
-    function reset(card){card.classList.remove('tilting');card.style.transform='';card.style.setProperty('--glare','0');}
+    function reset(card){card.classList.remove('tilting');card.style.transform='';card.style.setProperty('--glare','0');tiltRect=null;}
     list.addEventListener('pointerleave',function(){if(cur){reset(cur);cur=null;}},{passive:true});
     list.addEventListener('pointerout',function(e){
       var card=e.target.closest('.listing');
