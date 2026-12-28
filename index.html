@@ -205,6 +205,23 @@ details[open] summary::after{content:"–"}
 .confirmSummary{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:16px 0 0;padding:13px 16px;border:1px solid #1d3a5f;border-radius:14px;background:linear-gradient(135deg,rgba(37,99,235,.18),rgba(14,165,233,.07));color:#dbeafe;font-size:14px;line-height:1.5}
 .confirmSummary .csItem{font-weight:800;white-space:nowrap}
 .confirmSummary .csItem.yes{color:#86efac}.confirmSummary .csItem.no{color:#fcd34d}
+/* Buyer anti-scam flow: Reveal -> check/secure -> Confirm (Confirm locked until then) */
+.buyerFlow{flex:1 1 100%;width:100%;display:flex;flex-direction:column;gap:12px;padding:18px;border:1px solid #6d4a12;border-radius:16px;background:linear-gradient(160deg,rgba(245,158,11,.14),rgba(239,68,68,.07));color:#fde68a}
+.buyerFlow .bfWarn{font-size:17px;line-height:1.55;color:#fde68a}
+.buyerFlow .bfWarn b{color:#fff}
+.buyerFlow ol.bfSteps{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.buyerFlow ol.bfSteps li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid rgba(245,158,11,.35);border-radius:12px;background:rgba(4,7,14,.45);color:#e5edf9;line-height:1.5;font-size:14.5px;opacity:.55}
+.buyerFlow ol.bfSteps li .bfNum{flex:0 0 auto;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:#334155;color:#e2e8f0}
+.buyerFlow ol.bfSteps li.on{opacity:1;border-color:#f59e0b}
+.buyerFlow ol.bfSteps li.on .bfNum{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff}
+.buyerFlow ol.bfSteps li.done{opacity:1;border-color:rgba(74,222,128,.55)}
+.buyerFlow ol.bfSteps li.done .bfNum{background:#16a34a;color:#fff}
+.buyerFlow .btn,.buyerFlow .btnDanger{width:100%;min-height:54px}
+.buyerFlow .bfCheck{display:flex;gap:10px;align-items:flex-start;font-weight:600;line-height:1.55;color:#e5edf9;padding:12px;border:1px solid rgba(245,158,11,.35);border-radius:12px;background:rgba(4,7,14,.45);cursor:pointer}
+.buyerFlow .bfCheck input{width:20px;height:20px;flex:0 0 auto;margin-top:2px}
+.buyerFlow .bfCheck.locked{opacity:.5;cursor:not-allowed}
+.buyerFlow button:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.4)}
+.buyerFlow .bfHint{margin:0;font-size:13.5px;line-height:1.55;color:#fcd34d}
 details.accordion{flex:1 1 100%;width:100%;margin:10px 0 0;padding:0;overflow:hidden;border-color:#2b3d5f;background:linear-gradient(180deg,#0a1220,#060b15)}
 details.accordion>summary{padding:15px 18px;font-size:15px;color:#eef3fb;min-height:52px}
 details.accordion>summary:hover{background:rgba(56,189,248,.07)}
@@ -443,6 +460,12 @@ html[data-theme="light"] .sellerRow{background:rgba(255,255,255,.7);border-color
 html[data-theme="light"] .confirmSummary{background:linear-gradient(135deg,rgba(37,99,235,.12),rgba(14,165,233,.06));border-color:#bfdbfe;color:#1e3a5f}
 html[data-theme="light"] .confirmSummary .csItem.yes{color:#15803d}
 html[data-theme="light"] .confirmSummary .csItem.no{color:#b45309}
+html[data-theme="light"] .buyerFlow{border-color:#f59e0b;background:linear-gradient(160deg,rgba(245,158,11,.16),rgba(239,68,68,.06));color:#92400e}
+html[data-theme="light"] .buyerFlow .bfWarn{color:#92400e}
+html[data-theme="light"] .buyerFlow .bfWarn b{color:#7c2d12}
+html[data-theme="light"] .buyerFlow ol.bfSteps li{background:rgba(255,255,255,.85);color:#334155}
+html[data-theme="light"] .buyerFlow .bfCheck{background:rgba(255,255,255,.85);color:#334155}
+html[data-theme="light"] .buyerFlow .bfHint{color:#b45309}
 html[data-theme="light"] details.accordion{background:linear-gradient(180deg,#fff,#f4f8fd);border-color:#b9cfea}
 html[data-theme="light"] details.accordion>summary{color:#0b1b33}
 html[data-theme="light"] details.accordion .accBody{border-top-color:#dbe7f5}
@@ -1340,7 +1363,7 @@ async function refreshWalletStatus(){
       if(seller && st === 0) openListings++;
       if(seller && st === 1){ urgent.push({id, label:`Deliver the secret details for “${d.title}” — buyer already locked ${fmt(d.price)} USDC`}); sellActions++; }
       else if(seller && st === 2 && !d.sellerConfirmed){ urgent.push({id, label:`Confirm deal “${d.title}” to release your ${fmt(BigInt(d.price) - BigInt(d.price)/100n)} USDC`}); sellActions++; }
-      else if(!seller && st === 2 && !d.buyerConfirmed){ urgent.push({id, label:`Check delivery and confirm “${d.title}” — or open a dispute`}); buyActions++; }
+      else if(!seller && st === 2 && !d.buyerConfirmed){ urgent.push({id, label:`Reveal & check delivery first, then confirm “${d.title}” — or open a dispute`}); buyActions++; }
       else if(st === 3){ urgent.push({id, label:`Dispute open on “${d.title}” — argue with evidence (48h deadline)`}); seller ? sellActions++ : buyActions++; }
       else if(st === 1 && !seller) waitingOther++;            // buyer waiting for delivery
       else if(st === 2) waitingOther++;                        // waiting for the other side to confirm
@@ -1789,10 +1812,23 @@ async function showDeal(id){
   if(st === 1 && isBuyer && nowSec <= deliverDeadline) actions += `<button class="btnDanger" id="aCancelBefore">Cancel &amp; refund me</button>`;
   if(st === 1 && isBuyer && nowSec > deliverDeadline) actions += `<button class="btn" id="aRefundNoDel">Seller missed deadline — claim full refund</button>
     <button class="btnDanger" id="aCancelBefore">Cancel &amp; refund me</button>`;
-  if((st === 2 || st === 3 || st === 4) && isBuyer) actions += `<button class="btn" id="aReveal"><svg class="vdIcon" aria-hidden="true"><use href="#i-key"/></svg> Reveal delivery details</button><div id="credsOut" style="margin-top:12px"></div>`;
-  if(st === 2 && isBuyer && !d.buyerConfirmed) actions += `<button class="btn" id="aConfirm">✓ Confirm deal (buyer)</button>
-    <button class="btnDanger" id="aDispute">Open dispute</button>`;
+  if(st === 2 && isBuyer && !d.buyerConfirmed) actions += `<div class="buyerFlow" role="group" aria-label="Safe buyer steps before confirming">
+    <div class="bfWarn"><svg class="vdIcon" aria-hidden="true"><use href="#i-alert"/></svg> <b>Do NOT confirm before you check the delivery.</b> Confirming is your side of releasing the USDC${d.sellerConfirmed ? " — the seller already confirmed, so your Confirm releases the funds to the seller immediately" : ""}. If the login / item is fake and you confirm first, you can be scammed. Follow the steps in order:</div>
+    <ol class="bfSteps">
+      <li id="bfStep1" class="on"><span class="bfNum">1</span><span><b>Reveal</b> the secret delivery details below (only your wallet can open them).</span></li>
+      <li id="bfStep2"><span class="bfNum">2</span><span><b>Check &amp; secure it:</b> log in / test the item, and for accounts change the password, email, and recovery options right away.</span></li>
+      <li id="bfStep3"><span class="bfNum">3</span><span><b>Confirm</b> only after step 2 — or open a dispute instead if anything is wrong.</span></li>
+    </ol>
+    <button class="btn" id="aReveal"><svg class="vdIcon" aria-hidden="true"><use href="#i-key"/></svg> Step 1 — Reveal delivery details</button>
+    <div id="credsOut"></div>
+    <label class="bfCheck locked" id="bfCheckLabel"><input type="checkbox" id="bfChecked" disabled> <span>Step 2 done — I revealed the delivery, checked it works, and secured the account/item (changed password/email where it applies).</span></label>
+    <button class="btn" id="aConfirm" disabled>Step 3 — ✓ Confirm deal (buyer)</button>
+    <p class="bfHint" id="bfHint">Confirm stays locked until you reveal the delivery (step 1) and tick step 2. Something wrong? Do not confirm — open a dispute with evidence instead; the USDC stays frozen.</p>
+    <button class="btnDanger" id="aDispute">Something is wrong — Open dispute</button>
+  </div>`;
+  else if((st === 2 || st === 3 || st === 4) && isBuyer) actions += `<button class="btn" id="aReveal"><svg class="vdIcon" aria-hidden="true"><use href="#i-key"/></svg> Reveal delivery details</button><div id="credsOut" style="margin-top:12px"></div>`;
   if(st === 2 && isSeller && !d.sellerConfirmed) actions += `<button class="btn" id="aSellerConfirm">✓ Confirm deal (seller)</button>`;
+  if(st === 2 && isSeller && !d.sellerConfirmed) notes += `<p class="sub" style="margin:14px 0 0"><b>Seller:</b> you may confirm any time after delivery. Funds still release only when the buyer also confirms — the buyer must reveal and check the delivery first, so their Confirm may come after yours.</p>`;
   if(st === 2 && isSeller && !d.buyerConfirmed && nowSec > confirmDeadline) actions += `<button class="btnDanger" id="aDispute">Appeal / open dispute (buyer silent past confirm window)</button>`;
   if(st === 2 && isSeller && !d.buyerConfirmed && nowSec <= confirmDeadline)
     notes += `<p class="sub" style="margin:14px 0 0">If the buyer stays silent past the confirm window (<span class="countdown" data-countdown="${confirmDeadline}">${timeLeft(confirmDeadline)}</span>), an <b>Appeal / open dispute</b> button appears here automatically on refresh.</p>`;
@@ -1881,12 +1917,39 @@ async function showDeal(id){
     await send((await needRoleSigner(d.seller,"seller")).deliver(id, cipher), "dealMsg", "Delivered. Only the buyer can decrypt it.");
     showDeal(id);
   });
+  let buyerRevealed = false;
+  const bfCheckedEl = $("bfChecked");
+  const syncBuyerFlow = () => {
+    const confirmBtn = $("aConfirm"); if(!confirmBtn) return;
+    const checked = !!(bfCheckedEl && bfCheckedEl.checked);
+    confirmBtn.disabled = !(buyerRevealed && checked);
+    const s1 = $("bfStep1"), s2 = $("bfStep2"), s3 = $("bfStep3"), hint = $("bfHint");
+    if(s1) s1.className = buyerRevealed ? "done" : "on";
+    if(s2) s2.className = checked ? "done" : (buyerRevealed ? "on" : "");
+    if(s3) s3.className = (buyerRevealed && checked) ? "on" : "";
+    if(hint) hint.textContent = !buyerRevealed
+      ? "Confirm stays locked until you reveal the delivery (step 1) and tick step 2. Something wrong? Do not confirm — open a dispute with evidence instead; the USDC stays frozen."
+      : !checked
+        ? "Delivery revealed. Now check it works and secure the account/item, then tick step 2 to unlock Confirm. Something wrong? Do not confirm — open a dispute instead."
+        : "Steps 1–2 done — Confirm is unlocked. Only confirm if everything really works; this cannot be undone.";
+  };
+  if(bfCheckedEl) bfCheckedEl.onchange = syncBuyerFlow;
   on("aReveal", async () => {
     const plain = await decryptAsBuyer(id, ethers.getBytes(d.cipher));
     $("credsOut").innerHTML = '<div class="creds">' + esc(plain).replace(/\n/g,"<br>") +
-      '</div><p class="sub" style="margin-top:10px">Check everything now before confirming. For accounts, change the password, email, and recovery options right away.</p>';
+      '</div><p class="sub" style="margin-top:10px"><b>Step 2 — check everything now before confirming.</b> Log in / test the item, and for accounts change the password, email, and recovery options right away. Then tick step 2 below.</p>';
+    buyerRevealed = true;
+    if(bfCheckedEl){ bfCheckedEl.disabled = false; const lbl = $("bfCheckLabel"); if(lbl) lbl.classList.remove("locked"); }
+    syncBuyerFlow();
   });
-  on("aConfirm", async () => { await send((await needRoleSigner(d.buyer,"buyer")).confirm(id), "dealMsg", "Buyer confirmed. Funds release when the seller also confirms."); showDeal(id); });
+  on("aConfirm", async () => {
+    if(!buyerRevealed) throw new Error("Reveal the delivery details first (step 1) — never confirm before checking.");
+    if(!bfCheckedEl || !bfCheckedEl.checked) throw new Error("Tick step 2 first: confirm you checked the delivery and secured the account/item.");
+    if(!confirm(d.sellerConfirmed
+      ? "Final check: the seller already confirmed, so your Confirm releases the USDC to the seller immediately and cannot be undone. Only continue if you revealed the delivery, checked it works, and secured the account/item."
+      : "Final check: your Confirm is your side of releasing the USDC (funds release once the seller also confirms) and cannot be undone. Only continue if you revealed the delivery, checked it works, and secured the account/item.")) return;
+    await send((await needRoleSigner(d.buyer,"buyer")).confirm(id), "dealMsg", "Buyer confirmed. Funds release when the seller also confirms."); showDeal(id);
+  });
   on("aSellerConfirm", async () => { await send((await needRoleSigner(d.seller,"seller")).sellerConfirm(id), "dealMsg", "Seller confirmed. Funds release when the buyer also confirms."); showDeal(id); });
   on("aCancelBefore", async () => { await send((await needRoleSigner(d.buyer,"buyer")).cancelBeforeDelivery(id), "dealMsg", "Cancelled — refunded in full."); showDeal(id); });
   on("aRefundNoDel", async () => { await send((await needRoleSigner(d.buyer,"buyer")).claimRefundNoDelivery(id), "dealMsg", "Refunded in full."); showDeal(id); });
