@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>VaultDeal — Safe escrow for accounts & digital goods on Arc</title>
 <meta name="description" content="VaultDeal is onchain escrow for digital deals delivered online: game and other accounts, in-game items, digital files, licenses and keys, domains, and digital services. No shipping, no COD. Funds stay locked in a smart contract until delivery is confirmed. 1% fee. Built on Arc.">
 <meta property="og:title" content="VaultDeal — Safe escrow on Arc">
@@ -1101,6 +1101,60 @@ html[data-theme="light"] footer a:hover{color:#1d4ed8;text-shadow:none}
   .modalWrap:not(.hidden),.modalWrap:not(.hidden) .palette,.modalWrap:not(.hidden) .qrCard,.walletMenu{animation:none!important}
   footer .wrap::before,footer .wrap>b{animation:none!important}
   input:not([type="checkbox"]):not([type="radio"]),textarea,select{transition:none}
+}
+/* ===== Mobile fit (additive): phone widths 320-640 fit without sideways
+   scroll. CSS only — no transaction/contract/flow change. ===== */
+html,body{overflow-x:clip;max-width:100%}
+img,video,canvas,svg{max-width:100%}
+@media(max-width:640px){
+  .wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+  header .wrap.nav{width:calc(100% - 24px);gap:5px;padding:7px 7px 7px 11px}
+  #paletteBtn{display:none}
+  .nav button{height:38px;min-height:38px;font-size:12px;padding:0 10px}
+  .nav .themeBtn,.burgerBtn{width:38px;height:38px}
+  #navToggleBtn{padding:0 11px}
+  #connectBtn{padding:0 11px;max-width:104px;overflow:hidden;text-overflow:ellipsis}
+  .vdTicker{width:calc(100% - 24px)}
+  .hero{padding-top:36px}
+  .hero h1{font-size:clamp(31px,9.4vw,38px)}
+  .heroPill{max-width:100%;text-align:center;line-height:1.45}
+  .hero .row{flex-direction:column}
+  .hero .row>*{width:100%;min-height:52px}
+  .stat{padding:12px 10px}
+  .panel,.sellCard{padding:18px 16px;border-radius:18px}
+  .panel>h2{font-size:22px}
+  .appHead h2{font-size:24px}
+  .appHead .badge{display:inline-block}
+  .dealHead,.roleBanner,.party,.buyerFlow,.chatBox,.confirmSummary{padding:15px}
+  .confirmSummary .csItem{white-space:normal;overflow-wrap:anywhere}
+  .stepper{gap:4px}
+  .stepper div{font-size:9.5px;line-height:1.3;overflow-wrap:anywhere}
+  .liveStat{padding:14px}
+  .liveStat b{font-size:23px;overflow-wrap:anywhere}
+  .modalWrap{padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));place-items:center}
+  .palette,.qrCard{max-height:calc(100dvh - 28px);overflow-y:auto}
+  .qrCard{padding:20px 16px}
+  .toasts{left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));max-width:none}
+  #vdBackTop{bottom:max(16px,env(safe-area-inset-bottom))}
+  footer{padding-bottom:max(44px,env(safe-area-inset-bottom))}
+  .mono,.creds,.chatMsg,.msg,.kv b,.party .partyAddr{overflow-wrap:anywhere}
+  .dealItem{align-items:flex-start}
+  .dealItem>*{min-width:0}
+  .netBanner{padding:11px 12px}
+  .netBanner button{display:block;margin:9px auto 2px;min-height:44px}
+  input,textarea,select{max-width:100%}
+}
+@media(max-width:380px){
+  .wrap{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  header .wrap.nav{width:calc(100% - 16px);padding:6px 6px 6px 9px;gap:4px}
+  .nav .themeBtn,.burgerBtn{width:36px;height:36px}
+  .nav button{font-size:11.5px;padding:0 8px}
+  #connectBtn{max-width:76px}
+  .stats{gap:8px}
+  .appTabs{gap:8px}
+  .appTabs button{flex-basis:calc(50% - 4px);padding:13px 6px;font-size:13px}
+  .liveStats{gap:8px}
+  .nftActions{grid-template-columns:1fr auto auto;gap:6px}
 }
 </style>
 </head>
